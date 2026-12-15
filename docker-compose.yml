@@ -1,0 +1,61 @@
+# Ambiente local completo: docker compose up --build  →  http://localhost:8080
+# Em produção (Lote 3) o mesmo arquivo roda com um .env próprio da VPS. Nada de segredo aqui.
+name: dogmania
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: dogmania
+      POSTGRES_USER: dogmania
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - dados_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dogmania -d dogmania"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  migrar:
+    build: ./backend
+    command: ["python", "-m", "dogmania.migrar"]
+    environment:
+      DOGMANIA_DATABASE_URL: postgresql+psycopg://dogmania:${POSTGRES_PASSWORD}@postgres:5432/dogmania
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: ./backend
+    environment:
+      DOGMANIA_AMBIENTE: ${DOGMANIA_AMBIENTE:-desenvolvimento}
+      DOGMANIA_DATABASE_URL: postgresql+psycopg://dogmania:${POSTGRES_PASSWORD}@postgres:5432/dogmania
+      DOGMANIA_TOKEN_ADMIN_DESENVOLVIMENTO: ${DOGMANIA_TOKEN_ADMIN_DESENVOLVIMENTO:-}
+      DOGMANIA_EMAIL_ALERTAS: ${DOGMANIA_EMAIL_ALERTAS:-}
+    depends_on:
+      migrar:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  caddy:
+    build:
+      context: .
+      dockerfile: deploy/caddy/Dockerfile
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "${PORTA_HTTP:-8080}:80"
+    volumes:
+      - imagens:/srv/imagens:ro
+      - dados_caddy:/data
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  dados_postgres:
+  imagens:
+  dados_caddy:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal, Self
 
-from pydantic import SecretStr, model_validator
+from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Ambiente = Literal["desenvolvimento", "teste", "producao"]
@@ -21,6 +21,12 @@ class Configuracoes(BaseSettings):
     # RN-40: destino dos e-mails de alerta. Usado a partir do Lote 3.
     email_alertas: SecretStr | None = None
     cookie_seguro: bool = True
+
+    @field_validator("database_url", "token_admin_desenvolvimento", "email_alertas", mode="before")
+    @classmethod
+    def _vazio_e_ausente(cls, valor: object) -> object:
+        """No Compose, variável não preenchida chega como texto vazio."""
+        return None if isinstance(valor, str) and not valor.strip() else valor
 
     @property
     def em_producao(self) -> bool:
