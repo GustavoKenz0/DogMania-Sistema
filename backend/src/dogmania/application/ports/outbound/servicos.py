@@ -1,0 +1,58 @@
+"""Portas para serviços externos: arquivos, e-mail e sessão administrativa."""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from datetime import datetime
+from enum import StrEnum
+
+from dogmania.domain.conta import AdminAutenticado
+
+
+class FormatoImagem(StrEnum):
+    WEBP = "webp"
+
+
+class ArmazenamentoImagemPort(ABC):
+    """Guarda imagens já validadas e regravadas em WebP (ADR-001; F13 no Lote 2B)."""
+
+    @abstractmethod
+    def salvar(self, conteudo: bytes, formato: FormatoImagem) -> str:
+        """Devolve a chave relativa (ex.: ``produtos/<uuid>.webp``)."""
+
+    @abstractmethod
+    def remover(self, chave: str) -> None: ...
+
+    @abstractmethod
+    def url_publica(self, chave: str) -> str: ...
+
+
+@dataclass(frozen=True, slots=True)
+class MensagemEmail:
+    destinatario: str
+    assunto: str
+    corpo_texto: str
+
+
+class NotificadorEmailPort(ABC):
+    """RN-40 e recuperação de senha. O destinatário dos alertas vem de configuração."""
+
+    @abstractmethod
+    def enviar(self, mensagem: MensagemEmail) -> None:
+        """Levanta ``FalhaEnvioEmail`` se o provedor recusar ou não responder."""
+
+
+class FalhaEnvioEmail(Exception):
+    pass
+
+
+class SessaoAdminPort(ABC):
+    """Sessões no servidor (ADR-001, 2.3). O Lote 1A entrega o adaptador real (F07)."""
+
+    @abstractmethod
+    def validar(self, token: str, agora: datetime) -> AdminAutenticado | None:
+        """Sessão válida, não expirada e de conta ativa → admin; qualquer outra coisa → None."""
+
+    @abstractmethod
+    def encerrar(self, token: str) -> None: ...
