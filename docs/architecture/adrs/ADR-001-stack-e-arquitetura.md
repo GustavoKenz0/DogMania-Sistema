@@ -2,14 +2,14 @@
 id: ADR-001
 title: Stack e arquitetura da reconstrução
 type: adr
-status: proposto
+status: aprovado
 date: 2026-12-15
 roles: [tech-lead, product-owner, appsec-security, devops-sre]
 ---
 
 # ADR-001 — Stack e arquitetura da reconstrução
 
-**Status:** Proposto (aguarda o ok de Kenzo na escolha da linguagem do backend)
+**Status:** Aprovado (Kenzo escolheu Python + FastAPI em 15/12/2026)
 **Papéis:** `tech-lead` (decisão), `product-owner` (valor e escopo), `appsec-security` (ameaças), `devops-sre` (VPS)
 
 ## 1. Contexto
@@ -136,7 +136,7 @@ Imagem por endereço HTTPS (RN-14): o servidor **não baixa** a URL (evita SSRF)
 
 ## 6. Pendências
 
-- **Kenzo:** confirmar a linguagem do backend (Python recomendado; alternativas acima).
+- ~~Linguagem do backend~~: Python + FastAPI, confirmado por Kenzo em 15/12/2026.
 - **Kenzo:** aparecer no Google é prioridade agora? Muda a escolha de renderização das páginas públicas.
 - **Lote 3:** provedor da VPS, provedor de e-mail e armazenamento externo dos backups.
 - **`legal-counsel`:** política de privacidade antes do lançamento (RNF-17, RNF-18).
