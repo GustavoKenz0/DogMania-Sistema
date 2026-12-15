@@ -10,11 +10,11 @@ Leia antes de qualquer trabalho neste repositório:
 
 ## Fluxo de cada lote
 
-História com BDD em 4 dimensões → DoR (`tech-lead` + `appsec-security`) → testes falhando (`qa-sdet`) → implementação (dev do lote) → revisão (`code-reviewer`) → auditoria de DoD (`quality-auditor`) → PR para o Kenzo.
+História com BDD em 4 dimensões → DoR (`tech-lead` + `appsec-security`) → testes falhando (`qa-sdet`) → implementação (dev do lote) → revisão (`code-reviewer`) → auditoria de DoD (`quality-auditor`) → commit e push na `main`.
 
 ## Branches e publicação
 
-- Nunca push direto na `main`; todo trabalho vai por PR. A branch de trabalho atribuída ao thread vale como `feature/*` das regras.
+- Trabalhe direto na `main` e faça push nela (decisão do Kenzo, 15/12/2026). Não crie branches nem PRs, a menos que o Kenzo peça. Esta regra prevalece sobre a de `feature/*` em `.agents/rules/agent_orchestration.md`.
 - Nunca deploy em produção sem o ok explícito do Kenzo.
 - Commits semânticos (`feat:`, `fix:`, `test:`, `docs:`, `refactor:`).
 - Segredos (senhas, chaves, e-mail de alertas) ficam em variáveis de ambiente, nunca no repositório.

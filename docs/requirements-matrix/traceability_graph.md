@@ -12,16 +12,16 @@ Liga **Regra/Requisito ↔ Função ↔ Porta/Caso de uso ↔ Classe ↔ Tabela 
 
 | Função | Lote | Regras | Requisitos funcionais | História | Portas | Classes | Tabelas | Testes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| F01 Home e banners | 1D | RN-22, RN-30 | RF-CLI-01 | — | — | — | — | — |
-| F02 Navegação | 1D | RN-24 | RF-CLI-02, RF-NAV-01 | — | — | — | — | — |
+| F01 Home e banners | 1D | RN-22, RN-30, RN-46, RN-47 | RF-CLI-01 | — | — | — | — | — |
+| F02 Navegação | 1D | RN-24, RN-46 | RF-CLI-02, RF-NAV-01 | — | — | — | — | — |
 | F03 Categorias | 1C | RN-09 a RN-12 | RF-CLI-04, RF-ADM-NOV-01 | — | — | — | — | — |
-| F04 Busca e listagem | 1B | RN-22, RN-23, RN-26, RN-27 | RF-CLI-03, RF-CLI-05 | — | — | — | — | — |
-| F05 Detalhe e relacionados | 1B | RN-28, RN-29 | RF-CLI-06 | — | — | — | — | — |
+| F04 Busca e listagem | 1B | RN-22, RN-23, RN-26, RN-27, RN-48 | RF-CLI-03, RF-CLI-05 | — | — | — | — | — |
+| F05 Detalhe e relacionados | 1B | RN-19, RN-28, RN-29 | RF-CLI-06 | — | — | — | — | — |
 | F06 WhatsApp e rodapé | 1B | RN-31 a RN-35 | RF-CLI-07, RF-CLI-08 | — | — | — | — | — |
-| F07 Login e autorização | 1A | RN-02, RN-03, RN-39 | RF-ADM-01 a 03, RF-COM-02, RF-COM-03 | — | — | — | — | — |
+| F07 Login e autorização | 1A | RN-02, RN-03, RN-39, RN-44 | RF-ADM-01 a 03, RF-COM-02, RF-COM-03 | — | — | — | — | — |
 | F08 Lista admin | 2A | RN-36, RN-37 | RF-ADM-04, RF-ADM-05 | — | — | — | — | — |
 | F09 Cadastro | 2B | RN-04 a RN-08, RN-13, RN-15 | RF-ADM-06, RF-ADM-08 | — | — | — | — | — |
-| F10 Edição | 2B | RN-11, RN-16 | RF-ADM-07 | — | — | — | — | — |
+| F10 Edição | 2B | RN-11, RN-16, RN-45 | RF-ADM-07 | — | — | — | — | — |
 | F11 Disponibilidade | 2A | RN-18 a RN-21 | RF-ADM-11 | — | — | — | — | — |
 | F12 Exclusão | 2A | RN-17 | RF-ADM-12 | — | — | — | — | — |
 | F13 Imagem | 2B | RN-14 | RF-ADM-09, RF-ADM-10 | — | — | — | — | — |

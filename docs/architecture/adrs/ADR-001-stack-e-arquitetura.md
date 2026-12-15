@@ -137,6 +137,6 @@ Imagem por endereço HTTPS (RN-14): o servidor **não baixa** a URL (evita SSRF)
 ## 6. Pendências
 
 - ~~Linguagem do backend~~: Python + FastAPI, confirmado por Kenzo em 15/12/2026.
-- **Kenzo:** aparecer no Google é prioridade agora? Muda a escolha de renderização das páginas públicas.
+- ~~Aparecer no Google é prioridade?~~ Não é prioridade agora (Kenzo, 15/12/2026). Mantém-se o SPA, com título e descrição por rota e `sitemap.xml`; se virar prioridade, revisar com um ADR novo.
 - **Lote 3:** provedor da VPS, provedor de e-mail e armazenamento externo dos backups.
 - **`legal-counsel`:** política de privacidade antes do lançamento (RNF-17, RNF-18).

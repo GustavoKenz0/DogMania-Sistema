@@ -35,7 +35,7 @@ Cada requisito tem um identificador estável, um estado e critérios de aceite q
 
 - A página inicial apresenta o carrossel de banners e seus controles de navegação.
 - O carrossel avança automaticamente a cada seis segundos.
-- Uma interação do visitante interrompe o avanço automático; enquanto o ponteiro está sobre o carrossel, a troca fica parada e volta quando ele sai.
+- Uma interação do visitante (ponteiro, toque, setas, indicadores ou teclado) pausa o avanço automático, que retoma depois da interação (RN-47).
 - A página mostra até quatro produtos ativos em destaque, conforme os dados carregados.
 - Os atalhos permitem abrir o catálogo, iniciar uma conversa no WhatsApp ou abrir a localização da loja no mapa.
 - Se os destaques não puderem ser carregados, a página informa a indisponibilidade e oferece nova tentativa e contato com a loja.
@@ -101,7 +101,7 @@ Cada requisito tem um identificador estável, um estado e critérios de aceite q
 - A página apresenta foto, nome, preço, descrição, categoria e selo opcional.
 - A página oferece uma ação para conversar com a loja sobre aquele produto.
 - Quando existirem produtos relacionados disponíveis, o sistema pode apresentá-los para navegação.
-- Um produto inexistente ou indisponível não deve ser apresentado como disponível e recebe um estado de não encontrado ou indisponível.
+- Um produto inexistente, excluído ou Sem estoque mostra somente "produto não encontrado", sem nenhum dado do item (RN-19, RN-28).
 - Se os dados não puderem ser carregados, a página informa a falha e permite tentar novamente.
 
 ### RF-CLI-07 — Iniciar contato de compra pelo WhatsApp
@@ -178,6 +178,7 @@ Cada requisito tem um identificador estável, um estado e critérios de aceite q
 - Se a sessão estiver expirada ou inválida, o sistema retorna ao login e não mantém acesso aos dados administrativos.
 - Se não for possível confirmar a sessão por indisponibilidade do serviço, o sistema informa o problema e permite tentar novamente.
 - A ação Sair encerra a sessão na aba e remove os dados administrativos mantidos em memória pelo painel.
+- A sessão expira após 2 horas sem atividade (RN-44).
 - Não existe recuperação ou renovação automática de sessão após seu vencimento.
 
 ### RF-ADM-03 — Abrir a loja ou sair do painel
@@ -421,6 +422,9 @@ Estes requisitos ainda não existem na referência e devem ser construídos.
 - Nome obrigatório, único sem diferenciar maiúsculas e minúsculas, e diferente de "Todos".
 - Renomear atualiza a classificação dos produtos vinculados.
 - Excluir só é permitido sem produtos vinculados; caso contrário, o painel informa quantos são.
+- Excluir uma subcategoria exige mover antes seus produtos para outra subcategoria; o painel informa quantos são.
+- A gestão fica acessível pelo painel principal do administrador.
+- Ao criar ou editar uma subcategoria, o administrador pode ligá-la a outras subcategorias; o produto cadastrado numa delas aparece automaticamente nas ligadas, sem cadastro duplicado (RN-12).
 - Mudanças confirmadas aparecem no menu público, nos filtros e no formulário de produto.
 - Toda mudança gera registro de auditoria.
 

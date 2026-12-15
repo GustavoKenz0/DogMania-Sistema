@@ -1,10 +1,10 @@
 # Regras de negócio — Dogmania
 
-**Versão:** 2  
+**Versão:** 2.1  
 **Data:** 15/12/2026  
 **Finalidade:** reunir em um só lugar as regras que orientam a loja digital, o catálogo e o trabalho administrativo.
 
-Esta versão incorpora as decisões tomadas pela loja em 14/12/2026. As pendências da versão 1 foram resolvidas e estão resumidas na seção 9. A Sala dos Agentes saiu do escopo do sistema.
+Esta versão incorpora as decisões tomadas pela loja em 14/12/2026 e as respostas de 15/12/2026 (horários, identidade visual, carrossel, produto fora do catálogo, subcategorias, sessão e edição simultânea). As decisões estão resumidas na seção 9. A Sala dos Agentes saiu do escopo do sistema.
 
 ## 1. Pessoas e áreas do sistema
 
@@ -52,6 +52,14 @@ Os administradores podem **criar, editar e excluir** categorias e subcategorias 
 - Uma categoria só pode ser excluída quando não tiver produtos vinculados. Se tiver, o painel informa quantos produtos são e pede que sejam movidos para outra categoria antes.
 - Toda criação, edição e exclusão de categoria exige confirmação do servidor e gera registro de auditoria.
 - As mudanças passam a valer no catálogo público e no formulário de produto assim que forem confirmadas.
+- A gestão de categorias e subcategorias fica acessível pelo **painel principal** do administrador.
+
+**Subcategorias:** os administradores também podem criar, editar e excluir subcategorias.
+
+- O nome de uma subcategoria é obrigatório e único dentro da sua categoria (sem diferenciar maiúsculas e minúsculas).
+- Renomear uma subcategoria atualiza a classificação dos produtos que já pertencem a ela.
+- Uma subcategoria só pode ser excluída depois que seus produtos forem **movidos para outra subcategoria**. Se houver produtos vinculados, o painel informa quantos são e pede que sejam movidos antes. Os produtos não são apagados nem ficam sem classificação por causa da exclusão.
+- Criação, edição e exclusão de subcategoria seguem as mesmas exigências de confirmação e auditoria das categorias.
 
 ### RN-11 — Subcategoria
 A subcategoria detalha a categoria principal. Ela é opcional. Quando for preenchida em um novo produto, deve ser escolhida entre as opções cadastradas para a categoria selecionada.
@@ -59,7 +67,16 @@ A subcategoria detalha a categoria principal. Ela é opcional. Quando for preenc
 Mudar a categoria de um produto durante um novo cadastro limpa a subcategoria escolhida anteriormente. Ao editar produtos antigos, uma subcategoria histórica que não esteja mais nas opções atuais é preservada até que o administrador a altere ou remova.
 
 ### RN-12 — Classificação compartilhada
-Algumas subcategorias conectam uma categoria de animal a uma seção geral da loja. Um produto só deve aparecer nessas seções quando sua classificação cadastrada corresponder à associação definida. Não se deve inferir sua categoria pelo nome ou pela descrição do produto.
+Algumas subcategorias conectam uma categoria de animal a uma seção geral da loja. A ligação é **automática e definida pelo administrador**:
+
+- Ao criar ou editar uma subcategoria no painel, o administrador pode marcar em quais outras subcategorias ela também aparece. Exemplo: "Cães > Ração" ligada a "Rações > Ração para cães".
+- O produto é cadastrado **uma única vez**, numa subcategoria. Ele aparece automaticamente em todas as subcategorias ligadas a ela, sem cadastro duplicado.
+- A ligação vale nos dois sentidos: um produto cadastrado em "Rações > Ração para cães" também aparece em "Cães > Ração".
+- Desfazer uma ligação tira os produtos da subcategoria ligada, sem alterar o cadastro deles. Excluir uma subcategoria desfaz as suas ligações.
+- Criar ou desfazer uma ligação exige confirmação do servidor e gera registro de auditoria.
+- O sistema começa com as ligações óbvias da taxonomia inicial (seção 8), como ração, petiscos e brinquedos de cada animal. Os administradores podem ajustá-las depois.
+
+Um produto só aparece numa seção pelas ligações cadastradas. Não se deve inferir sua categoria pelo nome ou pela descrição do produto.
 
 ### RN-13 — Selo do produto
 O selo é um texto opcional exibido para destacar uma informação curta, como uma chamada promocional. Ele pode ter **no máximo 30 caracteres**, em todos os pontos de cadastro. O selo não altera o preço e, por si só, não concede desconto.
@@ -88,7 +105,7 @@ Marcar Sem estoque é diferente de excluir: o produto continua cadastrado e pode
 Um produto está sempre em um de dois estados: **À venda** ou **Sem estoque**.
 
 ### RN-19 — Efeito de marcar Sem estoque
-Um produto Sem estoque permanece no cadastro administrativo, mas deixa de aparecer na home, nas listagens públicas, nos relacionados e na página pública de produto como disponível.
+Um produto Sem estoque permanece no cadastro administrativo, mas **não aparece de forma alguma no site público**: nem na home, nem nas listagens, na busca, nos relacionados ou na página de produto. Se alguém abrir o endereço dele diretamente, o site mostra "produto não encontrado", exatamente como para um produto excluído (RN-17). O site público não revela que o produto existe.
 
 ### RN-20 — Reativação
 Ao voltar ao estado À venda, o produto reaparece no catálogo público.
@@ -117,7 +134,7 @@ Busca, categoria e subcategoria selecionadas devem ser aplicadas juntas. A naveg
 Cada produto disponível deve ser reconhecível por nome, imagem, categoria e preço. O selo pode ser mostrado quando estiver preenchido. A lista deve informar quando não houver resultados.
 
 ### RN-28 — Página de produto
-A página individual mostra as informações do produto disponível e permite iniciar contato sobre ele. Um produto inexistente ou Sem estoque não pode ser tratado como comprável.
+A página individual mostra as informações do produto À venda e permite iniciar contato sobre ele. Para um produto inexistente, excluído ou Sem estoque, a página mostra somente "produto não encontrado", sem nome, foto, preço ou outro dado do item (RN-19).
 
 ### RN-29 — Produtos relacionados
 A página de um produto mostra até 4 produtos relacionados, seguindo estas regras:
@@ -153,9 +170,11 @@ Os dados públicos oficiais, confirmados pela loja, são:
 | Telefones | (44) 3225-0871 e (44) 3031-7871 |
 | WhatsApp | +55 44 9986-5542 (link: `554499865542`) |
 | Instagram | @dogmaniamaringa |
+| Horário de segunda a sexta | 08:30 às 19:00 |
 | Horário de sábado | 08:30 às 13:00 |
+| Domingo | Fechado |
 
-Os horários dos demais dias seguem os já publicados pela loja. Qualquer mudança nesses dados deve ser feita em um único lugar e refletida em todo o site.
+Qualquer mudança nesses dados deve ser feita em um único lugar e refletida em todo o site.
 
 ## 6. Gestão e controle administrativo
 
@@ -185,6 +204,12 @@ Quando o sistema detectar uma falha de funcionamento (site fora do ar, banco de 
 
 O mesmo problema não deve gerar e-mails repetidos enquanto continuar sem solução; um novo e-mail é enviado quando ele for resolvido.
 
+### RN-44 — Sessão administrativa
+A sessão de um administrador **expira após 2 horas sem atividade**. Depois disso, qualquer ação administrativa exige novo login, e o painel não mostra mais dados administrativos.
+
+### RN-45 — Edição simultânea
+Se duas contas editarem o mesmo produto ou a mesma categoria ao mesmo tempo, **vale a última gravação confirmada**. Cada gravação gera seu próprio registro de auditoria (RN-38), com os valores antes e depois, para que a alteração substituída possa ser consultada no Histórico.
+
 ## 7. Plataforma e compatibilidade
 
 ### RN-41 — Aparelhos e navegadores
@@ -195,6 +220,21 @@ A loja aceita as metas iniciais dos requisitos não funcionais: páginas utiliz�
 
 ### RN-43 — Hospedagem
 A hospedagem prevista é uma VPS (servidor virtual privado). A decisão final ainda está em avaliação e não altera as regras deste documento.
+
+### RN-46 — Identidade visual
+A logo oficial é o arquivo [assets/marca/logo-dogmania.png](assets/marca/logo-dogmania.png): cabeça de cachorro em traço azul, "Dog" em amarelo, "mania" em azul e "Pet Shop" em amarelo. As cores da marca são o **azul-marinho** e o **amarelo** da logo.
+
+Não existem banners prontos. Os banners do carrossel serão **criados para o site** (ilustrações próprias com as cores e a logo da marca), sem usar fotos ou marcas de terceiros sem autorização. Cada banner tem descrição em texto para leitores de tela.
+
+### RN-47 — Carrossel da página inicial
+O carrossel avança sozinho a cada 6 segundos. Quando o visitante interage (passa o ponteiro, toca, usa as setas, os indicadores ou o teclado), o avanço automático **pausa e depois retoma**. Quem preferir menos movimento no sistema não vê o avanço automático (RNF-30).
+
+### RN-48 — Ordenação e paginação do catálogo
+Definição da equipe técnica, por delegação da loja em 15/12/2026:
+
+- A listagem pública começa ordenada pelos **mais recentes**. O visitante pode trocar para **menor preço**, **maior preço** ou **nome (A–Z)**.
+- Cada página mostra **12 produtos**. Trocar de página preserva busca, categoria, subcategoria e ordenação, e tudo isso fica no endereço da página (RF-NAV-01).
+- Uma ordenação ou página inválida no endereço volta para o padrão, sem erro para o visitante.
 
 ## 8. Taxonomia inicial de subcategorias
 
@@ -226,6 +266,16 @@ Lista pré-definida com que o sistema começa. Pode ser alterada pelos administr
 | 9 | Alertas | No painel e por e-mail ao responsável | RN-40 |
 | 10 | Sala dos Agentes | Removida do escopo | — |
 | 11 | Metas e compatibilidade | Metas atuais aceitas; prioridade Chrome, Brave, Edge, celular e tablet | RN-41, RN-42 |
+| 12 | Horários (15/12) | Segunda a sexta 08:30–19:00; sábado 08:30–13:00; domingo fechado | RN-35 |
+| 13 | Identidade visual (15/12) | Logo oficial no repositório; banners criados para o site | RN-46 |
+| 14 | Carrossel (15/12) | Pausa na interação e retoma depois | RN-47 |
+| 15 | Produto fora do catálogo (15/12) | Sem estoque ou excluído nunca aparece no site público; endereço direto mostra "não encontrado" | RN-19, RN-28 |
+| 16 | Ordenação e paginação (15/12) | Delegado à equipe: mais recentes por padrão, 12 por página | RN-48 |
+| 17 | Subcategorias (15/12) | Podem ser excluídas depois de mover seus produtos; gestão no painel principal | RN-10 |
+| 18 | Sessão (15/12) | Expira após 2 horas sem atividade | RN-44 |
+| 19 | Edição simultânea (15/12) | Vale a última gravação; auditoria guarda as duas | RN-45 |
+| 20 | Classificação compartilhada (15/12) | Ligação automática entre subcategorias, definida pelo admin; produto cadastrado uma vez | RN-12 |
+| 21 | Busca no Google (15/12) | Não é prioridade agora | ADR-001 |
 
 ### Fora do escopo
 - Sala dos Agentes (visualização de atividade de agentes).

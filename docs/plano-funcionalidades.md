@@ -2,6 +2,8 @@
 
 **Plano de reconstrução do zero** | Versão 1.1 | 15/12/2026
 
+> **Versão 1.2:** incorpora as respostas de 15/12/2026 (RN-19, RN-28, RN-44 a RN-48 e subcategorias na RN-10).
+>
 > **Versão 1.1:** incorpora as decisões da loja de 14/12/2026 (ver [regras-de-negocio.md](regras-de-negocio.md), seção 9). A F16 (Sala dos Agentes) foi removida do escopo; a numeração das demais funções foi mantida.
 
 O estado da referência local e o progresso da reconstrução são diferentes. As caixas abaixo iniciam vazias e só devem ser marcadas após implementação e execução dos testes no novo sistema. A referência não comprova que uma função esteja publicada.
@@ -51,7 +53,7 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 
 **Na referência:** Implementada com lista fixa; gestão de categorias é nova. **Nova construção:** pendente.
 
-**Prompt:** Use a taxonomia completa em regras-de-negocio.md. Todos é filtro, não categoria. Seções Rações, Higiene e Brinquedos podem incluir produto de animal somente por associação explícita, nunca por palavras no nome. Troca de categoria limpa subcategoria incompatível; edição preserva valor legado até decisão. Categorias começam pré-definidas; admins podem criar, editar e excluir categorias e subcategorias pelo painel (RN-10). Nome único e diferente de "Todos"; excluir só sem produtos vinculados; renomear atualiza os produtos; toda mudança é auditada.
+**Prompt:** Use a taxonomia completa em regras-de-negocio.md. Todos é filtro, não categoria. Seções Rações, Higiene e Brinquedos podem incluir produto de animal somente por ligação explícita entre subcategorias, nunca por palavras no nome. A ligação é cadastrada pelo admin na subcategoria, vale nos dois sentidos e faz o produto, cadastrado uma vez, aparecer em todas as subcategorias ligadas (RN-12). Troca de categoria limpa subcategoria incompatível; edição preserva valor legado até decisão. Categorias começam pré-definidas; admins podem criar, editar e excluir categorias e subcategorias pelo painel (RN-10). Nome único e diferente de "Todos"; excluir categoria só sem produtos vinculados; excluir subcategoria só depois de mover seus produtos para outra subcategoria; renomear atualiza os produtos; gestão acessível pelo painel principal; toda mudança é auditada.
 
 **Testes exigidos:** Unitário: relações da taxonomia. Caixa preta: cadastrar, editar e filtrar. Caixa branca: associação direta/compartilhada, seleção inválida e legado. Integração: formulário e catálogo. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
 
@@ -67,7 +69,7 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 
 **Na referência:** Implementada. **Nova construção:** pendente.
 
-**Prompt:** Mostre somente itens à venda. Busca parcial sem diferença de caixa no nome/descrição combina com categoria/subcategoria e permanece ao trocar categoria. Todos remove filtro. Cards exibem imagem, nome, categoria, preço e selo opcional; informar quantidade. Distinguir carregamento, vazio e falha; falha não é lista vazia. Paginação conserva filtros.
+**Prompt:** Mostre somente itens à venda. Busca parcial sem diferença de caixa no nome/descrição combina com categoria/subcategoria e permanece ao trocar categoria. Todos remove filtro. Cards exibem imagem, nome, categoria, preço e selo opcional; informar quantidade. Distinguir carregamento, vazio e falha; falha não é lista vazia. Ordenação padrão pelos mais recentes, com opções menor preço, maior preço e nome A–Z; 12 por página; paginação e ordenação conservam filtros no endereço (RN-48).
 
 **Testes exigidos:** Unitário: busca, filtros e ordenação. Caixa preta: combinações, inativo, vazio e erro. Caixa branca: termo vazio, limites de página e filtro inválido. Integração: estoque e taxonomia. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
 
@@ -83,7 +85,7 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 
 **Na referência:** Implementada com complemento de outras categorias; deve mudar. **Nova construção:** pendente.
 
-**Prompt:** Card abre página com imagem, nome, descrição, preço, categoria e selo opcional. Produto ausente/inativo não parece comprável; erro é distinto e permite nova tentativa. Relacionados são ativos e não repetem o item. Até 4 relacionados, somente da mesma categoria principal, sem completar com outras categorias (RN-29). Sem relacionados, a seção não aparece.
+**Prompt:** Card abre página com imagem, nome, descrição, preço, categoria e selo opcional. Produto ausente, excluído ou Sem estoque mostra só "produto não encontrado", sem nenhum dado do item (RN-19, RN-28); erro é distinto e permite nova tentativa. Relacionados são ativos e não repetem o item. Até 4 relacionados, somente da mesma categoria principal, sem completar com outras categorias (RN-29). Sem relacionados, a seção não aparece.
 
 **Testes exigidos:** Unitário: detalhe e recomendações. Caixa preta: item válido/ausente/inativo e imagem falha. Caixa branca: categoria com 4+, com menos de 4 e sem outros produtos, nenhum item de outra categoria, e erro. Integração: contato do produto correto. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
 
@@ -115,7 +117,7 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 
 **Na referência:** Implementada; papéis iguais (decisão mantida). **Nova construção:** pendente.
 
-**Prompt:** Acesso por e-mail/senha para contas ativas e autorizadas. Clientes navegam sem conta. Toda ação privada valida autorização mesmo por acesso direto. Sair, expiração, conta inativa ou sessão inválida bloqueiam operações; falha ao validar nega acesso sem confundir com senha errada. Não revelar existência da conta. ADMIN e SUPER_ADMIN têm as mesmas permissões; só são contas diferentes (sistema da loja e dono) (RN-03).
+**Prompt:** Acesso por e-mail/senha para contas ativas e autorizadas. Clientes navegam sem conta. Toda ação privada valida autorização mesmo por acesso direto. Sessão expira após 2 horas sem atividade (RN-44). Sair, expiração, conta inativa ou sessão inválida bloqueiam operações; falha ao validar nega acesso sem confundir com senha errada. Não revelar existência da conta. ADMIN e SUPER_ADMIN têm as mesmas permissões; só são contas diferentes (sistema da loja e dono) (RN-03).
 
 **Testes exigidos:** Unitário: normalização, sessão e permissões. Caixa preta: válido/inválido/inativo/expirado/logout/acesso direto. Caixa branca: sucesso, recusa, papel e indisponibilidade. Integração: proteção de toda ação privada. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
 
@@ -179,7 +181,7 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 
 **Na referência:** Implementada, somente binário. **Nova construção:** pendente.
 
-**Prompt:** Permitir À venda/Sem estoque sem apagar. Sem estoque mantém cadastro admin, mas esconde de home, busca, relacionados e detalhe como disponível. Reativar permite voltar ao catálogo. Só confirmar estado após sucesso; não inventar quantidade/reserva/reposição.
+**Prompt:** Permitir À venda/Sem estoque sem apagar. Sem estoque mantém cadastro admin, mas some de todo o site público: home, busca, relacionados e detalhe, que mostra "produto não encontrado" (RN-19). Reativar permite voltar ao catálogo. Só confirmar estado após sucesso; não inventar quantidade/reserva/reposição.
 
 **Testes exigidos:** Unitário: transições de estado. Caixa preta: desativar/reativar no painel e páginas públicas. Caixa branca: item ausente, falha e repetição. Integração: todas as consultas. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
 

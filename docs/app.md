@@ -21,7 +21,7 @@ A página inicial também apresenta novidades, destaques e atalhos para explorar
 
 ### Equipe da loja
 
-A equipe tem uma área interna protegida para manter o catálogo organizado. Por ela, pode cadastrar e atualizar produtos, alterar preços e informações, indicar se um item está disponível, pausar sua exibição ou removê-lo do catálogo.
+A equipe tem uma área interna protegida para manter o catálogo organizado. Por ela, pode cadastrar e atualizar produtos, alterar preços e informações, marcar um item como À venda ou Sem estoque (Sem estoque some do site, mas continua cadastrado) ou excluí-lo definitivamente. Também pode organizar categorias e subcategorias.
 
 ## Como a compra acontece
 
