@@ -1,0 +1,68 @@
+/*
+ * Design tokens da Dogmania (product-design, Lote 0).
+ * Cores provisórias até a loja enviar a identidade visual aprovada (F01); todos os pares
+ * texto/fundo abaixo passam no contraste WCAG AA (RNF-27). Troque os valores aqui, não nas telas.
+ */
+:root {
+  /* Cores — marca */
+  --cor-primaria: #0b4f7a; /* sobre branco: 8,6:1 */
+  --cor-primaria-escura: #083a5a;
+  --cor-primaria-suave: #e6f0f7;
+  --cor-destaque: #f2b705; /* selo; use com --cor-texto: 10,9:1 */
+
+  /* Cores — texto e superfícies */
+  --cor-texto: #1c2430; /* sobre branco: 15,6:1 */
+  --cor-texto-suave: #4a5563; /* sobre branco: 7,5:1 */
+  --cor-texto-invertido: #ffffff;
+  --cor-fundo: #ffffff;
+  --cor-superficie: #f5f7f9;
+  --cor-borda: #c9d1da;
+
+  /* Cores — estados */
+  --cor-erro: #a8201a; /* sobre branco: 7,1:1 */
+  --cor-erro-fundo: #fdecea;
+  --cor-sucesso: #1b6e30; /* sobre branco: 6,4:1 */
+  --cor-sucesso-fundo: #e8f5ec;
+  --cor-aviso-fundo: #fff7db;
+  --cor-foco: #0b4f7a;
+
+  /* Tipografia */
+  --fonte-base: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --tamanho-pequeno: 0.875rem;
+  --tamanho-base: 1rem;
+  --tamanho-medio: 1.125rem;
+  --tamanho-grande: 1.5rem;
+  --tamanho-titulo: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
+  --altura-linha: 1.5;
+  --peso-normal: 400;
+  --peso-forte: 700;
+
+  /* Espaçamento (escala de 4px) */
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 0.75rem;
+  --espaco-4: 1rem;
+  --espaco-6: 1.5rem;
+  --espaco-8: 2rem;
+  --espaco-12: 3rem;
+
+  /* Formas e sombras */
+  --raio-pequeno: 4px;
+  --raio-medio: 8px;
+  --raio-grande: 16px;
+  --sombra-cartao: 0 1px 3px rgb(28 36 48 / 12%), 0 1px 2px rgb(28 36 48 / 8%);
+
+  /* Interação */
+  --alvo-toque-minimo: 44px; /* RNF de acessibilidade em celular e tablet */
+  --transicao: 150ms ease-out;
+  --fundo-escurecido: rgb(28 36 48 / 45%); /* menu aberto (F02) */
+
+  /* Layout — celular primeiro; tablet ≥ 768px; computador ≥ 1024px */
+  --largura-maxima: 72rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transicao: 0ms;
+  }
+}

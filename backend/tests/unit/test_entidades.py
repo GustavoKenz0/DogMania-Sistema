@@ -1,0 +1,117 @@
+"""Entidades Produto e Categoria — RN-09 a RN-12, RN-15, RN-18 a RN-20."""
+
+from datetime import UTC, datetime, timedelta
+from uuid import uuid4
+
+import pytest
+
+from dogmania.domain.categoria import Categoria
+from dogmania.domain.erros import RegraVioladaError, ValorInvalido
+from dogmania.domain.produto import DadosProduto, Produto
+from dogmania.domain.valores import (
+    Descricao,
+    Disponibilidade,
+    ImagemProduto,
+    NomeCategoria,
+    NomeProduto,
+    NomeSubcategoria,
+    Preco,
+)
+
+AGORA = datetime(2026, 12, 15, 12, 0, tzinfo=UTC)
+
+
+def _categoria(nome: str = "Cães") -> Categoria:
+    return Categoria.nova(NomeCategoria(nome), ordem=1)
+
+
+def _dados(categoria: Categoria, subcategoria_id: object = None) -> DadosProduto:
+    return DadosProduto(
+        nome=NomeProduto("Ração Golden"),
+        descricao=Descricao("Ração para cães adultos."),
+        preco=Preco("199.90"),
+        categoria=categoria,
+        subcategoria_id=subcategoria_id,  # type: ignore[arg-type]
+        selo=None,
+        imagem=ImagemProduto.por_url("https://exemplo.com/r.webp"),
+    )
+
+
+class TestCategoria:
+    def test_adiciona_subcategoria_unica_sem_caixa(self) -> None:
+        caes = _categoria()
+        caes.adicionar_subcategoria(NomeSubcategoria("Ração"))
+        with pytest.raises(RegraVioladaError):
+            caes.adicionar_subcategoria(NomeSubcategoria("RAÇÃO"))
+
+    def test_subcategoria_associada_conecta_secao_geral(self) -> None:
+        caes = _categoria()
+        racao_caes = caes.adicionar_subcategoria(NomeSubcategoria("Ração"))
+        racoes = _categoria("Rações")
+        para_caes = racoes.adicionar_subcategoria(
+            NomeSubcategoria("Ração para cães"), associada_a=racao_caes
+        )
+        assert para_caes.associada_a_id == racao_caes.id
+        assert para_caes.categoria_id == racoes.id
+
+    def test_associacao_so_com_subcategoria_de_outra_categoria(self) -> None:
+        caes = _categoria()
+        racao = caes.adicionar_subcategoria(NomeSubcategoria("Ração"))
+        with pytest.raises(RegraVioladaError):
+            caes.adicionar_subcategoria(NomeSubcategoria("Outra"), associada_a=racao)
+
+    def test_renomear_valida_nome(self) -> None:
+        caes = _categoria()
+        caes.renomear(NomeCategoria("Cachorros"))
+        assert caes.nome.valor == "Cachorros"
+
+    def test_possui_subcategoria(self) -> None:
+        caes = _categoria()
+        racao = caes.adicionar_subcategoria(NomeSubcategoria("Ração"))
+        assert caes.possui_subcategoria(racao.id)
+        assert not caes.possui_subcategoria(uuid4())
+
+
+class TestProduto:
+    def test_novo_comeca_a_venda(self) -> None:
+        produto = Produto.novo(_dados(_categoria()), agora=AGORA)
+        assert produto.disponibilidade is Disponibilidade.A_VENDA
+        assert produto.esta_a_venda
+        assert produto.criado_em == AGORA == produto.atualizado_em
+
+    def test_novo_pode_comecar_sem_estoque(self) -> None:
+        produto = Produto.novo(
+            _dados(_categoria()), agora=AGORA, disponibilidade=Disponibilidade.SEM_ESTOQUE
+        )
+        assert not produto.esta_a_venda
+
+    def test_subcategoria_precisa_ser_da_categoria(self) -> None:
+        caes = _categoria()
+        gatos = _categoria("Gatos")
+        racao_gatos = gatos.adicionar_subcategoria(NomeSubcategoria("Ração"))
+        with pytest.raises(ValorInvalido) as erro:
+            Produto.novo(_dados(caes, racao_gatos.id), agora=AGORA)
+        assert erro.value.campo == "subcategoria_id"
+
+    def test_aceita_subcategoria_da_categoria(self) -> None:
+        caes = _categoria()
+        racao = caes.adicionar_subcategoria(NomeSubcategoria("Ração"))
+        produto = Produto.novo(_dados(caes, racao.id), agora=AGORA)
+        assert produto.subcategoria_id == racao.id
+        assert produto.categoria_id == caes.id
+
+    def test_marcar_sem_estoque_e_reativar(self) -> None:
+        produto = Produto.novo(_dados(_categoria()), agora=AGORA)
+        depois = AGORA + timedelta(minutes=5)
+        produto.alterar_disponibilidade(Disponibilidade.SEM_ESTOQUE, agora=depois)
+        assert not produto.esta_a_venda
+        assert produto.atualizado_em == depois
+        produto.alterar_disponibilidade(Disponibilidade.A_VENDA, agora=depois)
+        assert produto.esta_a_venda
+
+    def test_instantaneo_para_auditoria_nao_tem_credenciais(self) -> None:
+        produto = Produto.novo(_dados(_categoria()), agora=AGORA)
+        foto = produto.instantaneo()
+        assert foto["nome"] == "Ração Golden"
+        assert foto["preco"] == "199.90"
+        assert foto["disponibilidade"] == "a_venda"

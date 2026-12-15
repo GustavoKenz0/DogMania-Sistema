@@ -1,0 +1,3407 @@
+{
+  "components": {
+    "schemas": {
+      "AcaoAuditoria": {
+        "enum": [
+          "criacao",
+          "edicao",
+          "disponibilidade",
+          "exclusao"
+        ],
+        "title": "AcaoAuditoria",
+        "type": "string"
+      },
+      "Body_enviar_imagem_api_admin_imagens_post": {
+        "properties": {
+          "arquivo": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "Arquivo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "arquivo"
+        ],
+        "title": "Body_enviar_imagem_api_admin_imagens_post",
+        "type": "object"
+      },
+      "CategoriaAdmin": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "ordem": {
+            "title": "Ordem",
+            "type": "integer"
+          },
+          "quantidade_produtos": {
+            "title": "Quantidade Produtos",
+            "type": "integer"
+          },
+          "subcategorias": {
+            "items": {
+              "$ref": "#/components/schemas/SubcategoriaAdmin"
+            },
+            "title": "Subcategorias",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "ordem",
+          "quantidade_produtos",
+          "subcategorias"
+        ],
+        "title": "CategoriaAdmin",
+        "type": "object"
+      },
+      "CategoriaEntrada": {
+        "additionalProperties": false,
+        "properties": {
+          "nome": {
+            "maxLength": 80,
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome"
+        ],
+        "title": "CategoriaEntrada",
+        "type": "object"
+      },
+      "CategoriaPublica": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "subcategorias": {
+            "items": {
+              "$ref": "#/components/schemas/SubcategoriaPublica"
+            },
+            "title": "Subcategorias",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "subcategorias"
+        ],
+        "title": "CategoriaPublica",
+        "type": "object"
+      },
+      "CategoriaRef": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "CategoriaRef",
+        "type": "object"
+      },
+      "ComponenteMonitorado": {
+        "enum": [
+          "site",
+          "banco",
+          "backup"
+        ],
+        "title": "ComponenteMonitorado",
+        "type": "string"
+      },
+      "ContagemProdutos": {
+        "additionalProperties": false,
+        "properties": {
+          "a_venda": {
+            "title": "A Venda",
+            "type": "integer"
+          },
+          "sem_estoque": {
+            "title": "Sem Estoque",
+            "type": "integer"
+          },
+          "todos": {
+            "title": "Todos",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "todos",
+          "a_venda",
+          "sem_estoque"
+        ],
+        "title": "ContagemProdutos",
+        "type": "object"
+      },
+      "DadosLoja": {
+        "additionalProperties": false,
+        "properties": {
+          "cep": {
+            "title": "Cep",
+            "type": "string"
+          },
+          "cidade": {
+            "title": "Cidade",
+            "type": "string"
+          },
+          "endereco": {
+            "title": "Endereco",
+            "type": "string"
+          },
+          "horarios": {
+            "items": {
+              "$ref": "#/components/schemas/Horario"
+            },
+            "title": "Horarios",
+            "type": "array"
+          },
+          "instagram": {
+            "title": "Instagram",
+            "type": "string"
+          },
+          "link_instagram": {
+            "title": "Link Instagram",
+            "type": "string"
+          },
+          "link_whatsapp": {
+            "title": "Link Whatsapp",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "observacao_horarios": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observacao Horarios"
+          },
+          "telefones": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Telefones",
+            "type": "array"
+          },
+          "uf": {
+            "title": "Uf",
+            "type": "string"
+          },
+          "whatsapp": {
+            "description": "Só dígitos, para montar https://wa.me/<numero>.",
+            "title": "Whatsapp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "endereco",
+          "cidade",
+          "uf",
+          "cep",
+          "telefones",
+          "whatsapp",
+          "link_whatsapp",
+          "instagram",
+          "link_instagram",
+          "horarios",
+          "observacao_horarios"
+        ],
+        "title": "DadosLoja",
+        "type": "object"
+      },
+      "Disponibilidade": {
+        "description": "RN-18: um produto está sempre À venda ou Sem estoque.",
+        "enum": [
+          "a_venda",
+          "sem_estoque"
+        ],
+        "title": "Disponibilidade",
+        "type": "string"
+      },
+      "DisponibilidadeEntrada": {
+        "additionalProperties": false,
+        "properties": {
+          "disponibilidade": {
+            "$ref": "#/components/schemas/Disponibilidade"
+          }
+        },
+        "required": [
+          "disponibilidade"
+        ],
+        "title": "DisponibilidadeEntrada",
+        "type": "object"
+      },
+      "Erro": {
+        "additionalProperties": false,
+        "properties": {
+          "campos": {
+            "items": {
+              "$ref": "#/components/schemas/ErroCampo"
+            },
+            "title": "Campos",
+            "type": "array"
+          },
+          "codigo": {
+            "examples": [
+              "dados_invalidos"
+            ],
+            "title": "Codigo",
+            "type": "string"
+          },
+          "mensagem": {
+            "title": "Mensagem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo",
+          "mensagem"
+        ],
+        "title": "Erro",
+        "type": "object"
+      },
+      "ErroCampo": {
+        "additionalProperties": false,
+        "properties": {
+          "campo": {
+            "title": "Campo",
+            "type": "string"
+          },
+          "mensagem": {
+            "title": "Mensagem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campo",
+          "mensagem"
+        ],
+        "title": "ErroCampo",
+        "type": "object"
+      },
+      "EstadoMonitoramento": {
+        "enum": [
+          "normal",
+          "falha",
+          "repouso",
+          "desconhecido",
+          "nao_configurado",
+          "indisponivel"
+        ],
+        "title": "EstadoMonitoramento",
+        "type": "string"
+      },
+      "EventoAlerta": {
+        "additionalProperties": false,
+        "properties": {
+          "componente": {
+            "$ref": "#/components/schemas/ComponenteMonitorado"
+          },
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "email_enviado": {
+            "title": "Email Enviado",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ocorrido_em": {
+            "format": "date-time",
+            "title": "Ocorrido Em",
+            "type": "string"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoEventoAlerta"
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "componente",
+          "ocorrido_em",
+          "descricao",
+          "email_enviado"
+        ],
+        "title": "EventoAlerta",
+        "type": "object"
+      },
+      "FiltroDisponibilidade": {
+        "enum": [
+          "todos",
+          "a_venda",
+          "sem_estoque"
+        ],
+        "title": "FiltroDisponibilidade",
+        "type": "string"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Horario": {
+        "additionalProperties": false,
+        "properties": {
+          "abre": {
+            "title": "Abre",
+            "type": "string"
+          },
+          "dia": {
+            "title": "Dia",
+            "type": "string"
+          },
+          "fecha": {
+            "title": "Fecha",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dia",
+          "abre",
+          "fecha"
+        ],
+        "title": "Horario",
+        "type": "object"
+      },
+      "ImagemEnviada": {
+        "additionalProperties": false,
+        "properties": {
+          "chave": {
+            "title": "Chave",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chave",
+          "url"
+        ],
+        "title": "ImagemEnviada",
+        "type": "object"
+      },
+      "ImagemPorArquivo": {
+        "additionalProperties": false,
+        "properties": {
+          "chave": {
+            "description": "Chave devolvida por POST /api/admin/imagens.",
+            "maxLength": 255,
+            "title": "Chave",
+            "type": "string"
+          },
+          "tipo": {
+            "const": "arquivo",
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo",
+          "chave"
+        ],
+        "title": "ImagemPorArquivo",
+        "type": "object"
+      },
+      "ImagemPorUrl": {
+        "additionalProperties": false,
+        "properties": {
+          "tipo": {
+            "const": "url",
+            "title": "Tipo",
+            "type": "string"
+          },
+          "url": {
+            "maxLength": 2048,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo",
+          "url"
+        ],
+        "title": "ImagemPorUrl",
+        "type": "object"
+      },
+      "LoginEntrada": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "title": "Email",
+            "type": "string"
+          },
+          "senha": {
+            "maxLength": 1024,
+            "title": "Senha",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "senha"
+        ],
+        "title": "LoginEntrada",
+        "type": "object"
+      },
+      "PaginaAuditoria": {
+        "additionalProperties": false,
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/RegistroAuditoria"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "pagina": {
+            "title": "Pagina",
+            "type": "integer"
+          },
+          "tamanho": {
+            "title": "Tamanho",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "total_paginas": {
+            "title": "Total Paginas",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "itens",
+          "total",
+          "pagina",
+          "tamanho",
+          "total_paginas"
+        ],
+        "title": "PaginaAuditoria",
+        "type": "object"
+      },
+      "PaginaProdutosAdmin": {
+        "additionalProperties": false,
+        "properties": {
+          "contagem": {
+            "$ref": "#/components/schemas/ContagemProdutos"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ProdutoAdmin"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "pagina": {
+            "title": "Pagina",
+            "type": "integer"
+          },
+          "tamanho": {
+            "title": "Tamanho",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "total_paginas": {
+            "title": "Total Paginas",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "itens",
+          "total",
+          "pagina",
+          "tamanho",
+          "total_paginas",
+          "contagem"
+        ],
+        "title": "PaginaProdutosAdmin",
+        "type": "object"
+      },
+      "PaginaProdutosPublicos": {
+        "additionalProperties": false,
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ProdutoResumo"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "pagina": {
+            "title": "Pagina",
+            "type": "integer"
+          },
+          "tamanho": {
+            "title": "Tamanho",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "total_paginas": {
+            "title": "Total Paginas",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "itens",
+          "total",
+          "pagina",
+          "tamanho",
+          "total_paginas"
+        ],
+        "title": "PaginaProdutosPublicos",
+        "type": "object"
+      },
+      "PainelAlertas": {
+        "additionalProperties": false,
+        "properties": {
+          "estado": {
+            "$ref": "#/components/schemas/EstadoMonitoramento"
+          },
+          "eventos": {
+            "items": {
+              "$ref": "#/components/schemas/EventoAlerta"
+            },
+            "title": "Eventos",
+            "type": "array"
+          },
+          "verificado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verificado Em"
+          }
+        },
+        "required": [
+          "estado",
+          "verificado_em",
+          "eventos"
+        ],
+        "title": "PainelAlertas",
+        "type": "object"
+      },
+      "Papel": {
+        "description": "RN-03: os dois papéis têm exatamente as mesmas permissões; só a conta muda.",
+        "enum": [
+          "ADMIN",
+          "SUPER_ADMIN"
+        ],
+        "title": "Papel",
+        "type": "string"
+      },
+      "ProdutoAdmin": {
+        "additionalProperties": false,
+        "properties": {
+          "atualizado_em": {
+            "format": "date-time",
+            "title": "Atualizado Em",
+            "type": "string"
+          },
+          "categoria": {
+            "$ref": "#/components/schemas/CategoriaRef"
+          },
+          "criado_em": {
+            "format": "date-time",
+            "title": "Criado Em",
+            "type": "string"
+          },
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "disponibilidade": {
+            "$ref": "#/components/schemas/Disponibilidade"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "imagem": {
+            "discriminator": {
+              "mapping": {
+                "arquivo": "#/components/schemas/ImagemPorArquivo",
+                "url": "#/components/schemas/ImagemPorUrl"
+              },
+              "propertyName": "tipo"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ImagemPorUrl"
+              },
+              {
+                "$ref": "#/components/schemas/ImagemPorArquivo"
+              }
+            ],
+            "title": "Imagem"
+          },
+          "imagem_url": {
+            "title": "Imagem Url",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "preco": {
+            "description": "Reais com ponto decimal, até 2 casas, de 0.01 a 500000.00 (RN-08).",
+            "examples": [
+              "199.90"
+            ],
+            "pattern": "^\\d{1,6}(\\.\\d{1,2})?$",
+            "title": "Preco",
+            "type": "string"
+          },
+          "selo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selo"
+          },
+          "subcategoria": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CategoriaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subcategoria_legada": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subcategoria Legada"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "preco",
+          "categoria",
+          "subcategoria",
+          "selo",
+          "imagem_url",
+          "descricao",
+          "disponibilidade",
+          "subcategoria_legada",
+          "imagem",
+          "criado_em",
+          "atualizado_em"
+        ],
+        "title": "ProdutoAdmin",
+        "type": "object"
+      },
+      "ProdutoDetalhe": {
+        "additionalProperties": false,
+        "properties": {
+          "categoria": {
+            "$ref": "#/components/schemas/CategoriaRef"
+          },
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "imagem_url": {
+            "title": "Imagem Url",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "preco": {
+            "description": "Reais com ponto decimal, até 2 casas, de 0.01 a 500000.00 (RN-08).",
+            "examples": [
+              "199.90"
+            ],
+            "pattern": "^\\d{1,6}(\\.\\d{1,2})?$",
+            "title": "Preco",
+            "type": "string"
+          },
+          "selo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selo"
+          },
+          "subcategoria": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CategoriaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "preco",
+          "categoria",
+          "subcategoria",
+          "selo",
+          "imagem_url",
+          "descricao"
+        ],
+        "title": "ProdutoDetalhe",
+        "type": "object"
+      },
+      "ProdutoEntrada": {
+        "additionalProperties": false,
+        "properties": {
+          "categoria_id": {
+            "format": "uuid",
+            "title": "Categoria Id",
+            "type": "string"
+          },
+          "descricao": {
+            "maxLength": 5000,
+            "title": "Descricao",
+            "type": "string"
+          },
+          "disponibilidade": {
+            "$ref": "#/components/schemas/Disponibilidade",
+            "default": "a_venda"
+          },
+          "imagem": {
+            "discriminator": {
+              "mapping": {
+                "arquivo": "#/components/schemas/ImagemPorArquivo",
+                "url": "#/components/schemas/ImagemPorUrl"
+              },
+              "propertyName": "tipo"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ImagemPorUrl"
+              },
+              {
+                "$ref": "#/components/schemas/ImagemPorArquivo"
+              }
+            ],
+            "title": "Imagem"
+          },
+          "nome": {
+            "maxLength": 150,
+            "title": "Nome",
+            "type": "string"
+          },
+          "preco": {
+            "description": "Reais com ponto decimal, até 2 casas, de 0.01 a 500000.00 (RN-08).",
+            "examples": [
+              "199.90"
+            ],
+            "pattern": "^\\d{1,6}(\\.\\d{1,2})?$",
+            "title": "Preco",
+            "type": "string"
+          },
+          "selo": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selo"
+          },
+          "subcategoria_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subcategoria Id"
+          }
+        },
+        "required": [
+          "nome",
+          "descricao",
+          "preco",
+          "categoria_id",
+          "imagem"
+        ],
+        "title": "ProdutoEntrada",
+        "type": "object"
+      },
+      "ProdutoResumo": {
+        "additionalProperties": false,
+        "properties": {
+          "categoria": {
+            "$ref": "#/components/schemas/CategoriaRef"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "imagem_url": {
+            "title": "Imagem Url",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "preco": {
+            "description": "Reais com ponto decimal, até 2 casas, de 0.01 a 500000.00 (RN-08).",
+            "examples": [
+              "199.90"
+            ],
+            "pattern": "^\\d{1,6}(\\.\\d{1,2})?$",
+            "title": "Preco",
+            "type": "string"
+          },
+          "selo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selo"
+          },
+          "subcategoria": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CategoriaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "preco",
+          "categoria",
+          "subcategoria",
+          "selo",
+          "imagem_url"
+        ],
+        "title": "ProdutoResumo",
+        "type": "object"
+      },
+      "Prontidao": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "pronto",
+              "indisponivel"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "Prontidao",
+        "type": "object"
+      },
+      "RecuperacaoSenhaEntrada": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "RecuperacaoSenhaEntrada",
+        "type": "object"
+      },
+      "RedefinicaoSenhaEntrada": {
+        "additionalProperties": false,
+        "properties": {
+          "nova_senha": {
+            "maxLength": 1024,
+            "title": "Nova Senha",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 512,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "nova_senha"
+        ],
+        "title": "RedefinicaoSenhaEntrada",
+        "type": "object"
+      },
+      "RegistroAuditoria": {
+        "additionalProperties": false,
+        "properties": {
+          "acao": {
+            "$ref": "#/components/schemas/AcaoAuditoria"
+          },
+          "antes": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Antes"
+          },
+          "conta_papel": {
+            "$ref": "#/components/schemas/Papel"
+          },
+          "depois": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depois"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "item_nome": {
+            "title": "Item Nome",
+            "type": "string"
+          },
+          "ocorrido_em": {
+            "format": "date-time",
+            "title": "Ocorrido Em",
+            "type": "string"
+          },
+          "tipo_item": {
+            "$ref": "#/components/schemas/TipoItemAuditoria"
+          }
+        },
+        "required": [
+          "id",
+          "ocorrido_em",
+          "conta_papel",
+          "acao",
+          "tipo_item",
+          "item_id",
+          "item_nome",
+          "antes",
+          "depois"
+        ],
+        "title": "RegistroAuditoria",
+        "type": "object"
+      },
+      "SessaoAdmin": {
+        "additionalProperties": false,
+        "properties": {
+          "conta_id": {
+            "format": "uuid",
+            "title": "Conta Id",
+            "type": "string"
+          },
+          "csrf_token": {
+            "description": "Enviar no cabeçalho X-CSRF-Token das escritas.",
+            "title": "Csrf Token",
+            "type": "string"
+          },
+          "expira_em": {
+            "format": "date-time",
+            "title": "Expira Em",
+            "type": "string"
+          },
+          "papel": {
+            "$ref": "#/components/schemas/Papel"
+          }
+        },
+        "required": [
+          "conta_id",
+          "papel",
+          "csrf_token",
+          "expira_em"
+        ],
+        "title": "SessaoAdmin",
+        "type": "object"
+      },
+      "SubcategoriaAdmin": {
+        "additionalProperties": false,
+        "properties": {
+          "associada_a_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Seção geral ligada à subcategoria de um animal (RN-12).",
+            "title": "Associada A Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "quantidade_produtos": {
+            "title": "Quantidade Produtos",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "associada_a_id",
+          "quantidade_produtos"
+        ],
+        "title": "SubcategoriaAdmin",
+        "type": "object"
+      },
+      "SubcategoriaEntrada": {
+        "additionalProperties": false,
+        "properties": {
+          "associada_a_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Associada A Id"
+          },
+          "nome": {
+            "maxLength": 80,
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome"
+        ],
+        "title": "SubcategoriaEntrada",
+        "type": "object"
+      },
+      "SubcategoriaPublica": {
+        "additionalProperties": false,
+        "properties": {
+          "associada_a_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Seção geral ligada à subcategoria de um animal (RN-12).",
+            "title": "Associada A Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "associada_a_id"
+        ],
+        "title": "SubcategoriaPublica",
+        "type": "object"
+      },
+      "TipoEventoAlerta": {
+        "enum": [
+          "falha",
+          "recuperacao"
+        ],
+        "title": "TipoEventoAlerta",
+        "type": "string"
+      },
+      "TipoItemAuditoria": {
+        "enum": [
+          "produto",
+          "categoria",
+          "subcategoria"
+        ],
+        "title": "TipoItemAuditoria",
+        "type": "string"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "Vivo": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "Vivo",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "\nAPI do catálogo Dogmania. Contrato **v0 congelado** no Lote 0 (ADR-002): mudanças só por PR\naprovado pelo tech-lead. Rotas que respondem `501 nao_implementado` serão entregues pelo lote\nindicado no resumo de cada uma.\n\n- Preços trafegam como texto decimal (`\"199.90\"`), nunca como número de ponto flutuante.\n- Rotas `/api/admin/*` exigem o cookie `dogmania_sessao`; escritas também o cabeçalho\n  `X-CSRF-Token` devolvido por `GET /api/admin/sessao`.\n- Erros seguem sempre o esquema `Erro` (`codigo`, `mensagem`, `campos`).\n",
+    "title": "Dogmania API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/admin/alertas": {
+      "get": {
+        "operationId": "painel_alertas_api_admin_alertas_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainelAlertas"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida ou conta inativa"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Token CSRF ausente ou inválido (escritas)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos, com o campo de cada problema"
+          }
+        },
+        "summary": "Estado do monitoramento e eventos de falha/recuperação (RN-40 · Lote 3)",
+        "tags": [
+          "admin-operacao"
+        ]
+      }
+    },
+    "/api/admin/auditoria": {
+      "get": {
+        "operationId": "consultar_auditoria_api_admin_auditoria_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "inicio",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Inicio"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fim",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fim"
+            }
+          },
+          {
+            "in": "query",
+            "name": "acao",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AcaoAuditoria"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Acao"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tipo_item",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TipoItemAuditoria"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo Item"
+            }
+          },
+          {
+            "in": "query",
+            "name": "item_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Item Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Pagina",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tamanho",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "maximum": 60,
+              "minimum": 1,
+              "title": "Tamanho",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaAuditoria"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida ou conta inativa"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Token CSRF ausente ou inválido (escritas)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos, com o campo de cada problema"
+          }
+        },
+        "summary": "Histórico de alterações dos últimos 14 dias (RN-38 · Lote 2C)",
+        "tags": [
+          "admin-operacao"
+        ]
+      }
+    },
+    "/api/admin/categorias": {
+      "get": {
+        "operationId": "listar_categorias_admin_api_admin_categorias_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategoriaAdmin"
+                  },
+                  "title": "Response Listar Categorias Admin Api Admin Categorias Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida ou conta inativa"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Token CSRF ausente ou inválido (escritas)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos, com o campo de cada problema"
+          }
+        },
+        "summary": "Categorias com quantidade de produtos (F03 · Lote 1C)",
+        "tags": [
+          "admin-categorias"
+        ]
+      },
+      "post": {
+        "operationId": "criar_categoria_api_admin_categorias_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoriaEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida ou conta inativa"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Token CSRF ausente ou inválido (escritas)"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflito com regra de negócio"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos, com o campo de cada problema"
+          }
+        },
+        "summary": "Criar categoria: nome único e diferente de Todos (RN-10 · Lote 1C)",
+        "tags": [
+          "admin-categorias"
+        ]
+      }
+    },
+    "/api/admin/categorias/{categoria_id}": {
+      "delete": {
+        "operationId": "excluir_categoria_api_admin_categorias__categoria_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "categoria_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Categoria Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida ou conta inativa"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Token CSRF ausente ou inválido (escritas)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Item não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflito com regra de negócio"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos, com o campo de cada problema"
+          }
+        },
+        "summary": "Excluir só sem produtos; 409 informa quantos (RN-10 · Lote 1C)",
+        "tags": [
+          "admin-categorias"
+        ]
+      },
+      "put": {
+        "operationId": "renomear_categoria_api_admin_categorias__categoria_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "categoria_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Categoria Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoriaEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida ou conta inativa"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Token CSRF ausente ou inválido (escritas)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Item não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflito com regra de negócio"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos, com o campo de cada problema"
+          }
+        },
+        "summary": "Renomear categoria (RN-10 · Lote 1C)",
+        "tags": [
+          "admin-categorias"
+        ]
+      }
+    },
+    "/api/admin/categorias/{categoria_id}/subcategorias": {
+      "post": {
+        "operationId": "criar_subcategoria_api_admin_categorias__categoria_id__subcategorias_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "categoria_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Categoria Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubcategoriaEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubcategoriaAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida ou conta inativa"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Token CSRF ausente ou inválido (escritas)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Item não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflito com regra de negócio"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos, com o campo de cada problema"
+          }
+        },
+        "summary": "Criar subcategoria, com associação opcional (RN-12 · Lote 1C)",
+        "tags": [
+          "admin-categorias"
+        ]
+      }
+    },
+    "/api/admin/categorias/{categoria_id}/subcategorias/{subcategoria_id}": {
+      "delete": {
+        "operationId": "excluir_subcategoria_api_admin_categorias__categoria_id__subcategorias__subcategoria_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "categoria_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Categoria Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "subcategoria_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Subcategoria Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida ou conta inativa"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Token CSRF ausente ou inválido (escritas)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Item não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflito com regra de negócio"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos, com o campo de cada problema"
+          }
+        },
+        "summary": "Excluir subcategoria (Lote 1C)",
+        "tags": [
+          "admin-categorias"
+        ]
+      },
+      "put": {
+        "operationId": "editar_subcategoria_api_admin_categorias__categoria_id__subcategorias__subcategoria_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "categoria_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Categoria Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "subcategoria_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Subcategoria Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubcategoriaEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubcategoriaAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida ou conta inativa"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Token CSRF ausente ou inválido (escritas)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Item não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflito com regra de negócio"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos, com o campo de cada problema"
+          }
+        },
+        "summary": "Editar subcategoria (Lote 1C)",
+        "tags": [
+          "admin-categorias"
+        ]
+      }
+    },
+    "/api/admin/imagens": {
+      "post": {
+        "operationId": "enviar_imagem_api_admin_imagens_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_enviar_imagem_api_admin_imagens_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImagemEnviada"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida ou conta inativa"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Token CSRF ausente ou inválido (escritas)"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Arquivo acima de 5 MB"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos, com o campo de cada problema"
+          }
+        },
+        "summary": "Envio de JPG/PNG/WebP até 5 MB, regravado em WebP (F13 · Lote 2B)",
+        "tags": [
+          "admin-produtos"
+        ]
+      }
+    },
+    "/api/admin/produtos": {
+      "get": {
+        "operationId": "listar_produtos_api_admin_produtos_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "busca",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Busca"
+            }
+          },
+          {
+            "in": "query",
+            "name": "disponibilidade",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/FiltroDisponibilidade",
+              "default": "todos"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Pagina",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tamanho",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "maximum": 60,
+              "minimum": 1,
+              "title": "Tamanho",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaProdutosAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida ou conta inativa"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Token CSRF ausente ou inválido (escritas)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos, com o campo de cada problema"
+          }
+        },
+        "summary": "Lista com busca por nome/categoria, filtro e contagens (F08 · Lote 2A)",
+        "tags": [
+          "admin-produtos"
+        ]
+      },
+      "post": {
+        "operationId": "cadastrar_produto_api_admin_produtos_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProdutoEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutoAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida ou conta inativa"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Token CSRF ausente ou inválido (escritas)"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflito com regra de negócio"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos, com o campo de cada problema"
+          }
+        },
+        "summary": "Cadastrar produto; a mesma Idempotency-Key devolve o mesmo (F09 · Lote 2B)",
+        "tags": [
+          "admin-produtos"
+        ]
+      }
+    },
+    "/api/admin/produtos/{produto_id}": {
+      "delete": {
+        "operationId": "excluir_produto_api_admin_produtos__produto_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "produto_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Produto Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida ou conta inativa"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Token CSRF ausente ou inválido (escritas)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Item não encontrado"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos, com o campo de cada problema"
+          }
+        },
+        "summary": "Exclusão definitiva (RN-17 · F12 · Lote 2A)",
+        "tags": [
+          "admin-produtos"
+        ]
+      },
+      "get": {
+        "operationId": "obter_produto_admin_api_admin_produtos__produto_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "produto_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Produto Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutoAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida ou conta inativa"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Token CSRF ausente ou inválido (escritas)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Item não encontrado"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos, com o campo de cada problema"
+          }
+        },
+        "summary": "Dados atuais para edição (F10 · Lote 2B)",
+        "tags": [
+          "admin-produtos"
+        ]
+      },
+      "put": {
+        "operationId": "editar_produto_api_admin_produtos__produto_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "produto_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Produto Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProdutoEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutoAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida ou conta inativa"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Token CSRF ausente ou inválido (escritas)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Item não encontrado"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos, com o campo de cada problema"
+          }
+        },
+        "summary": "Editar produto; subcategoria legada é preservada (F10 · Lote 2B)",
+        "tags": [
+          "admin-produtos"
+        ]
+      }
+    },
+    "/api/admin/produtos/{produto_id}/disponibilidade": {
+      "put": {
+        "operationId": "alterar_disponibilidade_api_admin_produtos__produto_id__disponibilidade_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "produto_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Produto Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisponibilidadeEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutoAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem sessão válida ou conta inativa"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Token CSRF ausente ou inválido (escritas)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Item não encontrado"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos, com o campo de cada problema"
+          }
+        },
+        "summary": "À venda / Sem estoque, sem apagar (F11 · Lote 2A)",
+        "tags": [
+          "admin-produtos"
+        ]
+      }
+    },
+    "/api/admin/senha/recuperacao": {
+      "post": {
+        "operationId": "pedir_recuperacao_api_admin_senha_recuperacao_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecuperacaoSenhaEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Pedir link de recuperação; resposta igual exista ou não a conta (Lote 1A)",
+        "tags": [
+          "admin-sessao"
+        ]
+      }
+    },
+    "/api/admin/senha/redefinicao": {
+      "post": {
+        "operationId": "redefinir_senha_api_admin_senha_redefinicao_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedefinicaoSenhaEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Link inválido ou expirado"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Definir nova senha com o link de uso único (Lote 1A)",
+        "tags": [
+          "admin-sessao"
+        ]
+      }
+    },
+    "/api/admin/sessao": {
+      "delete": {
+        "operationId": "sair_api_admin_sessao_delete",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sair (Lote 1A)",
+        "tags": [
+          "admin-sessao"
+        ]
+      },
+      "get": {
+        "operationId": "sessao_atual_api_admin_sessao_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "summary": "Sessão atual e token CSRF (Lote 1A)",
+        "tags": [
+          "admin-sessao"
+        ]
+      },
+      "post": {
+        "operationId": "entrar_api_admin_sessao_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Mensagem única (não revela a conta)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Muitas tentativas"
+          }
+        },
+        "summary": "Entrar: define o cookie HttpOnly dogmania_sessao (Lote 1A)",
+        "tags": [
+          "admin-sessao"
+        ]
+      }
+    },
+    "/api/categorias": {
+      "get": {
+        "operationId": "listar_categorias_api_categorias_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategoriaPublica"
+                  },
+                  "title": "Response Listar Categorias Api Categorias Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Categorias e subcategorias cadastradas, na ordem do menu (F03 · Lote 1C)",
+        "tags": [
+          "publico"
+        ]
+      }
+    },
+    "/api/destaques": {
+      "get": {
+        "operationId": "destaques_api_destaques_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProdutoResumo"
+                  },
+                  "title": "Response Destaques Api Destaques Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Até 4 À venda mais recentes, do mais novo ao mais antigo (RN-30 · Lote 1B)",
+        "tags": [
+          "publico"
+        ]
+      }
+    },
+    "/api/loja": {
+      "get": {
+        "operationId": "dados_loja_api_loja_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DadosLoja"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Dados oficiais da loja (RN-35)",
+        "tags": [
+          "publico"
+        ]
+      }
+    },
+    "/api/produtos": {
+      "get": {
+        "operationId": "buscar_produtos_api_produtos_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "busca",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Busca"
+            }
+          },
+          {
+            "in": "query",
+            "name": "categoria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Categoria"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subcategoria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subcategoria"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Pagina",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tamanho",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 60,
+              "minimum": 1,
+              "title": "Tamanho",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaProdutosPublicos"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Catálogo: só itens À venda, busca + categoria + subcategoria (F04 · Lote 1B)",
+        "tags": [
+          "publico"
+        ]
+      }
+    },
+    "/api/produtos/{produto_id}": {
+      "get": {
+        "operationId": "obter_produto_api_produtos__produto_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "produto_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Produto Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutoDetalhe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Produto inexistente ou Sem estoque (RN-28)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Página do produto À venda (F05 · Lote 1B)",
+        "tags": [
+          "publico"
+        ]
+      }
+    },
+    "/api/produtos/{produto_id}/relacionados": {
+      "get": {
+        "operationId": "relacionados_api_produtos__produto_id__relacionados_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "produto_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Produto Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProdutoResumo"
+                  },
+                  "title": "Response Relacionados Api Produtos  Produto Id  Relacionados Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Produto inexistente ou Sem estoque (RN-28)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Até 4 da mesma categoria, sem completar com outras (RN-29 · Lote 1B)",
+        "tags": [
+          "publico"
+        ]
+      }
+    },
+    "/health/live": {
+      "get": {
+        "operationId": "vivo_health_live_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Vivo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "O serviço responde (F18)",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "pronto_health_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prontidao"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prontidao"
+                }
+              }
+            },
+            "description": "Catálogo indisponível"
+          }
+        },
+        "summary": "O catálogo está pronto para atender (F18)",
+        "tags": [
+          "saude"
+        ]
+      }
+    }
+  }
+}
