@@ -1,0 +1,315 @@
+# Funcionalidades a implementar — Dogmania
+
+**Plano de reconstrução do zero** | Versão 1.1 | 15/12/2026
+
+> **Versão 1.1:** incorpora as decisões da loja de 14/12/2026 (ver [regras-de-negocio.md](regras-de-negocio.md), seção 9). A F16 (Sala dos Agentes) foi removida do escopo; a numeração das demais funções foi mantida.
+
+O estado da referência local e o progresso da reconstrução são diferentes. As caixas abaixo iniciam vazias e só devem ser marcadas após implementação e execução dos testes no novo sistema. A referência não comprova que uma função esteja publicada.
+
+## Como usar
+
+- Copie o prompt completo de cada função para a pessoa/equipe responsável.
+- Consulte [regras-de-negocio.md](regras-de-negocio.md) (versão 2); as decisões comerciais estão fechadas. Não invente regras que não estejam lá.
+- Consulte [requisitos-nao-funcionais.md](requisitos-nao-funcionais.md) para segurança, velocidade, acessibilidade e recuperação.
+- Teste cenários válidos, inválidos, limites e falhas. Corrija defeitos antes de marcar a função.
+
+**Testes:** unitário isola uma regra; caixa preta verifica entradas/resultados sem pressupor implementação; caixa branca exercita todos os ramos críticos novos ou alterados; integração verifica partes conectadas; regressão repete fluxos aprovados para detectar conflitos. Isso não equivale a cobertura total do sistema. Código presente sem testes executados não é concluído.
+
+## F01 — Home, identidade e banners
+
+**Na referência:** Implementada. **Nova construção:** pendente.
+
+**Prompt:** Monte a home pública com identidade aprovada, banners autorizados, até quatro produtos ativos em destaque e atalhos para catálogo, WhatsApp e mapa. Destaques são automáticos: os até 4 produtos À venda cadastrados mais recentemente, do mais novo ao mais antigo (RN-30). Não chamá-los de mais vendidos. O carrossel avança em seis segundos, pausa durante interação e retoma depois, com controles por mouse, teclado e toque. Diferencie carregamento, vazio e erro; erro oferece nova tentativa. Adapte a telas pequenas e descreva imagens.
+
+**Testes exigidos:** Unitário: escolha de destaque e temporizador. Caixa preta: dados, vazio, erro e atalhos. Caixa branca: 0/1/4+ itens, pausa e retomada. Integração: item indisponível não aparece. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
+
+**Checklist da reconstrução**
+- [ ] Implementar e revisar
+- [ ] Testar unitariamente
+- [ ] Testar em caixa preta
+- [ ] Testar em caixa branca
+- [ ] Executar integração e regressão
+- [ ] Confirmar critérios e registrar resultado
+
+## F02 — Cabeçalho, navegação e rotas diretas
+
+**Na referência:** Implementada; roteamento depende da publicação. **Nova construção:** pendente.
+
+**Prompt:** Monte cabeçalho com logo, busca, contato e Todos mais as categorias cadastradas (inicialmente Cães, Gatos, Pássaros, Peixes, Outros Pets, Rações, Higiene e Brinquedos), lidas do cadastro e não fixas no código. Clique na categoria deve sempre filtrar catálogo; dropdown não substitui clique. Menu deve abrir por mouse, teclado e toque, escurecer fundo suavemente, permitir mover até opções e fechar por Escape, clique externo ou seleção. Home, catálogo, detalhe e admin abrem/recarregam diretamente e preservam filtros válidos.
+
+**Testes exigidos:** Unitário: destino e estado do menu. Caixa preta: cada rota/categoria e modo de navegação. Caixa branca: foco, Escape, clique externo, tela estreita e parâmetro inválido. Integração: recarga preserva filtros. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
+
+**Checklist da reconstrução**
+- [ ] Implementar e revisar
+- [ ] Testar unitariamente
+- [ ] Testar em caixa preta
+- [ ] Testar em caixa branca
+- [ ] Executar integração e regressão
+- [ ] Confirmar critérios e registrar resultado
+
+## F03 — Categorias e subcategorias
+
+**Na referência:** Implementada com lista fixa; gestão de categorias é nova. **Nova construção:** pendente.
+
+**Prompt:** Use a taxonomia completa em regras-de-negocio.md. Todos é filtro, não categoria. Seções Rações, Higiene e Brinquedos podem incluir produto de animal somente por associação explícita, nunca por palavras no nome. Troca de categoria limpa subcategoria incompatível; edição preserva valor legado até decisão. Categorias começam pré-definidas; admins podem criar, editar e excluir categorias e subcategorias pelo painel (RN-10). Nome único e diferente de "Todos"; excluir só sem produtos vinculados; renomear atualiza os produtos; toda mudança é auditada.
+
+**Testes exigidos:** Unitário: relações da taxonomia. Caixa preta: cadastrar, editar e filtrar. Caixa branca: associação direta/compartilhada, seleção inválida e legado. Integração: formulário e catálogo. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
+
+**Checklist da reconstrução**
+- [ ] Implementar e revisar
+- [ ] Testar unitariamente
+- [ ] Testar em caixa preta
+- [ ] Testar em caixa branca
+- [ ] Executar integração e regressão
+- [ ] Confirmar critérios e registrar resultado
+
+## F04 — Busca e listagem pública
+
+**Na referência:** Implementada. **Nova construção:** pendente.
+
+**Prompt:** Mostre somente itens à venda. Busca parcial sem diferença de caixa no nome/descrição combina com categoria/subcategoria e permanece ao trocar categoria. Todos remove filtro. Cards exibem imagem, nome, categoria, preço e selo opcional; informar quantidade. Distinguir carregamento, vazio e falha; falha não é lista vazia. Paginação conserva filtros.
+
+**Testes exigidos:** Unitário: busca, filtros e ordenação. Caixa preta: combinações, inativo, vazio e erro. Caixa branca: termo vazio, limites de página e filtro inválido. Integração: estoque e taxonomia. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
+
+**Checklist da reconstrução**
+- [ ] Implementar e revisar
+- [ ] Testar unitariamente
+- [ ] Testar em caixa preta
+- [ ] Testar em caixa branca
+- [ ] Executar integração e regressão
+- [ ] Confirmar critérios e registrar resultado
+
+## F05 — Cartão, detalhe e relacionados
+
+**Na referência:** Implementada com complemento de outras categorias; deve mudar. **Nova construção:** pendente.
+
+**Prompt:** Card abre página com imagem, nome, descrição, preço, categoria e selo opcional. Produto ausente/inativo não parece comprável; erro é distinto e permite nova tentativa. Relacionados são ativos e não repetem o item. Até 4 relacionados, somente da mesma categoria principal, sem completar com outras categorias (RN-29). Sem relacionados, a seção não aparece.
+
+**Testes exigidos:** Unitário: detalhe e recomendações. Caixa preta: item válido/ausente/inativo e imagem falha. Caixa branca: categoria com 4+, com menos de 4 e sem outros produtos, nenhum item de outra categoria, e erro. Integração: contato do produto correto. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
+
+**Checklist da reconstrução**
+- [ ] Implementar e revisar
+- [ ] Testar unitariamente
+- [ ] Testar em caixa preta
+- [ ] Testar em caixa branca
+- [ ] Executar integração e regressão
+- [ ] Confirmar critérios e registrar resultado
+
+## F06 — WhatsApp, contatos e rodapé
+
+**Na referência:** Implementada; dados confirmados em 14/12/2026. **Nova construção:** pendente.
+
+**Prompt:** Contato geral, cartão e detalhe abrem conversa com a loja. Cartão preenche nome, preço e pergunta disponibilidade; detalhe também categoria, entrega/retirada e formas de pagamento. Isso inicia consulta, não pedido, reserva ou venda. Rodapé exibe endereço, CEP, horários, telefones, WhatsApp e Instagram aprovados, com mapa/telefone/conversa. Dados oficiais (RN-35): Av. Humaitá, 299, CEP 87014-200; telefones (44) 3225-0871 e (44) 3031-7871; WhatsApp 554499865542; Instagram dogmaniamaringa; sábado 08:30–13:00. Manter esses dados em um único lugar.
+
+**Testes exigidos:** Unitário: mensagem, preço e destinos. Caixa preta: atalhos de contato e links do rodapé. Caixa branca: acentos, dados ausentes e item inativo. Integração: não afirmar venda ou recebimento. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
+
+**Checklist da reconstrução**
+- [ ] Implementar e revisar
+- [ ] Testar unitariamente
+- [ ] Testar em caixa preta
+- [ ] Testar em caixa branca
+- [ ] Executar integração e regressão
+- [ ] Confirmar critérios e registrar resultado
+
+## F07 — Login e autorização admin
+
+**Na referência:** Implementada; papéis iguais (decisão mantida). **Nova construção:** pendente.
+
+**Prompt:** Acesso por e-mail/senha para contas ativas e autorizadas. Clientes navegam sem conta. Toda ação privada valida autorização mesmo por acesso direto. Sair, expiração, conta inativa ou sessão inválida bloqueiam operações; falha ao validar nega acesso sem confundir com senha errada. Não revelar existência da conta. ADMIN e SUPER_ADMIN têm as mesmas permissões; só são contas diferentes (sistema da loja e dono) (RN-03).
+
+**Testes exigidos:** Unitário: normalização, sessão e permissões. Caixa preta: válido/inválido/inativo/expirado/logout/acesso direto. Caixa branca: sucesso, recusa, papel e indisponibilidade. Integração: proteção de toda ação privada. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
+
+**Checklist da reconstrução**
+- [ ] Implementar e revisar
+- [ ] Testar unitariamente
+- [ ] Testar em caixa preta
+- [ ] Testar em caixa branca
+- [ ] Executar integração e regressão
+- [ ] Confirmar critérios e registrar resultado
+
+## F08 — Painel e lista administrativa
+
+**Na referência:** Implementada. **Nova construção:** pendente.
+
+**Prompt:** Lista ativa e inativa com imagem, nome, categoria, preço, estado e contagens. Buscar nome/categoria, filtrar Todos/À venda/Sem estoque, sem gravar mudanças. Ações claras para editar, estado e excluir. Informar carregando, vazio, erro e nova tentativa; só mostrar atualização confirmada.
+
+**Testes exigidos:** Unitário: contagens e filtros. Caixa preta: busca, estados, vazio e erro. Caixa branca: combinações e falhas de consulta. Integração: reflexo das operações CRUD. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
+
+**Checklist da reconstrução**
+- [ ] Implementar e revisar
+- [ ] Testar unitariamente
+- [ ] Testar em caixa preta
+- [ ] Testar em caixa branca
+- [ ] Executar integração e regressão
+- [ ] Confirmar critérios e registrar resultado
+
+## F09 — Cadastro e validação de produto
+
+**Na referência:** Implementada; limites de texto mudam. **Nova construção:** pendente.
+
+**Prompt:** Cadastro exige nome, descrição, preço positivo até 2 casas, categoria e imagem; subcategoria/selo opcionais; disponibilidade default À venda. Validar antes de gravar, mostrar erro por campo, limpar espaços de borda e evitar duplo envio. Falha conserva formulário; sucesso só após confirmação. Limites únicos na tela e no serviço: preço até R$ 500.000,00, descrição até 5.000 caracteres e selo até 30 (RN-07, RN-08, RN-13).
+
+**Testes exigidos:** Unitário: validação, moeda e normalização. Caixa preta: válido, obrigatórios, preço, classificação, imagem e falha. Caixa branca: limites, ausência, erro, sucesso e duplicação. Integração: gravação e catálogo. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
+
+**Checklist da reconstrução**
+- [ ] Implementar e revisar
+- [ ] Testar unitariamente
+- [ ] Testar em caixa preta
+- [ ] Testar em caixa branca
+- [ ] Executar integração e regressão
+- [ ] Confirmar critérios e registrar resultado
+
+## F10 — Edição de produto
+
+**Na referência:** Implementada. **Nova construção:** pendente.
+
+**Prompt:** Abrir com dados atuais, validar como cadastro e permitir alteração. Cancelar descarta somente não salvos; valor legado de subcategoria é preservado. Omissão de campo opcional não apaga dado por acidente. Erro conserva cadastro anterior e formulário; sucesso atualiza lista/catálogo.
+
+**Testes exigidos:** Unitário: preparação e comparação dos valores. Caixa preta: editar, cancelar, salvar e falha. Caixa branca: valor legado, campo opcional e estado omitido. Integração: detalhe e lista pública. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
+
+**Checklist da reconstrução**
+- [ ] Implementar e revisar
+- [ ] Testar unitariamente
+- [ ] Testar em caixa preta
+- [ ] Testar em caixa branca
+- [ ] Executar integração e regressão
+- [ ] Confirmar critérios e registrar resultado
+
+## F11 — Disponibilidade e estoque
+
+**Na referência:** Implementada, somente binário. **Nova construção:** pendente.
+
+**Prompt:** Permitir À venda/Sem estoque sem apagar. Sem estoque mantém cadastro admin, mas esconde de home, busca, relacionados e detalhe como disponível. Reativar permite voltar ao catálogo. Só confirmar estado após sucesso; não inventar quantidade/reserva/reposição.
+
+**Testes exigidos:** Unitário: transições de estado. Caixa preta: desativar/reativar no painel e páginas públicas. Caixa branca: item ausente, falha e repetição. Integração: todas as consultas. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
+
+**Checklist da reconstrução**
+- [ ] Implementar e revisar
+- [ ] Testar unitariamente
+- [ ] Testar em caixa preta
+- [ ] Testar em caixa branca
+- [ ] Executar integração e regressão
+- [ ] Confirmar critérios e registrar resultado
+
+## F12 — Exclusão
+
+**Na referência:** Implementada, definitiva (decisão mantida). **Nova construção:** pendente.
+
+**Prompt:** Exigir confirmação identificando produto. Cancelar não altera; confirmar remove item selecionado após sucesso. Distinguir de Sem estoque. Falha não pode parecer sucesso; verificar estado antes de repetir operação ambígua. A exclusão é definitiva, sem arquivamento nem restauração (RN-17).
+
+**Testes exigidos:** Unitário: confirmação e seleção do item. Caixa preta: confirmar, cancelar, ausente e falha. Caixa branca: ramos de decisão, erro e repetição. Integração: catálogo e auditoria. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
+
+**Checklist da reconstrução**
+- [ ] Implementar e revisar
+- [ ] Testar unitariamente
+- [ ] Testar em caixa preta
+- [ ] Testar em caixa branca
+- [ ] Executar integração e regressão
+- [ ] Confirmar critérios e registrar resultado
+
+## F13 — Imagem e prévia
+
+**Na referência:** Prévia implementada; envio condicional. **Nova construção:** pendente.
+
+**Prompt:** Permitir indicar/enviar imagem aprovada e pré-visualizar. Validar tipo e tamanho conforme política aprovada; só associar envio confirmado. Falha avisa sem perder os demais campos. Imagem indisponível não deve tornar o cartão incompreensível.
+
+**Testes exigidos:** Unitário: validação e associação da imagem. Caixa preta: válida, inválida, limite, falha e indisponibilidade. Caixa branca: cada ramo de envio e prévia. Integração: cadastro, edição e catálogo. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
+
+**Checklist da reconstrução**
+- [ ] Implementar e revisar
+- [ ] Testar unitariamente
+- [ ] Testar em caixa preta
+- [ ] Testar em caixa branca
+- [ ] Executar integração e regressão
+- [ ] Confirmar critérios e registrar resultado
+
+## F14 — Auditoria
+
+**Na referência:** Registro existe; consulta no painel ausente e passa a ser exigida. **Nova construção:** pendente.
+
+**Prompt:** Registrar cadastro, edição, estado e exclusão confirmados de produtos e categorias com ação, item, data/hora, conta responsável e valores antes/depois; nunca credenciais. Falha não cria sucesso falso. Só admins consultam, por uma tela de Histórico com filtro por período, ação e item. Registros ficam 14 dias e são apagados automaticamente; não podem ser editados pelo painel (RN-38).
+
+**Testes exigidos:** Unitário: tipo e conteúdo do evento. Caixa preta: operação bem-sucedida e falha. Caixa branca: quatro ações e recusas. Integração: consistência, autorização da consulta e expurgo após 14 dias. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
+
+**Checklist da reconstrução**
+- [ ] Implementar e revisar
+- [ ] Testar unitariamente
+- [ ] Testar em caixa preta
+- [ ] Testar em caixa branca
+- [ ] Executar integração e regressão
+- [ ] Confirmar critérios e registrar resultado
+
+## F15 — Alertas operacionais
+
+**Na referência:** Condicional. **Nova construção:** pendente.
+
+**Prompt:** Admin consulta estado, hora e eventos recentes de falha/recuperação. Distinguir normal, falha, repouso, desconhecido, não configurado e indisponível. Atualizar sem tratar resposta ambígua como normal/recuperada. Falhas e recuperações aparecem na tela de Alertas e geram e-mail para o responsável; o endereço é configuração, não código. Não repetir e-mail do mesmo problema aberto; avisar quando resolver (RN-40). Monitor periódico não cobre cada acesso.
+
+**Testes exigidos:** Unitário: interpretação de estados. Caixa preta: cada estado, atualização e falha. Caixa branca: transições e respostas ambíguas. Integração: autorização, recebimento de eventos e envio de e-mail. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
+
+**Checklist da reconstrução**
+- [ ] Implementar e revisar
+- [ ] Testar unitariamente
+- [ ] Testar em caixa preta
+- [ ] Testar em caixa branca
+- [ ] Executar integração e regressão
+- [ ] Confirmar critérios e registrar resultado
+
+## F17 — Erros, atualização e rotas
+
+**Na referência:** Implementada; roteamento depende de publicação. **Nova construção:** pendente.
+
+**Prompt:** Toda página distingue carregando, sucesso, vazio, falha e indisponível. Erro não implica vazio/sucesso. Retentar com segurança e verificar estado se resultado de alteração for ambíguo. Mudança confirmada atualiza painel e abas sem duplicar ação. Abrir/recarregar páginas diretamente preservando filtros válidos.
+
+**Testes exigidos:** Unitário: estados e parâmetros. Caixa preta: falha, vazio, recarga, link direto e abas. Caixa branca: resposta ambígua e parâmetro inválido. Integração: cliente e admin. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
+
+**Checklist da reconstrução**
+- [ ] Implementar e revisar
+- [ ] Testar unitariamente
+- [ ] Testar em caixa preta
+- [ ] Testar em caixa branca
+- [ ] Executar integração e regressão
+- [ ] Confirmar critérios e registrar resultado
+
+## F18 — Saúde e suporte operacional
+
+**Na referência:** Checagem existe; alertas condicionais. **Nova construção:** pendente.
+
+**Prompt:** Equipe distingue serviço respondendo de catálogo pronto, sem detalhes privados. Falha gera indisponibilidade, nunca normalidade. O responsável recebe os alertas por e-mail (RN-40); documentar instruções de comunicação. Documentar estados e como reagir.
+
+**Testes exigidos:** Unitário: classificação de estado. Caixa preta: serviço ativo, dados indisponíveis e pronto. Caixa branca: condições e erros. Integração: alertas e instruções. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
+
+**Checklist da reconstrução**
+- [ ] Implementar e revisar
+- [ ] Testar unitariamente
+- [ ] Testar em caixa preta
+- [ ] Testar em caixa branca
+- [ ] Executar integração e regressão
+- [ ] Confirmar critérios e registrar resultado
+
+
+## Decisões da loja (resolvidas em 14/12/2026)
+
+1. Limites: preço até R$ 500.000,00; descrição até 5.000 caracteres; selo até 30.
+2. Categorias pré-definidas, extensíveis pelos admins (criar, editar, excluir).
+3. Estoque binário: À venda / Sem estoque.
+4. Exclusão definitiva.
+5. Relacionados só da mesma categoria; destaques automáticos, os mais recentes.
+6. ADMIN e SUPER_ADMIN com as mesmas permissões.
+7. Auditoria só para admins, retenção de 2 semanas, com tela de consulta.
+8. Sábado 08:30–13:00; dados públicos confirmados.
+9. Alertas no painel e por e-mail ao responsável.
+10. Sala dos Agentes removida do escopo (F16 excluída).
+11. Metas atuais aceitas; prioridade Chrome, Brave e Edge, celulares e tablets.
+
+## Conclusão da reconstrução
+
+Todas as funcionalidades acordadas devem estar implementadas e revisadas; cada checklist deve estar concluída com testes unitários, caixa preta, caixa branca, integração e regressão executados e aprovados. Não marcar caixa por inspeção visual ou apenas por existir código.
+
+## Referências
+
+[Requisitos funcionais](requisitos-funcionais.md) · [Regras de negócio](regras-de-negocio.md) · [Requisitos não funcionais](requisitos-nao-funcionais.md)
+
+O levantamento da referência foi documental em 14/12/2026. A nova construção e seus testes não foram executados.
+
+

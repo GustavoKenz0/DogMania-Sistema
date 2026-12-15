@@ -1,0 +1,235 @@
+# Regras de negócio — Dogmania
+
+**Versão:** 2  
+**Data:** 15/12/2026  
+**Finalidade:** reunir em um só lugar as regras que orientam a loja digital, o catálogo e o trabalho administrativo.
+
+Esta versão incorpora as decisões tomadas pela loja em 14/12/2026. As pendências da versão 1 foram resolvidas e estão resumidas na seção 9. A Sala dos Agentes saiu do escopo do sistema.
+
+## 1. Pessoas e áreas do sistema
+
+### RN-01 — Acesso de clientes
+Qualquer visitante pode consultar a loja, navegar pelo catálogo e iniciar contato sem criar uma conta.
+
+### RN-02 — Acesso de administradores
+Somente uma conta administrativa ativa e autorizada pode acessar a gestão de produtos, de categorias e as funções internas da loja.
+
+### RN-03 — Papéis administrativos
+Existem dois papéis, ADMIN e SUPER_ADMIN, com **exatamente as mesmas permissões**. A diferença é só de uso:
+
+- **ADMIN:** conta usada pelo sistema da loja no dia a dia.
+- **SUPER_ADMIN:** conta pessoal do administrador (dono) da loja.
+
+Nenhuma função é exclusiva de um dos papéis. Os registros de auditoria identificam qual conta fez cada ação.
+
+## 2. Cadastro e manutenção de produtos
+
+### RN-04 — Informações de um produto
+Um produto é descrito por nome, descrição, preço, categoria, imagem e estado de disponibilidade. Subcategoria e selo promocional são opcionais.
+
+### RN-05 — Informações obrigatórias
+Um produto não deve ser salvo sem nome, descrição, preço válido, categoria e imagem. O sistema deve apresentar o problema e permitir correção antes de concluir o cadastro ou a edição.
+
+### RN-06 — Nome
+O nome é obrigatório e deve ter entre 2 e 150 caracteres, desconsiderando espaços excedentes no início e no fim.
+
+### RN-07 — Descrição
+A descrição é obrigatória, deve explicar o produto de forma clara e pode ter **no máximo 5.000 caracteres**. O mesmo limite vale na tela, no serviço e em qualquer outra forma de cadastro ou edição.
+
+### RN-08 — Preço anunciado
+O preço deve ser maior que zero, expresso em reais e ter no máximo duas casas decimais. O **preço máximo é R$ 500.000,00**. O valor informado deve ser preservado sem arredondamentos inesperados. O mesmo limite vale na tela e no serviço.
+
+### RN-09 — Categoria
+Cada produto deve pertencer a uma categoria principal cadastrada. O sistema começa com as categorias pré-definidas: Cães, Gatos, Pássaros, Peixes, Outros Pets, Rações, Higiene e Brinquedos.
+
+Na navegação, Todos significa consultar o catálogo inteiro; não é uma categoria para cadastrar produtos.
+
+### RN-10 — Gestão de categorias
+Os administradores podem **criar, editar e excluir** categorias e subcategorias pelo painel.
+
+- O nome de uma categoria é obrigatório, único (sem diferenciar maiúsculas e minúsculas) e não pode ser "Todos".
+- Renomear uma categoria atualiza a classificação dos produtos que já pertencem a ela.
+- Uma categoria só pode ser excluída quando não tiver produtos vinculados. Se tiver, o painel informa quantos produtos são e pede que sejam movidos para outra categoria antes.
+- Toda criação, edição e exclusão de categoria exige confirmação do servidor e gera registro de auditoria.
+- As mudanças passam a valer no catálogo público e no formulário de produto assim que forem confirmadas.
+
+### RN-11 — Subcategoria
+A subcategoria detalha a categoria principal. Ela é opcional. Quando for preenchida em um novo produto, deve ser escolhida entre as opções cadastradas para a categoria selecionada.
+
+Mudar a categoria de um produto durante um novo cadastro limpa a subcategoria escolhida anteriormente. Ao editar produtos antigos, uma subcategoria histórica que não esteja mais nas opções atuais é preservada até que o administrador a altere ou remova.
+
+### RN-12 — Classificação compartilhada
+Algumas subcategorias conectam uma categoria de animal a uma seção geral da loja. Um produto só deve aparecer nessas seções quando sua classificação cadastrada corresponder à associação definida. Não se deve inferir sua categoria pelo nome ou pela descrição do produto.
+
+### RN-13 — Selo do produto
+O selo é um texto opcional exibido para destacar uma informação curta, como uma chamada promocional. Ele pode ter **no máximo 30 caracteres**, em todos os pontos de cadastro. O selo não altera o preço e, por si só, não concede desconto.
+
+### RN-14 — Imagem
+Todo produto publicado deve ter uma imagem representativa. Ela pode ser indicada por um endereço HTTPS ou enviada como arquivo JPG, PNG ou WebP de até 5 MB.
+
+### RN-15 — Cadastro de produto
+Ao criar um produto, o administrador deve conferir as informações antes de salvar. Se o estado não for informado, o produto começa À venda. A lista administrativa e o catálogo público devem refletir a mudança somente depois da confirmação do salvamento.
+
+### RN-16 — Edição de produto
+A edição altera as informações do produto existente. Cancelar a edição descarta as mudanças ainda não salvas e mantém os dados anteriores. Se a gravação falhar, o sistema não deve indicar que a alteração foi concluída.
+
+### RN-17 — Exclusão definitiva
+Excluir um produto **remove o cadastro para sempre**. Não há arquivamento, lixeira nem restauração pelo painel.
+
+- A exclusão exige confirmação explícita que identifique o produto. Cancelar mantém o produto.
+- Após a exclusão, o produto deixa de existir no painel e no catálogo público, e seu endereço passa a mostrar "produto não encontrado".
+- A exclusão fica registrada na auditoria pelo prazo da RN-38.
+
+Marcar Sem estoque é diferente de excluir: o produto continua cadastrado e pode voltar a ficar À venda.
+
+## 3. Disponibilidade e estoque
+
+### RN-18 — Estados de venda
+Um produto está sempre em um de dois estados: **À venda** ou **Sem estoque**.
+
+### RN-19 — Efeito de marcar Sem estoque
+Um produto Sem estoque permanece no cadastro administrativo, mas deixa de aparecer na home, nas listagens públicas, nos relacionados e na página pública de produto como disponível.
+
+### RN-20 — Reativação
+Ao voltar ao estado À venda, o produto reaparece no catálogo público.
+
+### RN-21 — Sem controle de quantidade
+O sistema não controla quantidade de unidades, reserva, baixa automática ou reposição. O estado À venda/Sem estoque é a única informação de estoque.
+
+## 4. Navegação e consulta do catálogo
+
+### RN-22 — Produtos visíveis
+O catálogo público apresenta somente produtos À venda. Produtos inexistentes ou Sem estoque não devem ser apresentados como disponíveis.
+
+### RN-23 — Pesquisa
+A pesquisa procura o termo informado no nome ou na descrição do produto. O resultado pode ser combinado com categoria e subcategoria.
+
+### RN-24 — Categorias
+O visitante pode consultar todas as categorias cadastradas e abrir uma listagem filtrada por uma delas. Escolher Todos remove a seleção de categoria.
+
+### RN-25 — Subcategorias
+O visitante pode escolher uma subcategoria apresentada para a categoria atual. O resultado inclui produtos com classificação correspondente, inclusive as associações compartilhadas da RN-12.
+
+### RN-26 — Combinação de filtros
+Busca, categoria e subcategoria selecionadas devem ser aplicadas juntas. A navegação entre categorias deve preservar o termo pesquisado quando aplicável. Uma categoria ou subcategoria inválida ou excluída não deve produzir uma classificação incorreta.
+
+### RN-27 — Informações na listagem
+Cada produto disponível deve ser reconhecível por nome, imagem, categoria e preço. O selo pode ser mostrado quando estiver preenchido. A lista deve informar quando não houver resultados.
+
+### RN-28 — Página de produto
+A página individual mostra as informações do produto disponível e permite iniciar contato sobre ele. Um produto inexistente ou Sem estoque não pode ser tratado como comprável.
+
+### RN-29 — Produtos relacionados
+A página de um produto mostra até 4 produtos relacionados, seguindo estas regras:
+
+- São **somente da mesma categoria principal** do produto aberto. Exemplo: quem olha uma ração vê outras rações.
+- Estão À venda e não repetem o próprio produto.
+- **Não são completados com produtos de outras categorias.** Se a categoria tiver menos de 4 outros produtos, aparecem só os que existirem. Se não houver nenhum, a seção não é exibida.
+
+### RN-30 — Destaques na página inicial
+A página inicial mostra até 4 produtos em destaque, escolhidos **automaticamente**: são os produtos À venda **cadastrados mais recentemente**, do mais novo para o mais antigo. Não há escolha manual de destaques no painel. O site não deve apresentar os destaques como "mais vendidos".
+
+## 5. Atendimento e início de compra
+
+### RN-31 — Compra iniciada por contato
+O site permite iniciar uma conversa com a loja pelo WhatsApp. A conversa representa uma consulta comercial, não uma venda concluída.
+
+### RN-32 — Informações enviadas na conversa
+Ao iniciar contato a partir de um cartão, a mensagem inclui o nome e o preço apresentado e pergunta sobre disponibilidade. A página individual também inclui categoria e perguntas sobre disponibilidade, entrega ou retirada e formas de pagamento.
+
+### RN-33 — Confirmação comercial
+A loja deve confirmar com o cliente a disponibilidade real, o preço aplicável, as condições de entrega ou retirada e as formas de pagamento antes de considerar a venda acertada.
+
+### RN-34 — Limites da compra no site
+O sistema não registra pedido, não reserva produto, não calcula frete, não recebe pagamento e não emite comprovante de venda. A conclusão da compra ocorre no atendimento da loja, fora do catálogo.
+
+### RN-35 — Dados de contato da loja
+Os dados públicos oficiais, confirmados pela loja, são:
+
+| Dado | Valor |
+| --- | --- |
+| Endereço | Av. Humaitá, 299 — Maringá/PR |
+| CEP | 87014-200 |
+| Telefones | (44) 3225-0871 e (44) 3031-7871 |
+| WhatsApp | +55 44 9986-5542 (link: `554499865542`) |
+| Instagram | @dogmaniamaringa |
+| Horário de sábado | 08:30 às 13:00 |
+
+Os horários dos demais dias seguem os já publicados pela loja. Qualquer mudança nesses dados deve ser feita em um único lugar e refletida em todo o site.
+
+## 6. Gestão e controle administrativo
+
+### RN-36 — Pesquisa administrativa
+O administrador pode localizar produtos pelo nome ou categoria e filtrar a lista por Todos, À venda ou Sem estoque. A busca não deve alterar os produtos.
+
+### RN-37 — Confirmação e atualização
+Após cadastrar, editar, alterar disponibilidade ou excluir um produto ou uma categoria, o painel deve apresentar o resultado confirmado e atualizar os dados exibidos.
+
+### RN-38 — Registro de alterações (auditoria)
+Inclusões, edições, mudanças de disponibilidade e exclusões de produtos e de categorias geram registros de auditoria.
+
+- **Conteúdo:** data e hora, conta que fez a ação (ADMIN ou SUPER_ADMIN), tipo de ação, item afetado e os valores antes e depois da mudança.
+- **Quem vê:** somente administradores (ADMIN e SUPER_ADMIN).
+- **Retenção:** cada registro é guardado por **2 semanas (14 dias)** e depois apagado automaticamente.
+- **Tela de consulta:** o painel tem uma tela de Histórico de alterações, com filtro por período, tipo de ação e produto ou categoria.
+- Os registros não podem ser editados nem apagados manualmente pelo painel.
+
+### RN-39 — Ações somente por administradores
+Somente uma conta ativa e autorizada pode consultar o cadastro administrativo, alterar produtos e categorias, enviar imagens, consultar a auditoria ou os alertas.
+
+### RN-40 — Alertas de falha
+Quando o sistema detectar uma falha de funcionamento (site fora do ar, banco de dados inacessível, falha de cópia de segurança) e a recuperação correspondente:
+
+- o alerta aparece na tela de **Alertas** do painel, visível para os administradores; e
+- um **e-mail** é enviado ao responsável pela loja. O endereço de destino é uma configuração do sistema, não fica gravado no código.
+
+O mesmo problema não deve gerar e-mails repetidos enquanto continuar sem solução; um novo e-mail é enviado quando ele for resolvido.
+
+## 7. Plataforma e compatibilidade
+
+### RN-41 — Aparelhos e navegadores
+O site deve funcionar em todos os aparelhos, com prioridade para **celulares e tablets**, e em todos os navegadores atuais, com prioridade para **Chrome, Brave e Edge**.
+
+### RN-42 — Metas de qualidade
+A loja aceita as metas iniciais dos requisitos não funcionais: páginas utilizáveis em até 3 s, 99,5% de disponibilidade mensal, cópia de segurança diária guardada por 30 dias e recuperação em até 8 horas.
+
+### RN-43 — Hospedagem
+A hospedagem prevista é uma VPS (servidor virtual privado). A decisão final ainda está em avaliação e não altera as regras deste documento.
+
+## 8. Taxonomia inicial de subcategorias
+
+Lista pré-definida com que o sistema começa. Pode ser alterada pelos administradores conforme a RN-10.
+
+| Categoria | Subcategorias |
+| --- | --- |
+| Cães | Ração; Petiscos e Ossos; Tapetes, Fraldas e Banheiros; Farmácia; Brinquedos; Coleiras, Guias e Peitorais; Beleza e Limpeza; Camas e Cobertores; Casas e Tocas; Acessórios de Alimentação; Acessórios de Transporte; Portões, Grades e Escadas; Roupas. |
+| Gatos | Ração; Petiscos; Areias e Banheiros; Farmácia; Brinquedos e Arranhadores; Coleiras, Guias e Peitorais; Beleza e Limpeza; Camas e Cobertores; Casas e Tocas; Acessórios de Alimentação; Caixas de Transporte; Telas e Proteção. |
+| Pássaros | Rações e Sementes; Petiscos e Frutas; Gaiolas e Viveiros; Brinquedos e Poleiros; Comedouros e Bebedouros; Higiene e Limpeza; Saúde e Suplementos; Acessórios de Transporte. |
+| Peixes | Ração; Aquários e Beteiras; Filtros e Bombas; Decoração e Plantas; Substratos e Cascalhos; Iluminação e Aquecimento; Tratamento da Água; Saúde e Cuidados; Acessórios de Alimentação. |
+| Outros Pets | Rações e Alimentos; Petiscos; Gaiolas, Cercados e Terrários; Camas, Tocas e Ninhos; Brinquedos e Exercício; Higiene e Forração; Comedouros e Bebedouros; Saúde e Suplementos; Acessórios de Transporte. |
+| Rações | Ração para cães; Ração para gatos; Rações e Sementes para pássaros; Ração para peixes; Alimentos para outros pets; Petiscos e Ossos para cães; Petiscos para gatos; Petiscos para pássaros; Petiscos para outros pets. |
+| Higiene | Shampoos e Condicionadores; Escovas e Pentes; Tapetes, Fraldas e Banheiros; Areias e Banheiros; Higiene Bucal; Limpeza de Ambientes; Higiene para pássaros; Tratamento da Água; Higiene e Forração para outros pets. |
+| Brinquedos | Brinquedos para cães; Brinquedos e Arranhadores para gatos; Brinquedos e Poleiros para pássaros; Brinquedos e Exercício para outros pets. |
+
+## 9. Decisões da loja (14/12/2026)
+
+| # | Tema | Decisão | Regras |
+| --- | --- | --- | --- |
+| 1 | Limites do cadastro | Preço até R$ 500.000,00; descrição até 5.000 caracteres; selo até 30 | RN-07, RN-08, RN-13 |
+| 2 | Categorias | Começam pré-definidas; admins podem criar, editar e excluir | RN-09, RN-10 |
+| 3 | Estoque | Só À venda / Sem estoque, sem quantidade | RN-18 a RN-21 |
+| 4 | Exclusão | Definitiva, sem arquivamento | RN-17 |
+| 5 | Relacionados e destaques | Relacionados só da mesma categoria; destaques automáticos, os mais recentes | RN-29, RN-30 |
+| 6 | Papéis | ADMIN e SUPER_ADMIN com as mesmas permissões, contas diferentes | RN-03 |
+| 7 | Auditoria | Só admins veem; retenção de 2 semanas; com tela de consulta | RN-38 |
+| 8 | Dados da loja | Sábado 08:30–13:00; endereço, CEP, telefones, WhatsApp e Instagram confirmados | RN-35 |
+| 9 | Alertas | No painel e por e-mail ao responsável | RN-40 |
+| 10 | Sala dos Agentes | Removida do escopo | — |
+| 11 | Metas e compatibilidade | Metas atuais aceitas; prioridade Chrome, Brave, Edge, celular e tablet | RN-41, RN-42 |
+
+### Fora do escopo
+- Sala dos Agentes (visualização de atividade de agentes).
+- Pedidos, pagamento, frete, reserva e controle de quantidade em estoque.
+- Conta de cliente.
+
+Se a loja quiser vender pelo próprio site no futuro, as regras de pedido, pagamento, entrega, cancelamento e devolução precisam ser definidas antes da implementação.
