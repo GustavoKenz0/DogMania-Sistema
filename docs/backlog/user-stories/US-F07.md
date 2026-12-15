@@ -3,7 +3,7 @@ id: US-F07
 title: "Login e autorização administrativa"
 epic: "[[backlog]]"
 type: user-story
-status: in_progress
+status: implemented
 priority: high
 lote: "1A"
 regras: ["RN-01", "RN-02", "RN-03", "RN-39", "RN-44"]
@@ -143,12 +143,12 @@ Cenário: Dois pedidos de recuperação seguidos
 - [x] Portas usadas existem ou estão no ADR-003; `appsec-security` revisou autorização e entradas (STRIDE no ADR-003)
 
 ## Definition of Done
-- [ ] Testes escritos antes (vermelho) e agora verdes; sem regressão — falta `test_repositorios_acesso_sql.py` rodar no CI (Postgres)
+- [x] Testes escritos antes (vermelho) e agora verdes; sem regressão (inclui `test_repositorios_acesso_sql.py` no CI com Postgres)
 - [x] `code-reviewer` sem apontamentos bloqueantes (1 apontamento corrigido: log de falha de infraestrutura sem rastro)
-- [x] Rastreabilidade atualizada; checklist parcial marcado em `plano-funcionalidades.md`
-- [ ] Laudo do `quality-auditor` (final, depois do CI)
+- [x] Rastreabilidade atualizada; checklist da função marcado em `plano-funcionalidades.md`
+- [x] Laudo do `quality-auditor`
 
-## Laudo parcial (`quality-auditor`, 15/12/2026)
+## Laudo (`quality-auditor`, 15/12/2026)
 
 | Verificação | Resultado |
 | --- | --- |
@@ -158,4 +158,5 @@ Cenário: Dois pedidos de recuperação seguidos
 | Contrato | Só acréscimos (503 e `Retry-After`), previstos no ADR-003; `openapi-v0.json` e `esquema.d.ts` regenerados |
 | Frontend | 46 testes Vitest, lint, typecheck e build verdes |
 | E2E (Chrome local) | 25 passaram em celular, tablet e computador, com axe WCAG A/AA sem violações; regressão do Lote 0 incluída |
-| Pendente | Integração SQL no CI; teste manual do e-mail real depende do provedor (Lote 3) |
+| CI do commit `8a5d5f5` | Verde: backend com Postgres (integração), frontend, E2E, Gitleaks e Trivy |
+| Fora deste lote | Envio de e-mail real depende do provedor (Lote 3); limpeza de sessões vencidas no `worker` |

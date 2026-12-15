@@ -115,7 +115,7 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 
 ## F07 — Login e autorização admin
 
-**Na referência:** Implementada; papéis iguais (decisão mantida). **Nova construção:** em andamento (Lote 1A, [US-F07](backlog/user-stories/US-F07.md)); falta a integração SQL no CI.
+**Na referência:** Implementada; papéis iguais (decisão mantida). **Nova construção:** concluída (Lote 1A, [US-F07](backlog/user-stories/US-F07.md)), CI verde em 15/12/2026.
 
 **Prompt:** Acesso por e-mail/senha para contas ativas e autorizadas. Clientes navegam sem conta. Toda ação privada valida autorização mesmo por acesso direto. Sessão expira após 2 horas sem atividade (RN-44). Sair, expiração, conta inativa ou sessão inválida bloqueiam operações; falha ao validar nega acesso sem confundir com senha errada. Não revelar existência da conta. ADMIN e SUPER_ADMIN têm as mesmas permissões; só são contas diferentes (sistema da loja e dono) (RN-03).
 
@@ -126,8 +126,8 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 - [x] Testar unitariamente
 - [x] Testar em caixa preta
 - [x] Testar em caixa branca
-- [ ] Executar integração e regressão
-- [ ] Confirmar critérios e registrar resultado
+- [x] Executar integração e regressão
+- [x] Confirmar critérios e registrar resultado
 
 ## F08 — Painel e lista administrativa
 
