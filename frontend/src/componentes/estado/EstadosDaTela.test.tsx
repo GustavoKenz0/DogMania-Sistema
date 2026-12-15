@@ -1,0 +1,34 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { Carregando, Falha, Indisponivel, Vazio } from "./EstadosDaTela";
+
+describe("estados de tela (F17)", () => {
+  it("carregando é anunciado ao leitor de tela", () => {
+    render(<Carregando rotulo="Carregando produtos" />);
+    expect(screen.getByRole("status")).toHaveTextContent("Carregando produtos");
+    expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
+  });
+
+  it("vazio não é erro", () => {
+    render(<Vazio titulo="Nenhum produto encontrado" />);
+    expect(screen.getByRole("status")).toHaveTextContent("Nenhum produto encontrado");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("falha oferece nova tentativa", async () => {
+    const tentarNovamente = vi.fn();
+    render(<Falha onTentarNovamente={tentarNovamente} />);
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    expect(tentarNovamente).toHaveBeenCalledOnce();
+  });
+
+  it("indisponível é diferente de falha comum e também permite tentar de novo", async () => {
+    const tentarNovamente = vi.fn();
+    render(<Indisponivel onTentarNovamente={tentarNovamente} />);
+    expect(screen.getByRole("alert")).toHaveTextContent(/fora do ar/i);
+    await userEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    expect(tentarNovamente).toHaveBeenCalledOnce();
+  });
+});
