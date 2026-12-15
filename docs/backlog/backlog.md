@@ -1,0 +1,123 @@
+---
+id: BACKLOG
+title: Backlog ordenado da reconstrução (F01–F18, sem F16)
+type: backlog
+status: proposto
+date: 2026-12-15
+roles: [product-owner, tech-lead, scrum-master]
+---
+
+# Backlog da reconstrução — Dogmania
+
+Ordenado pelo `product-owner` (valor para a loja e para o cliente, risco e dependências) e organizado pelo `tech-lead` em **lotes**. Lotes do mesmo nível rodam **em paralelo, cada um em um thread**. Arquitetura e stack: [ADR-001](../architecture/adrs/ADR-001-stack-e-arquitetura.md). Regras: [regras-de-negocio.md](../regras-de-negocio.md) (fonte oficial). Prompts e testes exigidos de cada função: [plano-funcionalidades.md](../plano-funcionalidades.md).
+
+## Visão do produto (`product-owner`)
+
+**Para** tutores de pets de Maringá **que** querem ver o que a Dogmania tem antes de ir à loja ou chamar no WhatsApp, **o** catálogo Dogmania **é** uma vitrine online **que** mostra produtos À venda com preço e leva direto à conversa com a loja. **Diferente de** mandar fotos pelo WhatsApp, a equipe atualiza o catálogo uma vez num painel simples e seguro.
+
+Prioridade (MoSCoW): todas as funções F01–F18 restantes são **Must** para o lançamento, porque as regras de 14/12/2026 já as fecharam. A ordem abaixo é de execução, não de corte.
+
+## Mapa de dependências
+
+```mermaid
+graph TD
+  L0[Lote 0 — Fundação] --> L1A[1A Acesso admin<br/>F07]
+  L0 --> L1B[1B Catálogo público<br/>F04 F05 F06]
+  L0 --> L1C[1C Categorias<br/>F03]
+  L0 --> L1D[1D Navegação e estados<br/>F01 F02 F17]
+  L1A --> L2A[2A Lista e estado no painel<br/>F08 F11 F12]
+  L1A --> L2B[2B Cadastro, edição e imagem<br/>F09 F10 F13]
+  L1A --> L2C[2C Auditoria<br/>F14]
+  L1C --> L2B
+  L1A --> L3[3 Operação e VPS<br/>F15 F18]
+  L2A --> L4[4 Endurecimento e lançamento]
+  L2B --> L4
+  L2C --> L4
+  L3 --> L4
+  L1B --> L4
+  L1D --> L4
+```
+
+## Lote 0 — Fundação (sozinho, primeiro)
+
+**Objetivo:** esqueleto rodando e **contratos congelados** para os lotes seguintes trabalharem em paralelo sem se bloquear.
+
+- Monorepo `backend/` (FastAPI hexagonal) e `frontend/` (React + TS + Vite); Docker Compose local com Postgres.
+- Domínio inicial: `Produto`, `Categoria`, `Subcategoria`, Value Objects `Preco` (até R$ 500.000,00, 2 casas), `Descricao` (até 5.000), `Selo` (até 30), `NomeCategoria` (único, diferente de "Todos"), estado À venda / Sem estoque.
+- Todas as **portas** da ADR-001 (seção 2.2) declaradas, com adaptadores em memória para testes; `require_admin` como dependência com implementação falsa até o 1A.
+- Esquema do banco e migração inicial; semente com as 8 categorias e a taxonomia da seção 8 das regras.
+- **Contrato OpenAPI** v0 de todas as rotas públicas e admin (congelado; mudanças por PR com o `tech-lead`).
+- Módulo único com os dados da loja (RN-35).
+- Design tokens, layout base e componentes de estado (carregando, vazio, erro com nova tentativa) — `product-design`.
+- CI: lint, mypy, pytest, Vitest, build, Gitleaks, pip-audit, npm audit. `/health/live` e `/health/ready` básicos.
+- `docs/backlog/user-stories/` com o modelo de história e o grafo de rastreabilidade inicial.
+
+| Papel | Atuação |
+| --- | --- |
+| Dev | `senior-development` (domínio e portas), `devops-sre` (Compose e CI) |
+| QA | `qa-sdet` (estrutura de testes, Postgres de teste, Playwright configurado) |
+| Revisor | `code-reviewer` |
+| Segurança | `appsec-security` (pipeline de segurança, cabeçalhos, segredos) |
+| Apoio | `tech-lead` (contratos), `product-design` (tokens), `technical-writing` (C4 e README), `quality-auditor` (DoD) |
+
+## Lote 1 — em paralelo, depois do Lote 0
+
+### 1A — Acesso administrativo · F07
+Login por e-mail e senha, sessão no servidor, sair, expiração, conta inativa, limite de tentativas, recuperação de senha por e-mail, comando para criar as 2 contas. Substitui o `require_admin` falso pelo real.
+- Dev: `senior-development` · QA: `qa-sdet` · Revisor: `code-reviewer` · **Segurança: `appsec-security` (líder do lote)**
+
+### 1B — Catálogo público · F04, F05, F06
+Listagem só de itens À venda, busca sem caixa e sem acento combinada com categoria e subcategoria, paginação que preserva filtros, card, página do produto, relacionados só da mesma categoria (até 4), WhatsApp com mensagem pronta, rodapé com dados oficiais.
+- Dev: `mid-development` · QA: `qa-sdet` · Revisor: `code-reviewer` · Segurança: `appsec-security` (consultas parametrizadas, nada de item Sem estoque vazando) · Apoio: `product-design`
+
+### 1C — Categorias e subcategorias · F03
+Leitura pública da taxonomia e CRUD admin de categorias e subcategorias: nome único e diferente de "Todos", renomear atualiza produtos, excluir só sem produtos vinculados (informando quantos), auditoria na mesma transação, associação compartilhada explícita (RN-12).
+- Dev: `mid-development` · QA: `qa-sdet` · Revisor: `code-reviewer` · Segurança: `appsec-security` (rotas admin)
+- Usa o `require_admin` falso até o 1A entrar; os testes de autorização são refeitos com o real no Lote 4.
+
+### 1D — Navegação, home e estados · F01, F02, F17
+Home com banners, até 4 destaques automáticos (mais recentes À venda), carrossel de 6 s com pausa e controles por teclado e toque; cabeçalho com categorias vindas do cadastro e menu acessível; rotas diretas que preservam filtros; estados carregando/sucesso/vazio/falha/indisponível em todas as páginas.
+- Dev: `mid-development` (frontend) · QA: `qa-sdet` (Playwright, celular e tablet primeiro) · Revisor: `code-reviewer` · Segurança: `appsec-security` (CSP, links externos) · **Apoio: `product-design` (acessibilidade WCAG AA)**
+- Trabalha contra o contrato OpenAPI com respostas simuladas enquanto 1B e 1C não terminam.
+
+## Lote 2 — em paralelo, depois do 1A (2B também depois do 1C)
+
+### 2A — Lista e estado no painel · F08, F11, F12
+Lista admin com busca e filtro Todos/À venda/Sem estoque e contagens; trocar disponibilidade sem apagar; exclusão definitiva com confirmação que identifica o produto.
+- Dev: `mid-development` · QA: `qa-sdet` · Revisor: `code-reviewer` · Segurança: `appsec-security` (IDOR, CSRF)
+
+### 2B — Cadastro, edição e imagem · F09, F10, F13
+Formulário com validação por campo igual na tela e no servidor, idempotência contra duplo envio, edição que preserva subcategoria legada, upload JPG/PNG/WebP até 5 MB com prévia, reprocessado em WebP; imagem por URL HTTPS sem o servidor baixar.
+- Dev: `senior-development` (upload e idempotência) + `mid-development` (formulário) · QA: `qa-sdet` · Revisor: `code-reviewer` · **Segurança: `appsec-security` (upload de arquivo é o ponto de maior risco)**
+
+### 2C — Auditoria · F14
+Registro na mesma transação de cada mutação (produtos e categorias, antes e depois, conta), tela de Histórico com filtro por período, ação e item, expurgo automático após 14 dias no `worker`, sem edição.
+- Dev: `mid-development` · QA: `qa-sdet` (expurgo com `RelogioPort` controlado) · Revisor: `code-reviewer` · Segurança: `appsec-security` (sem credenciais no registro)
+
+## Lote 3 — Operação e VPS · F15, F18 (em paralelo com o Lote 2, depois do 1A)
+
+Tela de Alertas com estados normal/falha/repouso/desconhecido/não configurado/indisponível; e-mail no início e no fim de cada problema, sem repetir; monitor externo de 1 minuto; backup diário fora da VPS com aviso de falha; restauração ensaiada; escolha do provedor de VPS, e-mail e armazenamento; roteiro de deploy e de volta de versão; documentação de operação (F18).
+- Dev: `devops-sre` (líder) + `mid-development` (tela e regras de alerta) · QA: `qa-sdet` (falhas simuladas, k6 para RNF-08) · Revisor: `code-reviewer` · Segurança: `appsec-security` (endurecimento da VPS, segredos)
+- **Nada vai para produção sem o ok do Kenzo.**
+
+## Lote 4 — Endurecimento e lançamento (depois de todos)
+
+Regressão E2E completa em Chrome, Edge e Brave, celular e tablet primeiro; auditoria de acessibilidade; medição de RNF-05/06/07; teste de carga; varredura dinâmica (OWASP ZAP); revisão dos testes de autorização de 1C com o login real; política de privacidade; auditoria final da rastreabilidade e checklists do plano marcados.
+- QA: `qa-sdet` · Segurança: `appsec-security` · Revisor: `code-reviewer` · Auditoria: **`quality-auditor` (laudo de DoD)** · Apoio: `product-design`, `legal-counsel`, `technical-writing`, `tech-lead` (aprovação final)
+
+## Como cada lote roda (handoffs de `.agents/rules/agent_orchestration.md`)
+
+1. `requirements-engineering` + `technical-writing`: uma história por função em `docs/backlog/user-stories/US-Fxx.md`, com BDD nas 4 dimensões e frontmatter, e o grafo atualizado.
+2. `tech-lead` + `appsec-security`: confere o DoR; mudança de contrato ou porta só com ADR.
+3. `qa-sdet`: testes primeiro, falhando (Red).
+4. Dev do lote: implementa até ficar verde (Green), respeitando a hexagonal.
+5. `code-reviewer`: revisão com apontamentos Bloqueante / Sugestão.
+6. `quality-auditor`: rastreabilidade e DoD; marca o checklist da função em `plano-funcionalidades.md`.
+7. `tech-lead`: aprova o PR para o Kenzo fazer o merge. Nunca push direto na `main`, nunca deploy sem ok.
+
+**Limite de WIP (`scrum-master`):** no máximo 4 lotes abertos ao mesmo tempo; um lote só fecha com o PR aprovado.
+
+## Pendências de negócio
+
+- Nenhuma bloqueia o Lote 0. A exclusão de categoria só quando vazia já está na RN-10 (versão 2).
+- Antes do lançamento (RNF, seção 8): volume real de produtos e acessos, dados de clientes tratados (hoje nenhum), responsáveis por segurança e operação.
