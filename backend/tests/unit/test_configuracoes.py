@@ -27,3 +27,30 @@ def test_token_de_desenvolvimento_curto_e_recusado() -> None:
 def test_segredos_nao_aparecem_na_representacao() -> None:
     config = Configuracoes(token_admin_desenvolvimento="segredo-muito-longo-123")
     assert "segredo-muito-longo-123" not in repr(config)
+
+
+BANCO = "postgresql+psycopg://u:s@h/d"
+
+
+def test_producao_exige_site_https() -> None:
+    """ADR-003: o link de recuperação de senha só sai por HTTPS em produção."""
+    with pytest.raises(ValidationError):
+        Configuracoes(ambiente="producao", database_url=BANCO, url_site="http://loja.example")
+    config = Configuracoes(ambiente="producao", database_url=BANCO, url_site="https://loja.example")
+    assert config.url_site == "https://loja.example"
+
+
+def test_producao_exige_cookie_seguro() -> None:
+    with pytest.raises(ValidationError):
+        Configuracoes(
+            ambiente="producao",
+            database_url=BANCO,
+            url_site="https://loja.example",
+            cookie_seguro=False,
+        )
+
+
+def test_senha_smtp_nao_aparece() -> None:
+    config = Configuracoes(smtp_host="smtp.example", smtp_senha="senha-smtp-secreta")
+    assert "senha-smtp-secreta" not in repr(config)
+    assert config.smtp_porta == 587

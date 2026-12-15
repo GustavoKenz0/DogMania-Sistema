@@ -115,17 +115,17 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 
 ## F07 — Login e autorização admin
 
-**Na referência:** Implementada; papéis iguais (decisão mantida). **Nova construção:** pendente.
+**Na referência:** Implementada; papéis iguais (decisão mantida). **Nova construção:** em andamento (Lote 1A, [US-F07](backlog/user-stories/US-F07.md)); falta a integração SQL no CI.
 
 **Prompt:** Acesso por e-mail/senha para contas ativas e autorizadas. Clientes navegam sem conta. Toda ação privada valida autorização mesmo por acesso direto. Sessão expira após 2 horas sem atividade (RN-44). Sair, expiração, conta inativa ou sessão inválida bloqueiam operações; falha ao validar nega acesso sem confundir com senha errada. Não revelar existência da conta. ADMIN e SUPER_ADMIN têm as mesmas permissões; só são contas diferentes (sistema da loja e dono) (RN-03).
 
 **Testes exigidos:** Unitário: normalização, sessão e permissões. Caixa preta: válido/inválido/inativo/expirado/logout/acesso direto. Caixa branca: sucesso, recusa, papel e indisponibilidade. Integração: proteção de toda ação privada. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
 
 **Checklist da reconstrução**
-- [ ] Implementar e revisar
-- [ ] Testar unitariamente
-- [ ] Testar em caixa preta
-- [ ] Testar em caixa branca
+- [x] Implementar e revisar
+- [x] Testar unitariamente
+- [x] Testar em caixa preta
+- [x] Testar em caixa branca
 - [ ] Executar integração e regressão
 - [ ] Confirmar critérios e registrar resultado
 

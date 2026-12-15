@@ -131,6 +131,20 @@ sessoes_admin = Table(
     Index("ix_sessoes_admin_conta_id", "conta_id"),
 )
 
+# ADR-003, 2.4: links de recuperação de senha de uso único (migração 0002).
+recuperacoes_senha = Table(
+    "recuperacoes_senha",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("conta_id", Uuid, ForeignKey("contas_admin.id", ondelete="CASCADE"), nullable=False),
+    # Só o hash SHA-256 do token; o token em claro vai apenas no e-mail.
+    Column("token_hash", String(64), nullable=False, unique=True),
+    Column("criada_em", DateTime(timezone=True), nullable=False),
+    Column("expira_em", DateTime(timezone=True), nullable=False),
+    Column("usada_em", DateTime(timezone=True), nullable=True),
+    Index("ix_recuperacoes_senha_conta_id", "conta_id"),
+)
+
 registros_auditoria = Table(
     "registros_auditoria",
     metadata,

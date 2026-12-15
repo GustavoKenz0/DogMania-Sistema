@@ -14,6 +14,7 @@ export type TipoErroApi =
   | "nao_encontrado"
   | "dados_invalidos"
   | "conflito"
+  | "muitas_tentativas"
   | "erro";
 
 export class ErroApi extends Error {
@@ -66,6 +67,8 @@ function tipoPorStatus(status: number): TipoErroApi {
       return "conflito";
     case 422:
       return "dados_invalidos";
+    case 429:
+      return "muitas_tentativas";
     default:
       return "erro";
   }
@@ -118,5 +121,7 @@ export async function pedir<T>(caminho: string, opcoes: OpcoesPedido = {}): Prom
 
   if (!resposta.ok) throw await lerErro(resposta);
   if (resposta.status === 204) return undefined as T;
-  return (await resposta.json()) as T;
+  // 202 e afins podem vir sem corpo: isso é sucesso, não erro de leitura.
+  const texto = await resposta.text();
+  return (texto ? JSON.parse(texto) : undefined) as T;
 }

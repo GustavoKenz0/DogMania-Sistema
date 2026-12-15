@@ -21,8 +21,24 @@ class Configuracoes(BaseSettings):
     # RN-40: destino dos e-mails de alerta. Usado a partir do Lote 3.
     email_alertas: SecretStr | None = None
     cookie_seguro: bool = True
+    # Endereço público do site: base do link de recuperação de senha (ADR-003, 2.4).
+    url_site: str = "http://localhost:8080"
+    # SMTP do provedor transacional (Lote 3). Sem host, fora de produção, o e-mail vai ao log.
+    smtp_host: str | None = None
+    smtp_porta: int = 587
+    smtp_usuario: str | None = None
+    smtp_senha: SecretStr | None = None
+    smtp_remetente: str = "Dogmania <nao-responda@localhost>"
 
-    @field_validator("database_url", "token_admin_desenvolvimento", "email_alertas", mode="before")
+    @field_validator(
+        "database_url",
+        "token_admin_desenvolvimento",
+        "email_alertas",
+        "smtp_host",
+        "smtp_usuario",
+        "smtp_senha",
+        mode="before",
+    )
     @classmethod
     def _vazio_e_ausente(cls, valor: object) -> object:
         """No Compose, variável não preenchida chega como texto vazio."""
@@ -36,6 +52,10 @@ class Configuracoes(BaseSettings):
     def _producao_exige_banco(self) -> Self:
         if self.em_producao and self.database_url is None:
             raise ValueError("DOGMANIA_DATABASE_URL é obrigatória em produção")
+        if self.em_producao and not self.url_site.startswith("https://"):
+            raise ValueError("DOGMANIA_URL_SITE precisa ser https:// em produção")
+        if self.em_producao and not self.cookie_seguro:
+            raise ValueError("DOGMANIA_COOKIE_SEGURO não pode ser false em produção")
         token = self.token_admin_desenvolvimento
         if token is not None and len(token.get_secret_value()) < 16:
             raise ValueError("DOGMANIA_TOKEN_ADMIN_DESENVOLVIMENTO precisa de 16+ caracteres")

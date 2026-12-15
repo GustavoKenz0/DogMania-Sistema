@@ -1,9 +1,14 @@
 from __future__ import annotations
 
 import copy
+from datetime import datetime
 from uuid import UUID
 
-from dogmania.adapters.outbound.memoria.banco import BancoEmMemoria
+from dogmania.adapters.outbound.memoria.banco import BancoEmMemoria, RecuperacaoEmMemoria
+from dogmania.application.ports.outbound.acesso import (
+    ContaAdminRepositoryPort,
+    RecuperacaoSenhaRepositoryPort,
+)
 from dogmania.application.ports.outbound.repositorios import (
     AuditoriaPort,
     CategoriaRepositoryPort,
@@ -11,6 +16,7 @@ from dogmania.application.ports.outbound.repositorios import (
 )
 from dogmania.domain.auditoria import RegistroAuditoria
 from dogmania.domain.categoria import Categoria
+from dogmania.domain.conta import ContaAdmin, EmailConta
 from dogmania.domain.produto import Produto
 from dogmania.domain.valores import NomeCategoria
 
@@ -76,3 +82,46 @@ class AuditoriaEmMemoria(AuditoriaPort):
 
     def registrar(self, registro: RegistroAuditoria) -> None:
         self._banco.auditoria.append(copy.deepcopy(registro))
+
+
+class ContaAdminRepositoryEmMemoria(ContaAdminRepositoryPort):
+    def __init__(self, banco: BancoEmMemoria) -> None:
+        self._banco = banco
+
+    def obter(self, conta_id: UUID) -> ContaAdmin | None:
+        self._banco.verificar_disponivel()
+        return self._banco.contas.get(conta_id)
+
+    def obter_por_email(self, email: EmailConta) -> ContaAdmin | None:
+        self._banco.verificar_disponivel()
+        return next((c for c in self._banco.contas.values() if c.email == email), None)
+
+    def adicionar(self, conta: ContaAdmin) -> None:
+        self._banco.verificar_disponivel()
+        self._banco.contas[conta.id] = conta
+
+    def salvar(self, conta: ContaAdmin) -> None:
+        self._banco.verificar_disponivel()
+        self._banco.contas[conta.id] = conta
+
+
+class RecuperacaoSenhaEmMemoria(RecuperacaoSenhaRepositoryPort):
+    def __init__(self, banco: BancoEmMemoria) -> None:
+        self._banco = banco
+
+    def registrar(
+        self, conta_id: UUID, token_hash: str, criada_em: datetime, expira_em: datetime
+    ) -> None:
+        self._banco.verificar_disponivel()
+        for aberta in self._banco.recuperacoes.values():
+            if aberta.conta_id == conta_id and aberta.usada_em is None:
+                aberta.usada_em = criada_em
+        self._banco.recuperacoes[token_hash] = RecuperacaoEmMemoria(conta_id, expira_em)
+
+    def consumir(self, token_hash: str, agora: datetime) -> UUID | None:
+        self._banco.verificar_disponivel()
+        link = self._banco.recuperacoes.get(token_hash)
+        if link is None or link.usada_em is not None or agora >= link.expira_em:
+            return None
+        link.usada_em = agora
+        return link.conta_id

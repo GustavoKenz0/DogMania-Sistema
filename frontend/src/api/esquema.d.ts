@@ -1914,8 +1914,19 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Too Many Requests */
+            /** @description Muitas tentativas */
             429: {
+                headers: {
+                    /** @description Segundos até poder tentar de novo */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não foi possível confirmar o acesso (não é senha errada) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1963,6 +1974,15 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
+            /** @description Não foi possível confirmar o acesso (não é senha errada) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
         };
     };
     sessao_atual_api_admin_sessao_get: {
@@ -1985,6 +2005,15 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não foi possível confirmar o acesso (não é senha errada) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2037,6 +2066,17 @@ export interface operations {
             /** @description Muitas tentativas */
             429: {
                 headers: {
+                    /** @description Segundos até poder tentar de novo */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não foi possível confirmar o acesso (não é senha errada) */
+            503: {
+                headers: {
                     [name: string]: unknown;
                 };
                 content: {
@@ -2079,6 +2119,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Não foi possível confirmar o acesso (não é senha errada) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
                 };
             };
         };

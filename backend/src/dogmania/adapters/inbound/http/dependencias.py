@@ -2,15 +2,20 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Annotated
 
 from fastapi import Depends, Header, Request, status
 
-from dogmania.adapters.inbound.http.erros import ErroHttp
+from dogmania.adapters.inbound.http.erros import MENSAGEM_INDISPONIVEL, ErroHttp
+from dogmania.application.ports.outbound.servicos import SessaoAtiva
 from dogmania.bootstrap import Container
 from dogmania.domain.conta import AdminAutenticado
 
+log = logging.getLogger(__name__)
+
 COOKIE_SESSAO = "dogmania_sessao"
+CAMINHO_COOKIE = "/api/admin"
 CABECALHO_CSRF = "X-CSRF-Token"
 
 
@@ -27,15 +32,41 @@ def _token_da_sessao(requisicao: Request) -> str | None:
 
 
 def require_admin(requisicao: Request, container: ContainerDep) -> AdminAutenticado:
-    """Confere a sessão no servidor a cada requisição. Até o Lote 1A, o adaptador é o falso
-    do bootstrap (nega tudo, exceto o token de desenvolvimento fora de produção)."""
+    """Confere a sessão no servidor a cada requisição (RN-39, RN-44, ADR-003 2.1).
+
+    Sessão ausente, vencida, encerrada ou de conta inativa → 401. Falha ao consultar → 503,
+    para que um problema de infraestrutura não pareça sessão inválida nem senha errada."""
     token = _token_da_sessao(requisicao)
-    admin = container.sessoes.validar(token, container.relogio.agora()) if token else None
-    if admin is None:
+    sessao: SessaoAtiva | None = None
+    if token:
+        try:
+            sessao = container.sessoes.obter(token, container.relogio.agora())
+        except Exception as erro:
+            log.warning("require_admin: falha ao validar a sessão", exc_info=True)
+            raise ErroHttp(
+                status.HTTP_503_SERVICE_UNAVAILABLE, "servico_indisponivel", MENSAGEM_INDISPONIVEL
+            ) from erro
+    if sessao is None:
         raise ErroHttp(
             status.HTTP_401_UNAUTHORIZED, "nao_autenticado", "Entre com sua conta para continuar."
         )
-    return admin
+    requisicao.state.sessao_admin = sessao
+    return sessao.admin
+
+
+def sessao_da_requisicao(requisicao: Request) -> SessaoAtiva:
+    """A sessão já conferida por ``require_admin`` nesta requisição."""
+    sessao: SessaoAtiva = requisicao.state.sessao_admin
+    return sessao
+
+
+def token_da_requisicao(requisicao: Request) -> str | None:
+    return _token_da_sessao(requisicao)
+
+
+def origem_da_requisicao(requisicao: Request) -> str:
+    """IP de quem chama (o Uvicorn já aplica X-Forwarded-For vindo do Caddy)."""
+    return requisicao.client.host if requisicao.client else "desconhecida"
 
 
 AdminDep = Annotated[AdminAutenticado, Depends(require_admin)]

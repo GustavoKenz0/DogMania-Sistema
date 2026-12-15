@@ -4,12 +4,21 @@ from __future__ import annotations
 
 import copy
 from dataclasses import dataclass, field
+from datetime import datetime
 from uuid import UUID
 
 from dogmania.domain.auditoria import RegistroAuditoria
 from dogmania.domain.categoria import Categoria
+from dogmania.domain.conta import ContaAdmin
 from dogmania.domain.produto import Produto
 from dogmania.domain.taxonomia_inicial import montar_categorias_iniciais
+
+
+@dataclass
+class RecuperacaoEmMemoria:
+    conta_id: UUID
+    expira_em: datetime
+    usada_em: datetime | None = None
 
 
 @dataclass
@@ -18,6 +27,9 @@ class BancoEmMemoria:
     produtos: dict[UUID, Produto] = field(default_factory=dict)
     chaves_idempotencia: dict[UUID, UUID] = field(default_factory=dict)
     auditoria: list[RegistroAuditoria] = field(default_factory=list)
+    contas: dict[UUID, ContaAdmin] = field(default_factory=dict)
+    # Chave: hash do token do link (o token em claro nunca é guardado).
+    recuperacoes: dict[str, RecuperacaoEmMemoria] = field(default_factory=dict)
     falhar_proximo_commit: bool = False
     indisponivel: bool = False
 
@@ -40,6 +52,8 @@ class BancoEmMemoria:
         self.produtos = outro.produtos
         self.chaves_idempotencia = outro.chaves_idempotencia
         self.auditoria = outro.auditoria
+        self.contas = outro.contas
+        self.recuperacoes = outro.recuperacoes
 
     def verificar_disponivel(self) -> None:
         if self.indisponivel:

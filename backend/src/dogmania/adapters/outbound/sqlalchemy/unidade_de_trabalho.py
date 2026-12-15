@@ -7,7 +7,9 @@ from sqlalchemy import Connection, Engine
 from dogmania.adapters.outbound.sqlalchemy.repositorios import (
     AuditoriaSql,
     CategoriaRepositorySql,
+    ContaAdminRepositorySql,
     ProdutoRepositorySql,
+    RecuperacaoSenhaSql,
 )
 from dogmania.application.ports.outbound.unidade_de_trabalho import UnitOfWorkPort
 
@@ -25,6 +27,8 @@ class UnitOfWorkSql(UnitOfWorkPort):
         self.produtos = ProdutoRepositorySql(self._conexao)
         self.categorias = CategoriaRepositorySql(self._conexao)
         self.auditoria = AuditoriaSql(self._conexao)
+        self.contas = ContaAdminRepositorySql(self._conexao)
+        self.recuperacoes = RecuperacaoSenhaSql(self._conexao)
         return self
 
     def __exit__(self, *args: object) -> None:

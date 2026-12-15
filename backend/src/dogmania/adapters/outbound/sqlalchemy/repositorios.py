@@ -3,17 +3,24 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from datetime import datetime
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import Connection, Row, delete, func, insert, select, update
 
 from dogmania.adapters.outbound.sqlalchemy import mapeamento as m
 from dogmania.adapters.outbound.sqlalchemy.tabelas import (
     categorias,
+    contas_admin,
     produtos,
+    recuperacoes_senha,
     registros_auditoria,
     subcategorias,
+)
+from dogmania.application.ports.outbound.acesso import (
+    ContaAdminRepositoryPort,
+    RecuperacaoSenhaRepositoryPort,
 )
 from dogmania.application.ports.outbound.repositorios import (
     AuditoriaPort,
@@ -22,6 +29,7 @@ from dogmania.application.ports.outbound.repositorios import (
 )
 from dogmania.domain.auditoria import RegistroAuditoria
 from dogmania.domain.categoria import Categoria
+from dogmania.domain.conta import ContaAdmin, EmailConta, Papel
 from dogmania.domain.produto import Produto
 from dogmania.domain.valores import NomeCategoria
 
@@ -155,3 +163,86 @@ class AuditoriaSql(AuditoriaPort):
 
     def registrar(self, registro: RegistroAuditoria) -> None:
         self._c.execute(insert(registros_auditoria).values(**m.auditoria_para_linha(registro)))
+
+
+def _conta_de(linha: Row[Any]) -> ContaAdmin:
+    return ContaAdmin(
+        id=linha.id,
+        email=EmailConta(linha.email),
+        senha_hash=linha.senha_hash,
+        papel=Papel(linha.papel),
+        ativa=linha.ativa,
+    )
+
+
+class ContaAdminRepositorySql(ContaAdminRepositoryPort):
+    def __init__(self, conexao: Connection) -> None:
+        self._c = conexao
+
+    def obter(self, conta_id: UUID) -> ContaAdmin | None:
+        linha = self._c.execute(select(contas_admin).where(contas_admin.c.id == conta_id)).first()
+        return _conta_de(linha) if linha else None
+
+    def obter_por_email(self, email: EmailConta) -> ContaAdmin | None:
+        linha = self._c.execute(
+            select(contas_admin).where(func.lower(contas_admin.c.email) == email.valor)
+        ).first()
+        return _conta_de(linha) if linha else None
+
+    def adicionar(self, conta: ContaAdmin) -> None:
+        self._c.execute(
+            insert(contas_admin).values(
+                id=conta.id,
+                email=conta.email.valor,
+                senha_hash=conta.senha_hash,
+                papel=conta.papel.value,
+                ativa=conta.ativa,
+            )
+        )
+
+    def salvar(self, conta: ContaAdmin) -> None:
+        self._c.execute(
+            update(contas_admin)
+            .where(contas_admin.c.id == conta.id)
+            .values(senha_hash=conta.senha_hash, papel=conta.papel.value, ativa=conta.ativa)
+        )
+
+
+class RecuperacaoSenhaSql(RecuperacaoSenhaRepositoryPort):
+    def __init__(self, conexao: Connection) -> None:
+        self._c = conexao
+
+    def registrar(
+        self, conta_id: UUID, token_hash: str, criada_em: datetime, expira_em: datetime
+    ) -> None:
+        self._c.execute(
+            update(recuperacoes_senha)
+            .where(
+                recuperacoes_senha.c.conta_id == conta_id,
+                recuperacoes_senha.c.usada_em.is_(None),
+            )
+            .values(usada_em=criada_em)
+        )
+        self._c.execute(
+            insert(recuperacoes_senha).values(
+                id=uuid4(),
+                conta_id=conta_id,
+                token_hash=token_hash,
+                criada_em=criada_em,
+                expira_em=expira_em,
+            )
+        )
+
+    def consumir(self, token_hash: str, agora: datetime) -> UUID | None:
+        """Um único UPDATE condicional: dois usos simultâneos do link não passam os dois."""
+        conta_id: UUID | None = self._c.execute(
+            update(recuperacoes_senha)
+            .where(
+                recuperacoes_senha.c.token_hash == token_hash,
+                recuperacoes_senha.c.usada_em.is_(None),
+                recuperacoes_senha.c.expira_em > agora,
+            )
+            .values(usada_em=agora)
+            .returning(recuperacoes_senha.c.conta_id)
+        ).scalar_one_or_none()
+        return conta_id

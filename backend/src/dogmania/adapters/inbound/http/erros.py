@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import math
 
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -10,6 +11,12 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from dogmania.adapters.inbound.http.esquemas import Erro, ErroCampo
+from dogmania.application.erros import (
+    CredenciaisInvalidas,
+    LinkInvalido,
+    MuitasTentativas,
+    ServicoIndisponivel,
+)
 from dogmania.domain.erros import ItemNaoEncontrado, RegraVioladaError, ValorInvalido
 
 log = logging.getLogger("dogmania.http")
@@ -26,14 +33,30 @@ _CODIGOS_HTTP = {
 class ErroHttp(Exception):
     """Erro de borda com código estável para a tela."""
 
-    def __init__(self, status_code: int, codigo: str, mensagem: str) -> None:
+    def __init__(
+        self,
+        status_code: int,
+        codigo: str,
+        mensagem: str,
+        cabecalhos: dict[str, str] | None = None,
+    ) -> None:
         super().__init__(mensagem)
         self.status_code = status_code
         self.erro = Erro(codigo=codigo, mensagem=mensagem)
+        self.cabecalhos = cabecalhos
 
 
-def _resposta(status_code: int, erro: Erro) -> JSONResponse:
-    return JSONResponse(status_code=status_code, content=erro.model_dump(mode="json"))
+def _resposta(
+    status_code: int, erro: Erro, cabecalhos: dict[str, str] | None = None
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status_code, content=erro.model_dump(mode="json"), headers=cabecalhos
+    )
+
+
+# Mensagens do acesso (F07). A de credenciais é a mesma para todos os motivos (ADR-003 2.2).
+MENSAGEM_CREDENCIAIS = "E-mail ou senha incorretos, ou conta sem acesso ao painel."
+MENSAGEM_INDISPONIVEL = "Não foi possível confirmar o acesso agora. Tente novamente em instantes."
 
 
 def _campo(local: tuple[object, ...]) -> str:
@@ -44,7 +67,43 @@ def _campo(local: tuple[object, ...]) -> str:
 def registrar_tratadores(app: FastAPI) -> None:
     @app.exception_handler(ErroHttp)
     async def _erro_http(_: Request, erro: ErroHttp) -> JSONResponse:
-        return _resposta(erro.status_code, erro.erro)
+        return _resposta(erro.status_code, erro.erro, erro.cabecalhos)
+
+    @app.exception_handler(CredenciaisInvalidas)
+    async def _credenciais(_: Request, __: CredenciaisInvalidas) -> JSONResponse:
+        return _resposta(
+            status.HTTP_401_UNAUTHORIZED,
+            Erro(codigo="credenciais_invalidas", mensagem=MENSAGEM_CREDENCIAIS),
+        )
+
+    @app.exception_handler(MuitasTentativas)
+    async def _tentativas(_: Request, erro: MuitasTentativas) -> JSONResponse:
+        segundos = max(1, math.ceil(erro.espera.total_seconds()))
+        return _resposta(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            Erro(
+                codigo="muitas_tentativas",
+                mensagem="Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+            ),
+            {"Retry-After": str(segundos)},
+        )
+
+    @app.exception_handler(LinkInvalido)
+    async def _link(_: Request, __: LinkInvalido) -> JSONResponse:
+        return _resposta(
+            status.HTTP_400_BAD_REQUEST,
+            Erro(
+                codigo="link_invalido",
+                mensagem="Este link é inválido, já foi usado ou venceu. Peça um novo.",
+            ),
+        )
+
+    @app.exception_handler(ServicoIndisponivel)
+    async def _indisponivel(_: Request, __: ServicoIndisponivel) -> JSONResponse:
+        return _resposta(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            Erro(codigo="servico_indisponivel", mensagem=MENSAGEM_INDISPONIVEL),
+        )
 
     @app.exception_handler(StarletteHTTPException)
     async def _http(_: Request, erro: StarletteHTTPException) -> JSONResponse:

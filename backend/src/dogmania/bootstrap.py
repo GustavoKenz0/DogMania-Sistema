@@ -9,23 +9,43 @@ from uuid import UUID
 
 from sqlalchemy import create_engine
 
+from dogmania.adapters.outbound.email import (
+    NotificadorEmailNaoConfigurado,
+    NotificadorEmailNoLog,
+    NotificadorEmailSmtp,
+)
 from dogmania.adapters.outbound.memoria import (
     BancoEmMemoria,
+    LimitadorTentativasEmMemoria,
     SessaoAdminEmMemoria,
     UnitOfWorkEmMemoria,
 )
 from dogmania.adapters.outbound.relogio import RelogioDoSistema
+from dogmania.adapters.outbound.senha_argon2 import HasherSenhaArgon2
+from dogmania.adapters.outbound.sqlalchemy.sessoes import SessaoAdminSql
 from dogmania.adapters.outbound.sqlalchemy.unidade_de_trabalho import FabricaUnitOfWorkSql
+from dogmania.application.ports.inbound.acesso import (
+    EntrarPort,
+    GerirContasAdminPort,
+    PedirRecuperacaoSenhaPort,
+    RedefinirSenhaPort,
+)
 from dogmania.application.ports.inbound.fundacao import ObterDadosLojaPort, VerificarProntidaoPort
 from dogmania.application.ports.outbound.relogio import RelogioPort
-from dogmania.application.ports.outbound.servicos import SessaoAdminPort
+from dogmania.application.ports.outbound.servicos import NotificadorEmailPort, SessaoAdminPort
 from dogmania.application.ports.outbound.unidade_de_trabalho import UnitOfWorkPort
+from dogmania.application.use_cases.acesso import (
+    Entrar,
+    GerirContasAdmin,
+    PedirRecuperacaoSenha,
+    RedefinirSenha,
+)
 from dogmania.application.use_cases.fundacao import ObterDadosLoja, VerificarProntidao
 from dogmania.config.configuracoes import Configuracoes
 from dogmania.config.loja import DADOS_LOJA
-from dogmania.domain.conta import AdminAutenticado, Papel
+from dogmania.domain.conta import AdminAutenticado, ContaAdmin, EmailConta, Papel
 
-# Conta fictícia usada pelo token de desenvolvimento até o Lote 1A.
+# Conta fictícia do token de desenvolvimento (só no modo em memória, ADR-003 2.5).
 CONTA_DESENVOLVIMENTO = AdminAutenticado(
     conta_id=UUID("00000000-0000-4000-8000-00000000d0c5"), papel=Papel.SUPER_ADMIN
 )
@@ -41,13 +61,39 @@ class Container:
     sessoes: SessaoAdminPort
     obter_dados_loja: ObterDadosLojaPort
     verificar_prontidao: VerificarProntidaoPort
+    entrar: EntrarPort
+    pedir_recuperacao: PedirRecuperacaoSenhaPort
+    redefinir_senha: RedefinirSenhaPort
+    gerir_contas: GerirContasAdminPort
 
 
-def _sessoes_lote0(config: Configuracoes, relogio: RelogioPort) -> SessaoAdminPort:
-    """require_admin "falso" até o Lote 1A: nega tudo, exceto o token de desenvolvimento."""
-    sessoes = SessaoAdminEmMemoria()
+def _notificador(config: Configuracoes) -> NotificadorEmailPort:
+    if config.smtp_host:
+        senha = config.smtp_senha.get_secret_value() if config.smtp_senha else None
+        return NotificadorEmailSmtp(
+            host=config.smtp_host,
+            porta=config.smtp_porta,
+            remetente=config.smtp_remetente,
+            usuario=config.smtp_usuario,
+            senha=senha,
+        )
+    return NotificadorEmailNaoConfigurado() if config.em_producao else NotificadorEmailNoLog()
+
+
+def _sessoes_em_memoria(
+    config: Configuracoes, banco: BancoEmMemoria, relogio: RelogioPort
+) -> SessaoAdminPort:
+    """Sem banco: sessões em memória. O token de desenvolvimento do Lote 0 continua valendo
+    aqui (nunca em produção), com uma conta fictícia sem senha utilizável."""
+    sessoes = SessaoAdminEmMemoria(banco)
     token = config.token_admin_desenvolvimento
     if token is not None and not config.em_producao:
+        banco.contas[CONTA_DESENVOLVIMENTO.conta_id] = ContaAdmin(
+            id=CONTA_DESENVOLVIMENTO.conta_id,
+            email=EmailConta("desenvolvimento@dogmania.local"),
+            senha_hash="!",
+            papel=CONTA_DESENVOLVIMENTO.papel,
+        )
         segredo = token.get_secret_value()
         sessoes.criar(
             CONTA_DESENVOLVIMENTO,
@@ -60,23 +106,45 @@ def _sessoes_lote0(config: Configuracoes, relogio: RelogioPort) -> SessaoAdminPo
 
 
 def _montar(
-    config: Configuracoes, uow_factory: Callable[[], UnitOfWorkPort], relogio: RelogioPort
+    config: Configuracoes,
+    uow_factory: Callable[[], UnitOfWorkPort],
+    relogio: RelogioPort,
+    sessoes: SessaoAdminPort,
+    notificador: NotificadorEmailPort,
 ) -> Container:
+    hasher = HasherSenhaArgon2()
+    limitador = LimitadorTentativasEmMemoria()
     return Container(
         configuracoes=config,
         relogio=relogio,
         uow_factory=uow_factory,
-        sessoes=_sessoes_lote0(config, relogio),
+        sessoes=sessoes,
         obter_dados_loja=ObterDadosLoja(DADOS_LOJA),
         verificar_prontidao=VerificarProntidao(uow_factory),
+        entrar=Entrar(uow_factory, sessoes, hasher, limitador, relogio),
+        pedir_recuperacao=PedirRecuperacaoSenha(
+            uow_factory, notificador, limitador, relogio, config.url_site
+        ),
+        redefinir_senha=RedefinirSenha(uow_factory, sessoes, hasher, relogio),
+        gerir_contas=GerirContasAdmin(uow_factory, sessoes, hasher),
     )
 
 
 def montar_container_em_memoria(
-    config: Configuracoes, banco: BancoEmMemoria | None = None, relogio: RelogioPort | None = None
+    config: Configuracoes,
+    banco: BancoEmMemoria | None = None,
+    relogio: RelogioPort | None = None,
+    notificador: NotificadorEmailPort | None = None,
 ) -> Container:
     banco_usado = banco or BancoEmMemoria.com_taxonomia_inicial()
-    return _montar(config, lambda: UnitOfWorkEmMemoria(banco_usado), relogio or RelogioDoSistema())
+    relogio_usado = relogio or RelogioDoSistema()
+    return _montar(
+        config,
+        lambda: UnitOfWorkEmMemoria(banco_usado),
+        relogio_usado,
+        _sessoes_em_memoria(config, banco_usado, relogio_usado),
+        notificador or _notificador(config),
+    )
 
 
 def montar_container(config: Configuracoes) -> Container:
@@ -85,4 +153,10 @@ def montar_container(config: Configuracoes) -> Container:
     motor = create_engine(
         config.database_url.get_secret_value(), pool_pre_ping=True, pool_size=5, max_overflow=5
     )
-    return _montar(config, FabricaUnitOfWorkSql(motor), RelogioDoSistema())
+    return _montar(
+        config,
+        FabricaUnitOfWorkSql(motor),
+        RelogioDoSistema(),
+        SessaoAdminSql(motor),
+        _notificador(config),
+    )

@@ -4,7 +4,9 @@ from dogmania.adapters.outbound.memoria.banco import BancoEmMemoria
 from dogmania.adapters.outbound.memoria.repositorios import (
     AuditoriaEmMemoria,
     CategoriaRepositoryEmMemoria,
+    ContaAdminRepositoryEmMemoria,
     ProdutoRepositoryEmMemoria,
+    RecuperacaoSenhaEmMemoria,
 )
 from dogmania.application.ports.outbound.unidade_de_trabalho import UnitOfWorkPort
 
@@ -19,6 +21,8 @@ class UnitOfWorkEmMemoria(UnitOfWorkPort):
         self.produtos = ProdutoRepositoryEmMemoria(self._rascunho)
         self.categorias = CategoriaRepositoryEmMemoria(self._rascunho)
         self.auditoria = AuditoriaEmMemoria(self._rascunho)
+        self.contas = ContaAdminRepositoryEmMemoria(self._rascunho)
+        self.recuperacoes = RecuperacaoSenhaEmMemoria(self._rascunho)
 
     def commit(self) -> None:
         if self._banco.falhar_proximo_commit:

@@ -2,7 +2,7 @@
 id: RTM
 title: Grafo de rastreabilidade
 type: traceability
-status: lote-0
+status: lote-1a
 date: 2026-12-15
 ---
 
@@ -19,7 +19,7 @@ Liga **Regra/Requisito ↔ Função ↔ Porta/Caso de uso ↔ Classe ↔ Tabela 
 | F04 Busca e listagem | 1B | RN-22, RN-23, RN-26, RN-27, RN-48 | RF-CLI-03, RF-CLI-05 | — | CatalogoPublicoPort.buscar | Produto | produtos (ix_produtos_busca_trgm) | — |
 | F05 Detalhe e relacionados | 1B | RN-19, RN-28, RN-29 | RF-CLI-06 | — | CatalogoPublicoPort.obter_a_venda, relacionados | Produto | produtos | — |
 | F06 WhatsApp e rodapé | 1B | RN-31 a RN-35 | RF-CLI-07, RF-CLI-08 | — | ObterDadosLojaPort | DadosLoja | — | test_loja.py, test_api_fundacao.py (/api/loja) |
-| F07 Login e autorização | 1A | RN-02, RN-03, RN-39, RN-44 | RF-ADM-01 a 03, RF-COM-02, RF-COM-03 | — | SessaoAdminPort, NotificadorEmailPort | AdminAutenticado, Papel | contas_admin, sessoes_admin | test_api_fundacao.py (require_admin, CSRF) — base |
+| F07 Login e autorização | 1A | RN-01 a RN-03, RN-39, RN-44 | RF-ADM-01 a 03, RF-COM-02, RF-COM-03, RNF-10 a 12, RNF-14, RNF-15 | [US-F07](../backlog/user-stories/US-F07.md) · [ADR-003](../architecture/adrs/ADR-003-acesso-administrativo.md) | EntrarPort, PedirRecuperacaoSenhaPort, RedefinirSenhaPort, GerirContasAdminPort · SessaoAdminPort, ContaAdminRepositoryPort, RecuperacaoSenhaRepositoryPort, HasherSenhaPort, LimitadorTentativasPort, NotificadorEmailPort | ContaAdmin, EmailConta, SenhaNova, AdminAutenticado, Papel | contas_admin, sessoes_admin, recuperacoes_senha (0002) | test_conta.py, test_casos_de_uso_acesso.py, test_adaptadores_acesso.py, test_cli_contas.py, test_configuracoes.py, test_api_sessao.py, test_api_fundacao.py (require_admin em todo o contrato), test_repositorios_acesso_sql.py, AreaAdmin.test.tsx, cliente.test.ts, acesso-admin.spec.ts |
 | F08 Lista admin | 2A | RN-36, RN-37 | RF-ADM-04, RF-ADM-05 | — | ConsultaProdutosAdminPort | Produto | produtos | — |
 | F09 Cadastro | 2B | RN-04 a RN-08, RN-13, RN-15 | RF-ADM-06, RF-ADM-08 | — | ProdutoRepositoryPort, AuditoriaPort, UnitOfWorkPort | Produto, DadosProduto, Preco, Descricao, Selo, NomeProduto | produtos (CHECKs) | test_valores.py (limites) |
 | F10 Edição | 2B | RN-11, RN-16, RN-45 | RF-ADM-07 | — | ProdutoRepositoryPort, AuditoriaPort | Produto (subcategoria_legada) | produtos | — |
@@ -50,6 +50,8 @@ graph LR
   RN29[RN-29 Relacionados] --> F05
   RN35[RN-35 Dados da loja] --> F06
   RN39[RN-39 Só admins] --> F07
+  RN44[RN-44 Sessão de 2 h] --> F07
+  F07 --> UC07[Entrar · Recuperar · Redefinir · GerirContas] --> T07[test_api_sessao.py<br/>test_casos_de_uso_acesso.py<br/>acesso-admin.spec.ts]
   RN17[RN-17 Exclusão definitiva] --> F12
   RN14[RN-14 Imagem] --> F13
   RN38[RN-38 Auditoria] --> F14

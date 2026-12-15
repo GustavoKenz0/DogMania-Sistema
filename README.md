@@ -31,6 +31,16 @@ docker compose up --build     # site em http://localhost:8080
 O serviço `migrar` aplica as migrações e a semente das categorias antes da API subir.
 `/health/live` diz se a API responde; `/health/ready` diz se o catálogo está pronto.
 
+Contas do painel (não há cadastro público; a senha é pedida sem eco — [ADR-003](docs/architecture/adrs/ADR-003-acesso-administrativo.md)):
+
+```bash
+docker compose run --rm api python -m dogmania.contas criar loja@exemplo.com --papel ADMIN
+docker compose run --rm api python -m dogmania.contas criar dono@exemplo.com --papel SUPER_ADMIN
+docker compose run --rm api python -m dogmania.contas desativar|ativar|senha EMAIL
+```
+
+O painel fica em `/dogmania-painel`.
+
 ### Backend (Python 3.13)
 
 ```bash
@@ -80,7 +90,8 @@ Leia a [ADR-002](docs/architecture/adrs/ADR-002-contrato-v0-e-portas.md). Em res
 - Use as portas de `application/ports/outbound` e os dublês de `adapters/outbound/memoria` nos testes unitários.
 - Registre seus casos de uso no `Container` de `bootstrap.py`.
 - No frontend, troque o marcador `EmConstrucao` da sua rota em `App.tsx` e use `useRecurso` + `TelaComRecurso` para os estados de tela.
-- Painel antes do login real: defina `DOGMANIA_TOKEN_ADMIN_DESENVOLVIMENTO` e envie o cookie `dogmania_sessao` com esse valor (ignorado em produção).
+- Login real entregue no Lote 1A (ADR-003). Com banco, crie uma conta pelo `python -m dogmania.contas`. Sem banco (API em memória, fora de produção), `DOGMANIA_TOKEN_ADMIN_DESENVOLVIMENTO` ainda vale como cookie `dogmania_sessao` e como `X-CSRF-Token`.
+- Telas do painel ficam dentro de `frontend/src/admin/` e usam `useSessaoAdmin()` para o CSRF; todo `ErroApi` com tipo `nao_autenticado` deve chamar `perdeuAcesso()`.
 
 ## Squad de agentes
 

@@ -19,6 +19,20 @@ describe("cliente da API", () => {
     await expect(pedir("/api/admin/sessao", { metodo: "DELETE" })).resolves.toBeUndefined();
   });
 
+  it("202 sem corpo é sucesso", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: 202 }));
+    await expect(pedir("/api/admin/senha/recuperacao", { metodo: "POST" })).resolves.toBeUndefined();
+  });
+
+  it("429 é muitas_tentativas (limite de login, RF-COM-03)", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      respostaJson(429, { codigo: "muitas_tentativas", mensagem: "Aguarde.", campos: [] }),
+    );
+    await expect(pedir("/api/admin/sessao", { metodo: "POST", corpo: {} })).rejects.toMatchObject(
+      { tipo: "muitas_tentativas", message: "Aguarde." },
+    );
+  });
+
   it("falha de rede é indisponível", async () => {
     vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("Failed to fetch"));
     await expect(pedir("/api/loja")).rejects.toMatchObject({ tipo: "indisponivel" });

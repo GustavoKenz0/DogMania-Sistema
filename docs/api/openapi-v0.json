@@ -2870,7 +2870,25 @@
                 }
               }
             },
-            "description": "Too Many Requests"
+            "description": "Muitas tentativas",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos até poder tentar de novo",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não foi possível confirmar o acesso (não é senha errada)"
           }
         },
         "summary": "Pedir link de recuperação; resposta igual exista ou não a conta (Lote 1A)",
@@ -2915,6 +2933,16 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não foi possível confirmar o acesso (não é senha errada)"
           }
         },
         "summary": "Definir nova senha com o link de uso único (Lote 1A)",
@@ -2967,6 +2995,16 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não foi possível confirmar o acesso (não é senha errada)"
           }
         },
         "summary": "Sair (Lote 1A)",
@@ -2996,6 +3034,16 @@
               }
             },
             "description": "Unauthorized"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não foi possível confirmar o acesso (não é senha errada)"
           }
         },
         "summary": "Sessão atual e token CSRF (Lote 1A)",
@@ -3054,7 +3102,25 @@
                 }
               }
             },
-            "description": "Muitas tentativas"
+            "description": "Muitas tentativas",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos até poder tentar de novo",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não foi possível confirmar o acesso (não é senha errada)"
           }
         },
         "summary": "Entrar: define o cookie HttpOnly dogmania_sessao (Lote 1A)",

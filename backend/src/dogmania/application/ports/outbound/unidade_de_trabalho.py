@@ -4,6 +4,10 @@ from abc import ABC, abstractmethod
 from types import TracebackType
 from typing import Self
 
+from dogmania.application.ports.outbound.acesso import (
+    ContaAdminRepositoryPort,
+    RecuperacaoSenhaRepositoryPort,
+)
 from dogmania.application.ports.outbound.repositorios import (
     AuditoriaPort,
     CategoriaRepositoryPort,
@@ -25,6 +29,8 @@ class UnitOfWorkPort(ABC):
     produtos: ProdutoRepositoryPort
     categorias: CategoriaRepositoryPort
     auditoria: AuditoriaPort
+    contas: ContaAdminRepositoryPort
+    recuperacoes: RecuperacaoSenhaRepositoryPort
 
     def __enter__(self) -> Self:
         return self

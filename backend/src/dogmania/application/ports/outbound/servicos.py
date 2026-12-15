@@ -6,6 +6,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
+from uuid import UUID
 
 from dogmania.domain.conta import AdminAutenticado
 
@@ -56,15 +57,31 @@ class SessaoCriada:
     expira_em: datetime
 
 
+@dataclass(frozen=True, slots=True)
+class SessaoAtiva:
+    """Sessão conferida no servidor, já com a expiração renovada pela atividade (RN-44)."""
+
+    admin: AdminAutenticado
+    csrf: str
+    expira_em: datetime
+
+
 class SessaoAdminPort(ABC):
-    """Sessões no servidor (ADR-001, 2.3). O Lote 1A entrega o adaptador real (F07)."""
+    """Sessões no servidor (ADR-001 2.3, ADR-003 2.1). O token nunca é guardado em claro."""
 
     @abstractmethod
     def criar(self, admin: AdminAutenticado, agora: datetime) -> SessaoCriada: ...
 
     @abstractmethod
+    def obter(self, token: str, agora: datetime) -> SessaoAtiva | None:
+        """Sessão aberta, não vencida e de conta ativa → renova a expiração e devolve.
+
+        Qualquer outra situação → ``None``. Falha de infraestrutura levanta exceção (não é
+        o mesmo que sessão inválida)."""
+
     def validar(self, token: str, agora: datetime) -> AdminAutenticado | None:
-        """Sessão válida, não expirada e de conta ativa → admin; qualquer outra coisa → None."""
+        sessao = self.obter(token, agora)
+        return sessao.admin if sessao else None
 
     @abstractmethod
     def csrf_confere(self, token: str, csrf: str) -> bool:
@@ -72,3 +89,7 @@ class SessaoAdminPort(ABC):
 
     @abstractmethod
     def encerrar(self, token: str) -> None: ...
+
+    @abstractmethod
+    def encerrar_da_conta(self, conta_id: UUID) -> None:
+        """Encerra todas as sessões abertas da conta (troca de senha, desativação)."""

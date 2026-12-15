@@ -1,6 +1,6 @@
 """Adaptadores em memória de todas as portas de saída (para testes e desenvolvimento)."""
 
-from dogmania.adapters.outbound.memoria.banco import BancoEmMemoria
+from dogmania.adapters.outbound.memoria.banco import BancoEmMemoria, RecuperacaoEmMemoria
 from dogmania.adapters.outbound.memoria.consultas import (
     CatalogoPublicoEmMemoria,
     ConsultaAuditoriaEmMemoria,
@@ -9,10 +9,14 @@ from dogmania.adapters.outbound.memoria.consultas import (
 from dogmania.adapters.outbound.memoria.repositorios import (
     AuditoriaEmMemoria,
     CategoriaRepositoryEmMemoria,
+    ContaAdminRepositoryEmMemoria,
     ProdutoRepositoryEmMemoria,
+    RecuperacaoSenhaEmMemoria,
 )
 from dogmania.adapters.outbound.memoria.servicos import (
     ArmazenamentoImagemEmMemoria,
+    HasherSenhaFalso,
+    LimitadorTentativasEmMemoria,
     NotificadorEmailEmMemoria,
     RelogioFixo,
     SessaoAdminEmMemoria,
@@ -27,8 +31,13 @@ __all__ = [
     "CategoriaRepositoryEmMemoria",
     "ConsultaAuditoriaEmMemoria",
     "ConsultaProdutosAdminEmMemoria",
+    "ContaAdminRepositoryEmMemoria",
+    "HasherSenhaFalso",
+    "LimitadorTentativasEmMemoria",
     "NotificadorEmailEmMemoria",
     "ProdutoRepositoryEmMemoria",
+    "RecuperacaoEmMemoria",
+    "RecuperacaoSenhaEmMemoria",
     "RelogioFixo",
     "SessaoAdminEmMemoria",
     "UnitOfWorkEmMemoria",

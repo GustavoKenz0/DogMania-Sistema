@@ -142,7 +142,11 @@ class TestErros:
 
 class TestAmbientes:
     def test_documentacao_interativa_desligada_em_producao(self) -> None:
-        config = Configuracoes(ambiente="producao", database_url="postgresql+psycopg://x@y/z")
+        config = Configuracoes(
+            ambiente="producao",
+            database_url="postgresql+psycopg://x@y/z",
+            url_site="https://loja.example",
+        )
         app = criar_app(montar_container_em_memoria(config))
         assert app.openapi_url is None and app.docs_url is None
 
@@ -152,6 +156,7 @@ class TestAmbientes:
         config = Configuracoes(
             ambiente="producao",
             database_url="postgresql+psycopg://x@y/z",
+            url_site="https://loja.example",
             token_admin_desenvolvimento="segredo-dev-123456",
         )
         cliente = TestClient(criar_app(montar_container_em_memoria(config)))
