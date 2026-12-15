@@ -10,13 +10,14 @@ dependencies = [
   "alembic==1.20.1",
   "psycopg[binary]==3.3.10",
   "pydantic-settings==2.16.4",
+  "python-multipart==0.0.34",
 ]
 
 [project.optional-dependencies]
 dev = [
   "pytest==9.2.0",
   "pytest-cov==7.1.0",
-  "httpx==0.29.0",
+  "httpx2==2.18.1",
   "mypy==2.4.1",
   "ruff==0.17.7",
   "pip-audit==2.10.1",
@@ -42,7 +43,8 @@ target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "N", "SIM", "RUF"]
-ignore = ["RUF001", "RUF002", "RUF003"]
+# N818: exceções seguem a linguagem do domínio em português (ex.: ValorInvalido).
+ignore = ["RUF001", "RUF002", "RUF003", "N818"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]

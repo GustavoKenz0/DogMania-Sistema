@@ -146,7 +146,9 @@ class TestTransacao:
         with uow() as u:
             assert u.produtos.obter(item.id) is None
 
-    def test_produto_e_auditoria_juntos(self, uow: FabricaUnitOfWorkSql, banco_limpo: Engine) -> None:
+    def test_produto_e_auditoria_juntos(
+        self, uow: FabricaUnitOfWorkSql, banco_limpo: Engine
+    ) -> None:
         from sqlalchemy import text
 
         item = produto(_caes(uow))
@@ -154,8 +156,13 @@ class TestTransacao:
             u.produtos.adicionar(item)
             u.auditoria.registrar(
                 RegistroAuditoria.de(
-                    ADMIN, AcaoAuditoria.CRIACAO, TipoItemAuditoria.PRODUTO, item.id,
-                    item.nome.valor, AGORA, depois=item.instantaneo(),
+                    ADMIN,
+                    AcaoAuditoria.CRIACAO,
+                    TipoItemAuditoria.PRODUTO,
+                    item.id,
+                    item.nome.valor,
+                    AGORA,
+                    depois=item.instantaneo(),
                 )
             )
             u.commit()

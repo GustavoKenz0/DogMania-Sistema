@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hmac
 import secrets
 from datetime import datetime, timedelta
 
@@ -11,6 +12,7 @@ from dogmania.application.ports.outbound.servicos import (
     MensagemEmail,
     NotificadorEmailPort,
     SessaoAdminPort,
+    SessaoCriada,
 )
 from dogmania.domain.conta import AdminAutenticado
 
@@ -28,6 +30,9 @@ class RelogioFixo(RelogioPort):
         self._instante += quanto
 
 
+DURACAO_SESSAO_FALSA = timedelta(hours=8)
+
+
 class SessaoAdminEmMemoria(SessaoAdminPort):
     """Dublê do Lote 0 para ``require_admin``. Só aceita tokens criados por ``criar``.
 
@@ -36,15 +41,31 @@ class SessaoAdminEmMemoria(SessaoAdminPort):
     """
 
     def __init__(self) -> None:
-        self._sessoes: dict[str, AdminAutenticado] = {}
+        self._sessoes: dict[str, tuple[AdminAutenticado, str, datetime]] = {}
 
-    def criar(self, admin: AdminAutenticado, token: str | None = None) -> str:
+    def criar(
+        self,
+        admin: AdminAutenticado,
+        agora: datetime,
+        token: str | None = None,
+        csrf: str | None = None,
+        duracao: timedelta = DURACAO_SESSAO_FALSA,
+    ) -> SessaoCriada:
         token = token or secrets.token_urlsafe(32)
-        self._sessoes[token] = admin
-        return token
+        csrf = csrf or secrets.token_urlsafe(32)
+        expira_em = agora + duracao
+        self._sessoes[token] = (admin, csrf, expira_em)
+        return SessaoCriada(token=token, csrf=csrf, expira_em=expira_em)
 
     def validar(self, token: str, agora: datetime) -> AdminAutenticado | None:
-        return self._sessoes.get(token)
+        sessao = self._sessoes.get(token)
+        if sessao is None or agora >= sessao[2]:
+            return None
+        return sessao[0]
+
+    def csrf_confere(self, token: str, csrf: str) -> bool:
+        sessao = self._sessoes.get(token)
+        return sessao is not None and hmac.compare_digest(sessao[1], csrf)
 
     def encerrar(self, token: str) -> None:
         self._sessoes.pop(token, None)

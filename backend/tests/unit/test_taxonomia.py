@@ -2,7 +2,16 @@
 
 from dogmania.domain.taxonomia_inicial import TAXONOMIA_INICIAL, montar_categorias_iniciais
 
-CATEGORIAS = ["Cães", "Gatos", "Pássaros", "Peixes", "Outros Pets", "Rações", "Higiene", "Brinquedos"]
+CATEGORIAS = [
+    "Cães",
+    "Gatos",
+    "Pássaros",
+    "Peixes",
+    "Outros Pets",
+    "Rações",
+    "Higiene",
+    "Brinquedos",
+]
 
 
 def test_oito_categorias_na_ordem_das_regras() -> None:
@@ -49,6 +58,8 @@ def test_racao_para_caes_aponta_para_caes_racao() -> None:
 def test_secoes_gerais_sem_associacao_ficam_proprias() -> None:
     categorias = {c.nome.valor: c for c in montar_categorias_iniciais()}
     shampoos = next(
-        s for s in categorias["Higiene"].subcategorias if s.nome.valor == "Shampoos e Condicionadores"
+        s
+        for s in categorias["Higiene"].subcategorias
+        if s.nome.valor == "Shampoos e Condicionadores"
     )
     assert shampoos.associada_a_id is None

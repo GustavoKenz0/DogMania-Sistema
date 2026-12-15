@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import unicodedata
-from datetime import datetime
 from collections.abc import Iterable
+from datetime import datetime
 from uuid import UUID
 
 from dogmania.adapters.outbound.memoria.banco import BancoEmMemoria
@@ -85,7 +85,9 @@ class CatalogoPublicoEmMemoria(CatalogoPublicoPort):
 
     def relacionados(self, produto: Produto, limite: int = 4) -> list[Produto]:
         mesmos = [
-            p for p in self._a_venda() if p.categoria_id == produto.categoria_id and p.id != produto.id
+            p
+            for p in self._a_venda()
+            if p.categoria_id == produto.categoria_id and p.id != produto.id
         ]
         return _mais_recentes(mesmos)[:limite]
 

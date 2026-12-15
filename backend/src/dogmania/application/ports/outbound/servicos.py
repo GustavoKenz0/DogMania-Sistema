@@ -47,12 +47,28 @@ class FalhaEnvioEmail(Exception):
     pass
 
 
+@dataclass(frozen=True, slots=True)
+class SessaoCriada:
+    """``token`` vai só no cookie HttpOnly; ``csrf`` vai para a tela (cabeçalho X-CSRF-Token)."""
+
+    token: str
+    csrf: str
+    expira_em: datetime
+
+
 class SessaoAdminPort(ABC):
     """Sessões no servidor (ADR-001, 2.3). O Lote 1A entrega o adaptador real (F07)."""
 
     @abstractmethod
+    def criar(self, admin: AdminAutenticado, agora: datetime) -> SessaoCriada: ...
+
+    @abstractmethod
     def validar(self, token: str, agora: datetime) -> AdminAutenticado | None:
         """Sessão válida, não expirada e de conta ativa → admin; qualquer outra coisa → None."""
+
+    @abstractmethod
+    def csrf_confere(self, token: str, csrf: str) -> bool:
+        """Proteção CSRF das rotas de escrita (comparação em tempo constante)."""
 
     @abstractmethod
     def encerrar(self, token: str) -> None: ...

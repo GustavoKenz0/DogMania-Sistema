@@ -75,7 +75,7 @@ class Preco:
     valor: Decimal
 
     def __init__(self, entrada: str | Decimal | int) -> None:
-        if isinstance(entrada, float) or isinstance(entrada, bool):
+        if isinstance(entrada, float | bool):
             raise ValorInvalido("preco", "informe o preço como texto ou decimal exato.")
         try:
             decimal = Decimal(str(entrada).strip())
@@ -113,7 +113,8 @@ class Selo:
 
     @classmethod
     def opcional(cls, texto: str | None) -> Selo | None:
-        return cls(texto) if _texto_aparado(texto) else None
+        aparado = _texto_aparado(texto)
+        return cls(aparado) if aparado else None
 
 
 @dataclass(frozen=True, slots=True)
@@ -167,7 +168,9 @@ class ImagemProduto:
         if not aparada:
             raise ValorInvalido("imagem", "é obrigatória.")
         if len(aparada) > URL_IMAGEM_MAX:
-            raise ValorInvalido("imagem", f"o endereço pode ter no máximo {URL_IMAGEM_MAX} caracteres.")
+            raise ValorInvalido(
+                "imagem", f"o endereço pode ter no máximo {URL_IMAGEM_MAX} caracteres."
+            )
         partes = urlsplit(aparada)
         if partes.scheme != cls._ESQUEMA or not partes.hostname:
             raise ValorInvalido("imagem", "use um endereço HTTPS completo.")

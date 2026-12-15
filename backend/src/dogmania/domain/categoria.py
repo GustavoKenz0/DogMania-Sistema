@@ -47,7 +47,8 @@ class Categoria:
     ) -> Subcategoria:
         if any(s.nome.chave == nome.chave for s in self.subcategorias):
             raise RegraVioladaError(
-                "subcategoria_duplicada", "Já existe uma subcategoria com esse nome nesta categoria."
+                "subcategoria_duplicada",
+                "Já existe uma subcategoria com esse nome nesta categoria.",
             )
         if associada_a is not None and associada_a.categoria_id == self.id:
             raise RegraVioladaError(

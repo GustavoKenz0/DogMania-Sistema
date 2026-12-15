@@ -142,7 +142,10 @@ class TestCatalogoPublico:
         itens = [produto(caes, f"P{i}", agora=AGORA + timedelta(hours=i)) for i in range(6)]
         banco.semear_produtos(*itens)
         assert [p.nome.valor for p in CatalogoPublicoEmMemoria(banco).destaques()] == [
-            "P5", "P4", "P3", "P2",
+            "P5",
+            "P4",
+            "P3",
+            "P2",
         ]
 
     def test_paginacao(self, banco: BancoEmMemoria) -> None:
@@ -157,7 +160,8 @@ class TestCatalogoPublico:
 def test_consulta_admin_conta_por_estado(banco: BancoEmMemoria) -> None:
     caes = _categoria(banco, "Cães")
     banco.semear_produtos(
-        produto(caes, "Item A"), produto(caes, "Item B", disponibilidade=Disponibilidade.SEM_ESTOQUE)
+        produto(caes, "Item A"),
+        produto(caes, "Item B", disponibilidade=Disponibilidade.SEM_ESTOQUE),
     )
     resultado = ConsultaProdutosAdminEmMemoria(banco).listar(
         FiltroProdutosAdmin(disponibilidade=Disponibilidade.SEM_ESTOQUE)
@@ -171,7 +175,11 @@ def test_consulta_auditoria_e_expurgo(banco: BancoEmMemoria) -> None:
     from uuid import uuid4
 
     antigo = RegistroAuditoria.de(
-        ADMIN, AcaoAuditoria.EXCLUSAO, TipoItemAuditoria.PRODUTO, uuid4(), "X",
+        ADMIN,
+        AcaoAuditoria.EXCLUSAO,
+        TipoItemAuditoria.PRODUTO,
+        uuid4(),
+        "X",
         AGORA - timedelta(days=15),
     )
     recente = RegistroAuditoria.de(
@@ -187,10 +195,13 @@ def test_consulta_auditoria_e_expurgo(banco: BancoEmMemoria) -> None:
 def test_sessao_em_memoria_so_aceita_token_conhecido() -> None:
     sessoes = SessaoAdminEmMemoria()
     assert sessoes.validar("qualquer", AGORA) is None
-    token = sessoes.criar(ADMIN)
-    assert sessoes.validar(token, AGORA) == ADMIN
-    sessoes.encerrar(token)
-    assert sessoes.validar(token, AGORA) is None
+    sessao = sessoes.criar(ADMIN, AGORA)
+    assert sessoes.validar(sessao.token, AGORA) == ADMIN
+    assert sessoes.csrf_confere(sessao.token, sessao.csrf)
+    assert not sessoes.csrf_confere(sessao.token, "outro")
+    assert sessoes.validar(sessao.token, sessao.expira_em) is None
+    sessoes.encerrar(sessao.token)
+    assert sessoes.validar(sessao.token, AGORA) is None
 
 
 def test_relogio_fixo_avanca() -> None:
@@ -200,6 +211,4 @@ def test_relogio_fixo_avanca() -> None:
 
 
 def test_taxonomia_tem_ids_iguais_aos_da_semente(banco: BancoEmMemoria) -> None:
-    assert [c.id for c in banco.categorias.values()] == [
-        c.id for c in montar_categorias_iniciais()
-    ]
+    assert [c.id for c in banco.categorias.values()] == [c.id for c in montar_categorias_iniciais()]

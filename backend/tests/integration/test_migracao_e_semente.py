@@ -15,11 +15,17 @@ def _um(motor: Engine, sql: str) -> object:
 def test_semente_das_8_categorias_e_73_subcategorias(banco_limpo: Engine) -> None:
     assert _um(banco_limpo, "select count(*) from categorias") == 8
     assert _um(banco_limpo, "select count(*) from subcategorias") == 73
-    assert _um(banco_limpo, "select count(*) from subcategorias where associada_a_id is not null") == 18
+    assert (
+        _um(banco_limpo, "select count(*) from subcategorias where associada_a_id is not null")
+        == 18
+    )
 
 
 def test_ids_da_semente_sao_os_do_dominio(banco_limpo: Engine) -> None:
-    nome = _um(banco_limpo, f"select nome from categorias where id = '{id_categoria_inicial('Cães')}'")
+    with banco_limpo.connect() as conn:
+        nome = conn.execute(
+            text("select nome from categorias where id = :id"), {"id": id_categoria_inicial("Cães")}
+        ).scalar_one()
     assert nome == "Cães"
 
 
@@ -47,7 +53,10 @@ def test_banco_recusa_preco_fora_do_limite(banco_limpo: Engine) -> None:
 
 def test_busca_sem_acento_tem_funcao_e_indice(banco_limpo: Engine) -> None:
     assert _um(banco_limpo, "select dogmania_normalizar('Ração ÁGUA')") == "racao agua"
-    assert _um(
-        banco_limpo,
-        "select count(*) from pg_indexes where indexname = 'ix_produtos_busca_trgm'",
-    ) == 1
+    assert (
+        _um(
+            banco_limpo,
+            "select count(*) from pg_indexes where indexname = 'ix_produtos_busca_trgm'",
+        )
+        == 1
+    )

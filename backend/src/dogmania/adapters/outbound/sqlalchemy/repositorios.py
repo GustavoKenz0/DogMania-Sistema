@@ -124,9 +124,9 @@ class ProdutoRepositorySql(ProdutoRepositoryPort):
 
     def salvar(self, produto: Produto) -> None:
         self._c.execute(
-            update(produtos).where(produtos.c.id == produto.id).values(
-                **m.produto_para_linha(produto)
-            )
+            update(produtos)
+            .where(produtos.c.id == produto.id)
+            .values(**m.produto_para_linha(produto))
         )
 
     def remover(self, produto_id: UUID) -> None:

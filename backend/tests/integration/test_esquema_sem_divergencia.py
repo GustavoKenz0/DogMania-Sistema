@@ -12,7 +12,5 @@ def test_migracoes_e_tabelas_batem(banco_limpo: Engine) -> None:
         diferencas = compare_metadata(MigrationContext.configure(conexao), metadata)
     # O índice trigram da busca é criado em SQL puro na migração (expressão com função).
     ignorados = {"ix_produtos_busca_trgm"}
-    relevantes = [
-        d for d in diferencas if not (d[0] == "remove_index" and d[1].name in ignorados)
-    ]
+    relevantes = [d for d in diferencas if not (d[0] == "remove_index" and d[1].name in ignorados)]
     assert relevantes == []
