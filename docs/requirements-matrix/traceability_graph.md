@@ -2,36 +2,40 @@
 id: RTM
 title: Grafo de rastreabilidade
 type: traceability
-status: inicial
+status: lote-0
 date: 2026-12-15
 ---
 
 # Grafo de rastreabilidade — Dogmania
 
-Liga **Regra/Requisito ↔ Função ↔ Porta/Caso de uso ↔ Classe ↔ Tabela ↔ Testes**. Nesta versão inicial só existem as ligações entre funções e regras; cada lote completa portas, classes, tabelas e testes da sua função (handoff 1 e 6 de `.agents/rules/agent_orchestration.md`). Uma função sem testes ligados não está concluída.
+Liga **Regra/Requisito ↔ Função ↔ Porta/Caso de uso ↔ Classe ↔ Tabela ↔ Testes**. O Lote 0 ([US-L0](../backlog/user-stories/US-L0-fundacao.md)) já ligou portas, classes e tabelas de cada função; os **testes** de cada função ficam com o lote dono (handoff 1 e 6 de `.agents/rules/agent_orchestration.md`). Uma função sem testes ligados não está concluída. Contrato e portas: [ADR-002](../architecture/adrs/ADR-002-contrato-v0-e-portas.md).
 
 | Função | Lote | Regras | Requisitos funcionais | História | Portas | Classes | Tabelas | Testes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| F01 Home e banners | 1D | RN-22, RN-30 | RF-CLI-01 | — | — | — | — | — |
-| F02 Navegação | 1D | RN-24 | RF-CLI-02, RF-NAV-01 | — | — | — | — | — |
-| F03 Categorias | 1C | RN-09 a RN-12 | RF-CLI-04, RF-ADM-NOV-01 | — | — | — | — | — |
-| F04 Busca e listagem | 1B | RN-22, RN-23, RN-26, RN-27 | RF-CLI-03, RF-CLI-05 | — | — | — | — | — |
-| F05 Detalhe e relacionados | 1B | RN-28, RN-29 | RF-CLI-06 | — | — | — | — | — |
-| F06 WhatsApp e rodapé | 1B | RN-31 a RN-35 | RF-CLI-07, RF-CLI-08 | — | — | — | — | — |
-| F07 Login e autorização | 1A | RN-02, RN-03, RN-39 | RF-ADM-01 a 03, RF-COM-02, RF-COM-03 | — | — | — | — | — |
-| F08 Lista admin | 2A | RN-36, RN-37 | RF-ADM-04, RF-ADM-05 | — | — | — | — | — |
-| F09 Cadastro | 2B | RN-04 a RN-08, RN-13, RN-15 | RF-ADM-06, RF-ADM-08 | — | — | — | — | — |
-| F10 Edição | 2B | RN-11, RN-16 | RF-ADM-07 | — | — | — | — | — |
-| F11 Disponibilidade | 2A | RN-18 a RN-21 | RF-ADM-11 | — | — | — | — | — |
-| F12 Exclusão | 2A | RN-17 | RF-ADM-12 | — | — | — | — | — |
-| F13 Imagem | 2B | RN-14 | RF-ADM-09, RF-ADM-10 | — | — | — | — | — |
-| F14 Auditoria | 2C | RN-38 | RF-OPS-03, RF-ADM-NOV-02 | — | — | — | — | — |
-| F15 Alertas | 3 | RN-40 | RF-OPS-01, RF-OPS-NOV-01 | — | — | — | — | — |
-| F17 Erros e rotas | 1D | RN-37 | RF-CLI-09, RF-NAV-01, RF-COM-04 | — | — | — | — | — |
-| F18 Saúde | 3 | RN-40, RN-42 | RF-OPS-04 | — | — | — | — | — |
+| L0 Fundação | 0 | RN-05 a RN-14, RN-18, RN-35, RN-38, RN-39 | RF-CLI-09, RF-OPS-04 | [US-L0](../backlog/user-stories/US-L0-fundacao.md) | todas (ADR-002) | domínio completo | migração 0001 | backend/tests, frontend/src/**/*.test.tsx, e2e |
+| F01 Home e banners | 1D | RN-22, RN-30 | RF-CLI-01 | — | CatalogoPublicoPort.destaques | Produto | produtos | — |
+| F02 Navegação | 1D | RN-24 | RF-CLI-02, RF-NAV-01 | — | CategoriaRepositoryPort | Categoria | categorias | fundacao.spec.ts (rotas diretas) |
+| F03 Categorias | 1C | RN-09 a RN-12 | RF-CLI-04, RF-ADM-NOV-01 | — | CategoriaRepositoryPort, ProdutoRepositoryPort.contar_*, AuditoriaPort | Categoria, Subcategoria, NomeCategoria, NomeSubcategoria | categorias, subcategorias | test_taxonomia.py, test_entidades.py (base) |
+| F04 Busca e listagem | 1B | RN-22, RN-23, RN-26, RN-27 | RF-CLI-03, RF-CLI-05 | — | CatalogoPublicoPort.buscar | Produto | produtos (ix_produtos_busca_trgm) | — |
+| F05 Detalhe e relacionados | 1B | RN-28, RN-29 | RF-CLI-06 | — | CatalogoPublicoPort.obter_a_venda, relacionados | Produto | produtos | — |
+| F06 WhatsApp e rodapé | 1B | RN-31 a RN-35 | RF-CLI-07, RF-CLI-08 | — | ObterDadosLojaPort | DadosLoja | — | test_loja.py, test_api_fundacao.py (/api/loja) |
+| F07 Login e autorização | 1A | RN-02, RN-03, RN-39 | RF-ADM-01 a 03, RF-COM-02, RF-COM-03 | — | SessaoAdminPort, NotificadorEmailPort | AdminAutenticado, Papel | contas_admin, sessoes_admin | test_api_fundacao.py (require_admin, CSRF) — base |
+| F08 Lista admin | 2A | RN-36, RN-37 | RF-ADM-04, RF-ADM-05 | — | ConsultaProdutosAdminPort | Produto | produtos | — |
+| F09 Cadastro | 2B | RN-04 a RN-08, RN-13, RN-15 | RF-ADM-06, RF-ADM-08 | — | ProdutoRepositoryPort, AuditoriaPort, UnitOfWorkPort | Produto, DadosProduto, Preco, Descricao, Selo, NomeProduto | produtos (CHECKs) | test_valores.py (limites) |
+| F10 Edição | 2B | RN-11, RN-16 | RF-ADM-07 | — | ProdutoRepositoryPort, AuditoriaPort | Produto (subcategoria_legada) | produtos | — |
+| F11 Disponibilidade | 2A | RN-18 a RN-21 | RF-ADM-11 | — | ProdutoRepositoryPort, AuditoriaPort | Produto.alterar_disponibilidade, Disponibilidade | produtos | test_entidades.py (transições) |
+| F12 Exclusão | 2A | RN-17 | RF-ADM-12 | — | ProdutoRepositoryPort.remover, AuditoriaPort | Produto | produtos | — |
+| F13 Imagem | 2B | RN-14 | RF-ADM-09, RF-ADM-10 | — | ArmazenamentoImagemPort | ImagemProduto | produtos (uma_imagem) | test_valores.py (URL HTTPS) |
+| F14 Auditoria | 2C | RN-38 | RF-OPS-03, RF-ADM-NOV-02 | — | AuditoriaPort, ConsultaAuditoriaPort, RelogioPort | RegistroAuditoria | registros_auditoria | test_repositorios_sql.py (mesma transação) |
+| F15 Alertas | 3 | RN-40 | RF-OPS-01, RF-OPS-NOV-01 | — | NotificadorEmailPort, RelogioPort | — | — (Lote 3) | — |
+| F17 Erros e rotas | 1D | RN-37 | RF-CLI-09, RF-NAV-01, RF-COM-04 | — | — | useRecurso, TelaComRecurso (frontend) | — | TelaComRecurso.test.tsx, useRecurso.test.tsx, cliente.test.ts |
+| F18 Saúde | 3 | RN-40, RN-42 | RF-OPS-04 | — | VerificarProntidaoPort | — | — | test_api_fundacao.py (TestSaude) |
 
 ```mermaid
 graph LR
+  L0[Lote 0 — Fundação<br/>US-L0, ADR-002] --> Lote1
+  L0 --> Lote2
+  L0 --> Lote3
   subgraph Lote1
     F01; F02; F03; F04; F05; F06; F07; F17
   end
