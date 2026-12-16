@@ -183,7 +183,7 @@ Cenário: Resultado só depois da confirmação (RN-37)
 - [x] Revisão independente (`code-reviewer`, 15/12/2026): reprovado por 1 bloqueante, corrigido (ver laudo)
 - [x] Auditoria de DoD (`quality-auditor`) após a correção (16/12/2026, abaixo)
 - [x] Rastreabilidade (linha F03) e checklist do `plano-funcionalidades.md` atualizados
-- [ ] Integração SQL (`test_categorias_sql.py`, `test_migracao_e_semente.py`, `test_esquema_sem_divergencia.py`): pendente: CI com PostgreSQL
+- [x] Integração SQL (`test_categorias_sql.py`, `test_migracao_e_semente.py`, `test_esquema_sem_divergencia.py`): CI verde em 16/12/2026 com PostgreSQL (run 49742870221)
 - [x] E2E `categorias-admin.spec.ts` verde em 15/12/2026 (celular, tablet e computador, axe WCAG A/AA)
 - [x] Teste de tela do cenário "Resultado incerto (502/504 depois do envio)" (lacuna do laudo de 16/12/2026, fechada)
 - [x] RF-COM-04: cada gravação confirmada avisa as outras abas com `avisarMudancaCatalogo("categorias")` (lacuna do laudo de 16/12/2026, fechada)
@@ -227,7 +227,7 @@ Resultados locais após a correção: backend 417 passaram, 55 pulados (integra�
 | E2E (15/12/2026) | `categorias-admin.spec.ts` verde nos três aparelhos, com axe WCAG A/AA; regressão dos Lotes 0 e 1A verde |
 | Revisão independente | Reprovado por 1 bloqueante (perda de gravação concorrente), corrigido com `pg_advisory_xact_lock(2026121503)`, `salvar` não destrutivo e `remover_subcategoria`; conferido no código (`TRAVA_ESCRITA_TAXONOMIA`, `bloquear_para_escrita` nas portas e nos dois adaptadores) |
 | ADR-005 × código × contrato | ADR aprovado; `ligadas_ids` (até 50) em `SubcategoriaEntrada`, `SubcategoriaPublica` e `SubcategoriaAdmin` no `openapi-v0.json`; nenhum `associada_a_id` fora das migrações |
-| Pendente | **pendente: CI com PostgreSQL** (`test_categorias_sql.py` com `TestEscritaConcorrente` e `TestMigracao0003`, `test_migracao_e_semente.py`, `test_esquema_sem_divergencia.py`) e o teste da lacuna acima |
+| Pendente | CI verde em 16/12/2026 com PostgreSQL (run 49742870221) (`test_categorias_sql.py` com `TestEscritaConcorrente` e `TestMigracao0003`, `test_migracao_e_semente.py`, `test_esquema_sem_divergencia.py`) e o teste da lacuna acima |
 | Observação (RF-COM-04) | A tela de categorias não chama `avisarMudancaCatalogo("categorias")` depois de gravar: outras abas só veem a categoria nova ao recarregar. O ADR-006 atribui a chamada aos Lotes 2; registrar no backlog (#debito-tecnico) ou ligar já, pois as escritas de categoria existem desde o 1C |
 
 ### Lacunas do laudo de 16/12/2026: fechadas
@@ -237,4 +237,4 @@ Resultados locais após a correção: backend 417 passaram, 55 pulados (integra�
 | Cenário "Resultado incerto (502/504 depois do envio)" sem teste de tela | `TelaCategorias.test.tsx`: POST com 502 e PUT com 504 → a lista é relida (2º `GET`), aparece `MENSAGEM_INCERTO`, nenhum aviso de sucesso e nenhum aviso entre abas. O código já existia; o teste passou na primeira execução |
 | RF-COM-04: gravação confirmada não avisava as outras abas | `TelaCategorias.tsx` chama `avisarMudancaCatalogo("categorias")` (assinatura de `canalCatalogo.ts` inalterada) só depois de cada gravação confirmada: criar, renomear e excluir categoria; criar, editar e excluir subcategoria. Falha (409) e resultado incerto não avisam. O teste espiona o aviso e falhou antes da mudança (0 chamadas) |
 
-Resultados locais (16/12/2026): Vitest 271/271 em 21 arquivos (31 do F03), `npm run lint` e `npm run typecheck` verdes. Integração e regressão: **pendente: CI com PostgreSQL**.
+Resultados locais (16/12/2026): Vitest 271/271 em 21 arquivos (31 do F03), `npm run lint` e `npm run typecheck` verdes. Integração e regressão: CI verde em 16/12/2026 com PostgreSQL (run 49742870221).

@@ -112,7 +112,7 @@ Cenário: Tela estreita (320 px) e ampliação de texto
 - [x] Autorrevisão `code-reviewer` sem apontamento bloqueante aberto
 - [x] Rastreabilidade atualizada
 - [x] Laudo do `quality-auditor` (16/12/2026, abaixo)
-- [ ] Integração "item indisponível não aparece" no banco (`test_catalogo_sql.py::test_destaques_quatro_mais_recentes`): pendente: CI com PostgreSQL
+- [x] Integração "item indisponível não aparece" no banco (`test_catalogo_sql.py::test_destaques_quatro_mais_recentes`): CI verde em 16/12/2026 com PostgreSQL (run 49742870221)
 
 ## Laudo parcial (`quality-auditor`)
 
@@ -127,4 +127,4 @@ Ver a seção "Laudo parcial" em [US-F17](US-F17.md), que cobre o Lote 1D inteir
 | Testes locais e E2E | Vitest 268/268, lint, typecheck e build limpos; E2E 111 passaram e 6 pulados (pulos condicionais em toque), axe WCAG A/AA sem violações (15/12/2026) |
 | Revisão independente | Reprovado por 1 bloqueante (B1, perda de foco no carrossel), corrigido com teste antes |
 | ADR-006 | Ainda com `status: proposto`. Não muda contrato nem porta; o `tech-lead` deve marcá-lo aprovado antes do commit (não bloqueia o DoD) |
-| Pendente | **pendente: CI com PostgreSQL** para o critério de integração (item Sem estoque fora dos destaques no banco) |
+| Pendente | CI verde em 16/12/2026 com PostgreSQL (run 49742870221) para o critério de integração (item Sem estoque fora dos destaques no banco) |

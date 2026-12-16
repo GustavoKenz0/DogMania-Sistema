@@ -136,7 +136,7 @@ Cenário: Taxonomia indisponível para os filtros
 ## Definition of Done
 - [x] Testes escritos antes (vermelho) e agora verdes; sem regressão local
 - [x] E2E `catalogo.spec.ts` verde em 15/12/2026 (celular, tablet e computador, axe WCAG A/AA)
-- [ ] Integração SQL (`test_catalogo_sql.py`): pendente: CI com PostgreSQL
+- [x] Integração SQL (`test_catalogo_sql.py`): CI verde em 16/12/2026 com PostgreSQL (run 49742870221)
 - [x] Autorrevisão `code-reviewer` sem apontamentos bloqueantes
 - [x] Rastreabilidade atualizada
 - [x] Laudo do `quality-auditor` (abaixo); fechamento depois do CI
@@ -156,7 +156,7 @@ Aprovado com ressalvas, 15/12/2026, sem bloqueantes. Corrigidos antes do commit,
 - escape do LIKE depois de normalizar, no SQL, e `EXPLAIN` confirmando o índice trigram (integração, CI);
 - `OrdemCatalogo` em módulo neutro (`application/catalogo_tipos.py`);
 - página além do fim volta à primeira também sem resultados.
-Riscos aceitos e pendências: ADR-004, seção 4. Situação em 16/12/2026: E2E executado e verde (15/12/2026); integração com Postgres pendente: CI com PostgreSQL (ver laudo).
+Riscos aceitos e pendências: ADR-004, seção 4. Situação em 16/12/2026: E2E executado e verde (15/12/2026); integração com Postgres: CI verde em 16/12/2026 com PostgreSQL (run 49742870221) (ver laudo).
 
 ## Laudo (`quality-auditor`, 16/12/2026): aprovado com pendência de CI
 
@@ -168,5 +168,5 @@ Riscos aceitos e pendências: ADR-004, seção 4. Situação em 16/12/2026: E2E 
 | E2E (Chrome local, 15/12/2026) | 111 passaram e 6 pulados (pulos condicionais: teclado e passagem de ponteiro em celular e tablet) em celular, tablet e computador, com axe WCAG A/AA; inclui `catalogo.spec.ts` e a regressão dos Lotes 0 e 1A. O orquestrador corrigiu 4 seletores ambíguos/condição de corrida só nas specs |
 | Revisão independente (`code-reviewer`) | Aprovado com ressalvas, sem bloqueantes; ressalvas corrigidas com teste antes |
 | Contrato | `ordem` em `GET /api/produtos` (ADR-004 §3, aprovado) e `ligadas_ids` (ADR-005, aprovado) presentes no `openapi-v0.json`; nenhum `associada_a_id` restante. O 503 das rotas públicas não é declarado no contrato, por decisão do ADR-004 §2.1 |
-| Pendente | **pendente: CI com PostgreSQL** (`tests/integration/test_catalogo_sql.py`, inclusive o `EXPLAIN` do índice trigram) |
+| Pendente | CI verde em 16/12/2026 com PostgreSQL (run 49742870221) (`tests/integration/test_catalogo_sql.py`, inclusive o `EXPLAIN` do índice trigram) |
 | Correção de rastreabilidade | Frontmatter citava `parametros.test.ts`, que não existe; trocado por `contato.test.ts` (onde estão os testes de `parametros.ts`) e `test_catalogo_sql_compilado.py` |

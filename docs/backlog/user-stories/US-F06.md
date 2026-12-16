@@ -99,7 +99,7 @@ Aprovado com ressalvas, 15/12/2026, sem bloqueantes. Corrigidos antes do commit,
 - escape do LIKE depois de normalizar, no SQL, e `EXPLAIN` confirmando o índice trigram (integração, CI);
 - `OrdemCatalogo` em módulo neutro (`application/catalogo_tipos.py`);
 - página além do fim volta à primeira também sem resultados.
-Riscos aceitos e pendências: ADR-004, seção 4. Situação em 16/12/2026: E2E executado e verde (15/12/2026); integração com Postgres pendente: CI com PostgreSQL (ver laudo).
+Riscos aceitos e pendências: ADR-004, seção 4. Situação em 16/12/2026: E2E executado e verde (15/12/2026); integração com Postgres: CI verde em 16/12/2026 com PostgreSQL (run 49742870221) (ver laudo).
 
 ## Laudo parcial do Lote 1B (`quality-auditor`, 15/12/2026)
 

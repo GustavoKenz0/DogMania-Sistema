@@ -19,7 +19,7 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 
 ## F01 — Home, identidade e banners
 
-**Na referência:** Implementada. **Nova construção:** implementada no Lote 1D ([US-F01](backlog/user-stories/US-F01.md), [ADR-006](architecture/adrs/ADR-006-navegacao-e-home.md)); Vitest, lint, typecheck, build e E2E (celular, tablet e computador, axe WCAG A/AA) verdes em 15/12/2026; pendente: CI com PostgreSQL (destaques sem item Sem estoque, `test_catalogo_sql.py`).
+**Na referência:** Implementada. **Nova construção:** implementada no Lote 1D ([US-F01](backlog/user-stories/US-F01.md), [ADR-006](architecture/adrs/ADR-006-navegacao-e-home.md)); Vitest, lint, typecheck, build e E2E (celular, tablet e computador, axe WCAG A/AA) verdes em 15/12/2026; CI verde em 16/12/2026 com PostgreSQL (run 49742870221) (destaques sem item Sem estoque, `test_catalogo_sql.py`).
 
 **Prompt:** Monte a home pública com identidade aprovada, banners autorizados, até quatro produtos ativos em destaque e atalhos para catálogo, WhatsApp e mapa. Destaques são automáticos: os até 4 produtos À venda cadastrados mais recentemente, do mais novo ao mais antigo (RN-30). Não chamá-los de mais vendidos. O carrossel avança em seis segundos, pausa durante interação e retoma depois, com controles por mouse, teclado e toque. Diferencie carregamento, vazio e erro; erro oferece nova tentativa. Adapte a telas pequenas e descreva imagens.
 
@@ -30,8 +30,8 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 - [x] Testar unitariamente
 - [x] Testar em caixa preta
 - [x] Testar em caixa branca
-- [ ] Executar integração e regressão (E2E `home-navegacao.spec.ts` e regressão dos Lotes 0 e 1A verdes em 15/12/2026; pendente: CI com PostgreSQL para "item indisponível não aparece")
-- [ ] Confirmar critérios e registrar resultado
+- [x] Executar integração e regressão (E2E `home-navegacao.spec.ts` e regressão dos Lotes 0 e 1A verdes em 15/12/2026; CI verde em 16/12/2026 com PostgreSQL (run 49742870221) para "item indisponível não aparece")
+- [x] Confirmar critérios e registrar resultado (laudo do quality-auditor e CI verde em 16/12/2026 com PostgreSQL (run 49742870221))
 
 ## F02 — Cabeçalho, navegação e rotas diretas
 
@@ -47,11 +47,11 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 - [x] Testar em caixa preta
 - [x] Testar em caixa branca
 - [x] Executar integração e regressão (E2E `home-navegacao.spec.ts` com link direto e recarga; regressão `fundacao.spec.ts` e `acesso-admin.spec.ts`; 15/12/2026)
-- [ ] Confirmar critérios e registrar resultado
+- [x] Confirmar critérios e registrar resultado (laudo do quality-auditor e CI verde em 16/12/2026 com PostgreSQL (run 49742870221))
 
 ## F03 — Categorias e subcategorias
 
-**Na referência:** Implementada com lista fixa; gestão de categorias é nova. **Nova construção:** implementada no Lote 1C ([US-F03](backlog/user-stories/US-F03.md), [ADR-005](architecture/adrs/ADR-005-categorias.md)); E2E `categorias-admin.spec.ts` verde em 15/12/2026; pendente: CI com PostgreSQL e 1 teste de tela (resultado incerto 502/504, laudo da US-F03).
+**Na referência:** Implementada com lista fixa; gestão de categorias é nova. **Nova construção:** implementada no Lote 1C ([US-F03](backlog/user-stories/US-F03.md), [ADR-005](architecture/adrs/ADR-005-categorias.md)); E2E `categorias-admin.spec.ts` verde em 15/12/2026; CI verde em 16/12/2026 com PostgreSQL (run 49742870221) e 1 teste de tela (resultado incerto 502/504, laudo da US-F03).
 
 **Prompt:** Use a taxonomia completa em regras-de-negocio.md. Todos é filtro, não categoria. Seções Rações, Higiene e Brinquedos podem incluir produto de animal somente por ligação explícita entre subcategorias, nunca por palavras no nome. A ligação é cadastrada pelo admin na subcategoria, vale nos dois sentidos e faz o produto, cadastrado uma vez, aparecer em todas as subcategorias ligadas (RN-12). Troca de categoria limpa subcategoria incompatível; edição preserva valor legado até decisão. Categorias começam pré-definidas; admins podem criar, editar e excluir categorias e subcategorias pelo painel (RN-10). Nome único e diferente de "Todos"; excluir categoria só sem produtos vinculados; excluir subcategoria só depois de mover seus produtos para outra subcategoria; renomear atualiza os produtos; gestão acessível pelo painel principal; toda mudança é auditada.
 
@@ -62,12 +62,12 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 - [x] Testar unitariamente
 - [x] Testar em caixa preta
 - [ ] Testar em caixa branca (ligação direta/compartilhada e seleção inválida cobertas; "legado" da subcategoria do produto é do formulário, F10/Lote 2B)
-- [ ] Executar integração e regressão (E2E `categorias-admin.spec.ts` e regressão verdes em 15/12/2026; pendente: CI com PostgreSQL — `test_categorias_sql.py`, `test_migracao_e_semente.py`, `test_esquema_sem_divergencia.py`)
-- [ ] Confirmar critérios e registrar resultado
+- [x] Executar integração e regressão (E2E `categorias-admin.spec.ts` e regressão verdes em 15/12/2026; CI verde em 16/12/2026 com PostgreSQL (run 49742870221) — `test_categorias_sql.py`, `test_migracao_e_semente.py`, `test_esquema_sem_divergencia.py`)
+- [x] Confirmar critérios e registrar resultado (laudo do quality-auditor e CI verde em 16/12/2026 com PostgreSQL (run 49742870221))
 
 ## F04 — Busca e listagem pública
 
-**Na referência:** Implementada. **Nova construção:** implementada no Lote 1B ([US-F04](backlog/user-stories/US-F04.md)), com o parâmetro `ordem` aprovado no [ADR-004](architecture/adrs/ADR-004-catalogo-publico.md); E2E `catalogo.spec.ts` verde em 15/12/2026; pendente: CI com PostgreSQL (`test_catalogo_sql.py`).
+**Na referência:** Implementada. **Nova construção:** implementada no Lote 1B ([US-F04](backlog/user-stories/US-F04.md)), com o parâmetro `ordem` aprovado no [ADR-004](architecture/adrs/ADR-004-catalogo-publico.md); E2E `catalogo.spec.ts` verde em 15/12/2026; CI verde em 16/12/2026 com PostgreSQL (run 49742870221) (`test_catalogo_sql.py`).
 
 **Prompt:** Mostre somente itens à venda. Busca parcial sem diferença de caixa no nome/descrição combina com categoria/subcategoria e permanece ao trocar categoria. Todos remove filtro. Cards exibem imagem, nome, categoria, preço e selo opcional; informar quantidade. Distinguir carregamento, vazio e falha; falha não é lista vazia. Ordenação padrão pelos mais recentes, com opções menor preço, maior preço e nome A–Z; 12 por página; paginação e ordenação conservam filtros no endereço (RN-48).
 
@@ -78,12 +78,12 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 - [x] Testar unitariamente
 - [x] Testar em caixa preta
 - [x] Testar em caixa branca
-- [ ] Executar integração e regressão (E2E e regressão verdes em 15/12/2026; pendente: CI com PostgreSQL, `test_catalogo_sql.py`)
-- [ ] Confirmar critérios e registrar resultado
+- [x] Executar integração e regressão (E2E e regressão verdes em 15/12/2026; CI verde em 16/12/2026 com PostgreSQL (run 49742870221), `test_catalogo_sql.py`)
+- [x] Confirmar critérios e registrar resultado (laudo do quality-auditor e CI verde em 16/12/2026 com PostgreSQL (run 49742870221))
 
 ## F05 — Cartão, detalhe e relacionados
 
-**Na referência:** Implementada com complemento de outras categorias; deve mudar. **Nova construção:** implementada no Lote 1B ([US-F05](backlog/user-stories/US-F05.md)); E2E `catalogo.spec.ts` verde em 15/12/2026; pendente: CI com PostgreSQL (`test_catalogo_sql.py`).
+**Na referência:** Implementada com complemento de outras categorias; deve mudar. **Nova construção:** implementada no Lote 1B ([US-F05](backlog/user-stories/US-F05.md)); E2E `catalogo.spec.ts` verde em 15/12/2026; CI verde em 16/12/2026 com PostgreSQL (run 49742870221) (`test_catalogo_sql.py`).
 
 **Prompt:** Card abre página com imagem, nome, descrição, preço, categoria e selo opcional. Produto ausente, excluído ou Sem estoque mostra só "produto não encontrado", sem nenhum dado do item (RN-19, RN-28); erro é distinto e permite nova tentativa. Relacionados são ativos e não repetem o item. Até 4 relacionados, somente da mesma categoria principal, sem completar com outras categorias (RN-29). Sem relacionados, a seção não aparece.
 
@@ -94,8 +94,8 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 - [x] Testar unitariamente
 - [x] Testar em caixa preta
 - [x] Testar em caixa branca
-- [ ] Executar integração e regressão (E2E e regressão verdes em 15/12/2026; pendente: CI com PostgreSQL, `test_catalogo_sql.py`)
-- [ ] Confirmar critérios e registrar resultado
+- [x] Executar integração e regressão (E2E e regressão verdes em 15/12/2026; CI verde em 16/12/2026 com PostgreSQL (run 49742870221), `test_catalogo_sql.py`)
+- [x] Confirmar critérios e registrar resultado (laudo do quality-auditor e CI verde em 16/12/2026 com PostgreSQL (run 49742870221))
 
 ## F06 — WhatsApp, contatos e rodapé
 
@@ -111,7 +111,7 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 - [x] Testar em caixa preta
 - [x] Testar em caixa branca
 - [x] Executar integração e regressão (E2E `catalogo.spec.ts`: rodapé e WhatsApp do produto; regressão dos Lotes 0 e 1A; 15/12/2026)
-- [ ] Confirmar critérios e registrar resultado
+- [x] Confirmar critérios e registrar resultado (laudo do quality-auditor e CI verde em 16/12/2026 com PostgreSQL (run 49742870221))
 
 ## F07 — Login e autorização admin
 
@@ -271,7 +271,7 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 - [x] Testar em caixa preta
 - [x] Testar em caixa branca
 - [x] Executar integração e regressão (E2E `home-navegacao.spec.ts` com estados, rotas diretas e aba dupla; `categorias-admin.spec.ts` no lado admin; regressão dos Lotes 0 e 1A; 15/12/2026)
-- [ ] Confirmar critérios e registrar resultado
+- [x] Confirmar critérios e registrar resultado (laudo do quality-auditor e CI verde em 16/12/2026 com PostgreSQL (run 49742870221))
 
 ## F18 — Saúde e suporte operacional
 
