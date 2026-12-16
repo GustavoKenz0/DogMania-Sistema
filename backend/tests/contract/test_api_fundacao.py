@@ -45,7 +45,11 @@ def test_dados_da_loja(ambiente: Ambiente) -> None:
     assert corpo["link_whatsapp"] == "https://wa.me/554499865542"
     assert corpo["cep"] == "87014-200"
     assert corpo["telefones"] == ["(44) 3225-0871", "(44) 3031-7871"]
-    assert corpo["horarios"] == [{"dia": "Sábado", "abre": "08:30", "fecha": "13:00"}]
+    assert corpo["horarios"] == [
+        {"dia": "Segunda a sexta", "abre": "08:30", "fecha": "19:00"},
+        {"dia": "Sábado", "abre": "08:30", "fecha": "13:00"},
+    ]
+    assert corpo["observacao_horarios"] == "Domingo: fechado."
 
 
 class TestCabecalhosDeSeguranca:
@@ -90,7 +94,7 @@ class TestRequireAdmin:
         certo = ambiente.cliente.post(
             "/api/admin/categorias", json=corpo, headers={"X-CSRF-Token": ambiente.csrf}
         )
-        assert certo.status_code == 501
+        assert certo.status_code == 201  # Lote 1C implementou a rota
 
     def test_toda_rota_admin_recusa_sem_sessao(self, ambiente: Ambiente) -> None:
         """RN-39 / anti-IDOR: nenhuma rota /api/admin escapa do require_admin."""

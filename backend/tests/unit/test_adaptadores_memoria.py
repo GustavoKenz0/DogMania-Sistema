@@ -117,17 +117,23 @@ class TestCatalogoPublico:
         catalogo = CatalogoPublicoEmMemoria(banco)
         assert catalogo.buscar(FiltroCatalogo(termo="RACAO")).itens == [racao]
 
-    def test_subcategoria_inclui_associacao_compartilhada(self, banco: BancoEmMemoria) -> None:
+    def test_filtra_pelos_ids_ja_resolvidos(self, banco: BancoEmMemoria) -> None:
+        """ADR-004: as ligações da RN-12 chegam resolvidas; o adaptador só aplica ``IN``."""
         caes = _categoria(banco, "Cães")
         racoes = _categoria(banco, "Rações")
         racao_caes = next(s for s in caes.subcategorias if s.nome.valor == "Ração")
-        para_caes = next(s for s in racoes.subcategorias if s.nome.valor == "Ração para cães")
         item = produto(caes, subcategoria_id=racao_caes.id)
-        banco.semear_produtos(item)
+        solto = produto(caes, "Sem subcategoria")
+        banco.semear_produtos(item, solto)
         catalogo = CatalogoPublicoEmMemoria(banco)
-        filtro = FiltroCatalogo(categoria_id=racoes.id, subcategoria_id=para_caes.id)
-        assert catalogo.buscar(filtro).itens == [item]
-        assert catalogo.buscar(FiltroCatalogo(categoria_id=racoes.id)).itens == [item]
+        por_sub = FiltroCatalogo(subcategorias=frozenset({racao_caes.id}))
+        assert catalogo.buscar(por_sub).itens == [item]
+        assert catalogo.buscar(FiltroCatalogo(subcategorias=frozenset())).itens == []
+        por_categoria = FiltroCatalogo(
+            categoria_id=racoes.id, subcategorias_da_categoria=frozenset({racao_caes.id})
+        )
+        assert catalogo.buscar(por_categoria).itens == [item]
+        assert catalogo.buscar(FiltroCatalogo(categoria_id=racoes.id)).itens == []
 
     def test_relacionados_so_da_mesma_categoria(self, banco: BancoEmMemoria) -> None:
         caes = _categoria(banco, "Cães")

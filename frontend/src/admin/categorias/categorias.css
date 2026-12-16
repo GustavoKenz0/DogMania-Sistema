@@ -1,0 +1,175 @@
+/* Gestão de categorias (F03). Só tokens de tokens.css; celular primeiro (RN-41). */
+
+.categorias__explicacao {
+  color: var(--cor-texto-suave);
+}
+
+.categorias__nova {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espaco-3);
+  margin-block: var(--espaco-4) var(--espaco-6);
+}
+
+.categorias__nova .campo {
+  flex: 1 1 16rem;
+}
+
+.categorias__nova .mensagem-erro {
+  flex-basis: 100%;
+}
+
+.categorias__lista {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.categorias__cartao {
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-fundo);
+  box-shadow: var(--sombra-cartao);
+}
+
+.categorias__cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+}
+
+.categorias__cabecalho h2 {
+  margin: 0;
+  font-size: var(--tamanho-grande);
+}
+
+.categorias__quantidade {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--tamanho-pequeno);
+}
+
+.categorias__botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.categorias__subs {
+  list-style: none;
+  margin: var(--espaco-4) 0 0;
+  padding: 0;
+}
+
+.categorias__sub {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding-block: var(--espaco-2);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.categorias__sub-nome {
+  font-weight: var(--peso-forte);
+}
+
+.categorias__ligadas {
+  margin: var(--espaco-1) 0 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--tamanho-pequeno);
+}
+
+.categorias__nova-sub {
+  margin-top: var(--espaco-4);
+}
+
+.categorias__formulario,
+.categorias__confirmacao {
+  display: grid;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-4);
+  padding: var(--espaco-4);
+  border-radius: var(--raio-medio);
+  background: var(--cor-superficie);
+}
+
+.categorias__formulario h3,
+.categorias__confirmacao h3 {
+  margin: 0;
+  font-size: var(--tamanho-medio);
+}
+
+.categorias__confirmacao {
+  border: 2px solid var(--cor-erro);
+  background: var(--cor-erro-fundo);
+}
+
+.categorias__confirmacao h3:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.categorias__ligacoes {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-fundo);
+}
+
+.categorias__ligacoes legend {
+  font-weight: var(--peso-forte);
+}
+
+.categorias__contador {
+  margin: 0;
+  font-size: var(--tamanho-pequeno);
+}
+
+.categorias__opcoes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 18rem;
+  overflow-y: auto;
+}
+
+.categorias__opcao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--alvo-toque-minimo);
+  cursor: pointer;
+}
+
+.categorias__opcao input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--cor-primaria);
+}
+
+.botao--perigo {
+  background: var(--cor-erro);
+}
+
+.botao--perigo:hover {
+  background: var(--cor-erro);
+  filter: brightness(0.9);
+}
+
+/* Lista de seções do painel principal (link para esta tela, RN-10). */
+.painel__secoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  list-style: none;
+  margin: var(--espaco-6) 0;
+  padding: 0;
+}

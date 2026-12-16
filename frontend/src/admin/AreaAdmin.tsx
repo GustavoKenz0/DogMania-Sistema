@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Carregando } from "../componentes/estado/EstadosDaTela";
+import { TelaCategorias } from "./categorias/TelaCategorias";
 import { ProvedorSessao, useEstadoSessao } from "./ContextoSessao";
 import { PainelAdmin } from "./PainelAdmin";
 import { TelaLogin } from "./TelaLogin";
@@ -41,7 +42,10 @@ function AreaProtegida() {
     case "autenticado":
       return (
         <ProvedorSessao valor={{ sessao: estado.sessao, perdeuAcesso }}>
-          <PainelAdmin sessao={estado.sessao} aoSair={sair} />
+          <Routes>
+            <Route path="categorias" element={<TelaCategorias />} />
+            <Route path="*" element={<PainelAdmin sessao={estado.sessao} aoSair={sair} />} />
+          </Routes>
         </ProvedorSessao>
       );
   }

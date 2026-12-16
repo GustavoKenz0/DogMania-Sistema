@@ -1,0 +1,44 @@
+/* Rodapé com os dados oficiais (Lote 1B, F06). Só variáveis de estilos/tokens.css. */
+
+.rodape__grade {
+  display: grid;
+  gap: var(--espaco-6);
+}
+
+.rodape__titulo {
+  margin: 0 0 var(--espaco-2);
+  color: var(--cor-texto);
+  font-size: var(--tamanho-base);
+}
+
+.rodape__endereco {
+  font-style: normal;
+}
+
+.rodape__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--espaco-1);
+}
+
+.rodape a {
+  display: inline-block;
+  min-height: var(--alvo-toque-minimo);
+  padding-block: var(--espaco-2);
+  color: var(--cor-primaria);
+}
+
+.rodape__aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+@media (min-width: 768px) {
+  .rodape__grade {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

@@ -31,4 +31,13 @@ describe("estados de tela (F17)", () => {
     await userEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
     expect(tentarNovamente).toHaveBeenCalledOnce();
   });
+
+  it("falha e indisponível aceitam ação extra, como contato com a loja (RF-CLI-01)", () => {
+    const contato = <a href="https://wa.me/5544">Falar com a loja</a>;
+    const { unmount } = render(<Falha onTentarNovamente={vi.fn()} acoes={contato} />);
+    expect(screen.getByRole("link", { name: "Falar com a loja" })).toBeInTheDocument();
+    unmount();
+    render(<Indisponivel onTentarNovamente={vi.fn()} acoes={contato} />);
+    expect(screen.getByRole("link", { name: "Falar com a loja" })).toBeInTheDocument();
+  });
 });

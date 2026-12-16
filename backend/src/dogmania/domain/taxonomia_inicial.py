@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from uuid import UUID, uuid5
 
-from dogmania.domain.categoria import Categoria, Subcategoria
+from dogmania.domain.categoria import Categoria, Subcategoria, ligar
 from dogmania.domain.valores import NomeCategoria, NomeSubcategoria
 
 NAMESPACE_TAXONOMIA = UUID("6f1c2a52-8d0e-4c43-9a55-6c1f0e2b9d10")
@@ -18,8 +18,8 @@ NAMESPACE_TAXONOMIA = UUID("6f1c2a52-8d0e-4c43-9a55-6c1f0e2b9d10")
 @dataclass(frozen=True, slots=True)
 class SubcategoriaInicial:
     nome: str
-    # (categoria, subcategoria) do animal a que esta seção geral se associa (RN-12).
-    associada_a: tuple[str, str] | None = None
+    # (categoria, subcategoria) do animal a que esta seção geral se liga (RN-12, ADR-002 2.6).
+    ligada_a: tuple[str, str] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -162,7 +162,7 @@ def id_subcategoria_inicial(categoria: str, nome: str) -> UUID:
 
 
 def montar_categorias_iniciais() -> list[Categoria]:
-    """Monta as entidades com ids estáveis e as associações já resolvidas."""
+    """Monta as entidades com ids estáveis e as ligações já resolvidas (nos dois sentidos)."""
     categorias: list[Categoria] = []
     por_chave: dict[tuple[str, str], Subcategoria] = {}
     for ordem, inicial in enumerate(TAXONOMIA_INICIAL, start=1):
@@ -170,12 +170,25 @@ def montar_categorias_iniciais() -> list[Categoria]:
             NomeCategoria(inicial.nome), ordem=ordem, id=id_categoria_inicial(inicial.nome)
         )
         for sub in inicial.subcategorias:
-            alvo = por_chave[sub.associada_a] if sub.associada_a else None
             criada = categoria.adicionar_subcategoria(
-                NomeSubcategoria(sub.nome),
-                associada_a=alvo,
-                id=id_subcategoria_inicial(inicial.nome, sub.nome),
+                NomeSubcategoria(sub.nome), id=id_subcategoria_inicial(inicial.nome, sub.nome)
             )
+            if sub.ligada_a:
+                ligar(criada, por_chave[sub.ligada_a])
             por_chave[(inicial.nome, sub.nome)] = criada
         categorias.append(categoria)
     return categorias
+
+
+def ligacoes_iniciais() -> list[tuple[UUID, UUID]]:
+    """Os 18 pares (seção geral, subcategoria do animal) da semente (ADR-002 2.6). A migração
+    0001 tem uma cópia congelada desses dados; a 0003 os move para ``ligacoes_subcategorias``."""
+    return [
+        (
+            id_subcategoria_inicial(categoria.nome, sub.nome),
+            id_subcategoria_inicial(*sub.ligada_a),
+        )
+        for categoria in TAXONOMIA_INICIAL
+        for sub in categoria.subcategorias
+        if sub.ligada_a
+    ]

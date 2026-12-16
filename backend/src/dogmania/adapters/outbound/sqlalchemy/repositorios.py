@@ -7,12 +7,27 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID, uuid4
 
-from sqlalchemy import Connection, Row, delete, func, insert, select, update
+from sqlalchemy import (
+    BigInteger,
+    Connection,
+    Row,
+    delete,
+    func,
+    insert,
+    literal,
+    or_,
+    select,
+    tuple_,
+    update,
+)
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.exc import IntegrityError
 
 from dogmania.adapters.outbound.sqlalchemy import mapeamento as m
 from dogmania.adapters.outbound.sqlalchemy.tabelas import (
     categorias,
     contas_admin,
+    ligacoes_subcategorias,
     produtos,
     recuperacoes_senha,
     registros_auditoria,
@@ -30,13 +45,70 @@ from dogmania.application.ports.outbound.repositorios import (
 from dogmania.domain.auditoria import RegistroAuditoria
 from dogmania.domain.categoria import Categoria
 from dogmania.domain.conta import ContaAdmin, EmailConta, Papel
+from dogmania.domain.erros import RegraVioladaError
 from dogmania.domain.produto import Produto
 from dogmania.domain.valores import NomeCategoria
+
+# ADR-005 2.7: chave do pg_advisory_xact_lock que serializa as escritas da taxonomia
+# (categorias, subcategorias e ligações). Só este módulo usa esta chave.
+TRAVA_ESCRITA_TAXONOMIA = 2026121503
+
+_NOME_CATEGORIA_REPETIDO = ("categoria_duplicada", "Já existe uma categoria com esse nome.")
+_NOME_SUBCATEGORIA_REPETIDO = (
+    "subcategoria_duplicada",
+    "Já existe uma subcategoria com esse nome nesta categoria.",
+)
+_COM_PRODUTOS = {
+    "categoria": (
+        "categoria_com_produtos",
+        "A categoria tem produtos vinculados. Mova os produtos para outra categoria antes "
+        "de excluir.",
+    ),
+    "subcategoria": (
+        "subcategoria_com_produtos",
+        "A subcategoria tem produtos vinculados. Mova os produtos para outra subcategoria "
+        "antes de excluir.",
+    ),
+}
+_FKS_DE_PRODUTO = {"fk_produtos_categoria_id", "fk_produtos_subcategoria_id"}
+
+
+def traduzir_violacao(erro: IntegrityError, exclusao: str | None = None) -> Exception:
+    """Violação que é regra de negócio vira ``RegraVioladaError`` (409), pelo nome da
+    restrição que o PostgreSQL informa (``diag.constraint_name``):
+
+    - índice único de nome (gravações simultâneas, RN-10);
+    - FK RESTRICT de produtos ao excluir (``exclusao`` = "categoria" ou "subcategoria"):
+      alguém cadastrou um produto entre a contagem e a exclusão.
+
+    Qualquer outra violação segue como está (vira 503 no caso de uso)."""
+    diag = getattr(erro.orig, "diag", None)
+    restricao = getattr(diag, "constraint_name", None)
+    if restricao == "uq_categorias_nome_sem_caixa":
+        return RegraVioladaError(*_NOME_CATEGORIA_REPETIDO)
+    if restricao == "uq_subcategorias_nome_por_categoria":
+        return RegraVioladaError(*_NOME_SUBCATEGORIA_REPETIDO)
+    if exclusao in _COM_PRODUTOS and restricao in _FKS_DE_PRODUTO:
+        return RegraVioladaError(*_COM_PRODUTOS[exclusao])
+    return erro
 
 
 class CategoriaRepositorySql(CategoriaRepositoryPort):
     def __init__(self, conexao: Connection) -> None:
         self._c = conexao
+
+    def _ligacoes(self, sub_ids: list[UUID]) -> dict[UUID, set[UUID]]:
+        """Ligações (ADR-005) de cada subcategoria, nos dois sentidos."""
+        a, b = (
+            ligacoes_subcategorias.c.subcategoria_a_id,
+            ligacoes_subcategorias.c.subcategoria_b_id,
+        )
+        pares = self._c.execute(select(a, b).where(or_(a.in_(sub_ids), b.in_(sub_ids)))).all()
+        ligacoes: dict[UUID, set[UUID]] = {}
+        for x, y in pares:
+            ligacoes.setdefault(x, set()).add(y)
+            ligacoes.setdefault(y, set()).add(x)
+        return ligacoes
 
     def _montar(self, linhas_categoria: Sequence[Row[Any]]) -> list[Categoria]:
         if not linhas_categoria:
@@ -50,7 +122,10 @@ class CategoriaRepositorySql(CategoriaRepositoryPort):
         por_categoria: dict[UUID, list[Row[Any]]] = {i: [] for i in ids}
         for sub in subs:
             por_categoria[sub.categoria_id].append(sub)
-        return [m.categoria_de(linha, por_categoria[linha.id]) for linha in linhas_categoria]
+        ligacoes = self._ligacoes([sub.id for sub in subs]) if subs else {}
+        return [
+            m.categoria_de(linha, por_categoria[linha.id], ligacoes) for linha in linhas_categoria
+        ]
 
     def listar(self) -> list[Categoria]:
         linhas = self._c.execute(
@@ -71,44 +146,98 @@ class CategoriaRepositorySql(CategoriaRepositoryPort):
         return encontradas[0] if encontradas else None
 
     def adicionar(self, categoria: Categoria) -> None:
-        self._c.execute(
-            insert(categorias).values(
-                id=categoria.id, nome=categoria.nome.valor, ordem=categoria.ordem
+        try:
+            self._c.execute(
+                insert(categorias).values(
+                    id=categoria.id, nome=categoria.nome.valor, ordem=categoria.ordem
+                )
             )
-        )
-        self._gravar_subcategorias(categoria)
+            self._gravar_subcategorias(categoria)
+        except IntegrityError as erro:
+            raise traduzir_violacao(erro) from erro
 
     def salvar(self, categoria: Categoria) -> None:
-        self._c.execute(
-            update(categorias)
-            .where(categorias.c.id == categoria.id)
-            .values(nome=categoria.nome.valor, ordem=categoria.ordem)
-        )
-        manter = [s.id for s in categoria.subcategorias]
-        self._c.execute(
-            delete(subcategorias).where(
-                subcategorias.c.categoria_id == categoria.id, subcategorias.c.id.not_in(manter)
+        """Não destrutivo (ADR-005 2.7): não apaga subcategoria ausente do objeto, só grava
+        as linhas que mudaram e só os pares de ligação que mudaram."""
+        try:
+            self._c.execute(
+                update(categorias)
+                .where(categorias.c.id == categoria.id)
+                .values(nome=categoria.nome.valor, ordem=categoria.ordem)
             )
-        )
-        self._gravar_subcategorias(categoria)
+            self._gravar_subcategorias(categoria)
+        except IntegrityError as erro:
+            raise traduzir_violacao(erro) from erro
 
     def _gravar_subcategorias(self, categoria: Categoria) -> None:
-        existentes = set(
-            self._c.execute(
-                select(subcategorias.c.id).where(subcategorias.c.categoria_id == categoria.id)
-            ).scalars()
-        )
+        existentes = {
+            linha.id: (linha.nome, linha.ordem)
+            for linha in self._c.execute(
+                select(subcategorias.c.id, subcategorias.c.nome, subcategorias.c.ordem).where(
+                    subcategorias.c.categoria_id == categoria.id
+                )
+            )
+        }
         for sub in categoria.subcategorias:
             valores = m.subcategoria_para_linha(sub)
-            if sub.id in existentes:
+            atual = existentes.get(sub.id)
+            if atual is None:
+                self._c.execute(insert(subcategorias).values(**valores))
+            elif atual != (sub.nome.valor, sub.ordem):
                 self._c.execute(
                     update(subcategorias).where(subcategorias.c.id == sub.id).values(**valores)
                 )
-            else:
-                self._c.execute(insert(subcategorias).values(**valores))
+        self._gravar_ligacoes(categoria)
+
+    def _gravar_ligacoes(self, categoria: Categoria) -> None:
+        """Insere e apaga só os pares que mudaram nas subcategorias do objeto."""
+        ids = [s.id for s in categoria.subcategorias]
+        if not ids:
+            return
+        a, b = (
+            ligacoes_subcategorias.c.subcategoria_a_id,
+            ligacoes_subcategorias.c.subcategoria_b_id,
+        )
+        atuais = {
+            (x, y) for x, y in self._c.execute(select(a, b).where(or_(a.in_(ids), b.in_(ids))))
+        }
+        desejados = {
+            (min(s.id, outra), max(s.id, outra))
+            for s in categoria.subcategorias
+            for outra in s.ligadas_ids
+            if outra != s.id
+        }
+        sobrando = atuais - desejados
+        if sobrando:
+            self._c.execute(
+                delete(ligacoes_subcategorias).where(tuple_(a, b).in_(sorted(sobrando)))
+            )
+        faltando = desejados - atuais
+        if faltando:
+            # ON CONFLICT: a mesma ligação gravada por outra transação não vira erro (RN-45).
+            self._c.execute(
+                pg_insert(ligacoes_subcategorias).on_conflict_do_nothing(),
+                [{"subcategoria_a_id": x, "subcategoria_b_id": y} for x, y in sorted(faltando)],
+            )
+
+    def remover_subcategoria(self, subcategoria_id: UUID) -> None:
+        """Exclusão explícita; as ligações saem junto (ON DELETE CASCADE)."""
+        try:
+            self._c.execute(delete(subcategorias).where(subcategorias.c.id == subcategoria_id))
+        except IntegrityError as erro:
+            raise traduzir_violacao(erro, "subcategoria") from erro
 
     def remover(self, categoria_id: UUID) -> None:
-        self._c.execute(delete(categorias).where(categorias.c.id == categoria_id))
+        try:
+            self._c.execute(delete(categorias).where(categorias.c.id == categoria_id))
+        except IntegrityError as erro:
+            raise traduzir_violacao(erro, "categoria") from erro
+
+    def bloquear_para_escrita(self) -> None:
+        """Trava de transação: liberada sozinha no commit ou no rollback (ADR-005 2.7)."""
+        self._c.execute(
+            select(func.pg_advisory_xact_lock(literal(TRAVA_ESCRITA_TAXONOMIA, BigInteger)))
+        )
 
 
 class ProdutoRepositorySql(ProdutoRepositoryPort):

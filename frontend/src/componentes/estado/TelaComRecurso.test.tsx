@@ -41,4 +41,22 @@ describe("TelaComRecurso", () => {
     tela({ tipo: "indisponivel" });
     expect(screen.getByRole("alert")).toHaveTextContent(/fora do ar/i);
   });
+
+  it("ações extras aparecem só na falha e no indisponível, nunca no vazio", () => {
+    const acoes = <a href="/catalogo">Ver catálogo</a>;
+    const desenhar = (estado: EstadoRecurso<string[]>) =>
+      render(
+        <TelaComRecurso estado={estado} recarregar={vi.fn()} tituloVazio="Vazio" acoesFalha={acoes}>
+          {() => null}
+        </TelaComRecurso>,
+      );
+    const falha = desenhar({ tipo: "falha", mensagem: "x" });
+    expect(screen.getByRole("link", { name: "Ver catálogo" })).toBeInTheDocument();
+    falha.unmount();
+    const fora = desenhar({ tipo: "indisponivel" });
+    expect(screen.getByRole("link", { name: "Ver catálogo" })).toBeInTheDocument();
+    fora.unmount();
+    desenhar({ tipo: "vazio" });
+    expect(screen.queryByRole("link", { name: "Ver catálogo" })).not.toBeInTheDocument();
+  });
 });

@@ -121,3 +121,11 @@ Regressão E2E completa em Chrome, Edge e Brave, celular e tablet primeiro; audi
 
 - Nenhuma bloqueia o Lote 0. A exclusão de categoria só quando vazia já está na RN-10 (versão 2).
 - Antes do lançamento (RNF, seção 8): volume real de produtos e acessos, dados de clientes tratados (hoje nenhum), responsáveis por segurança e operação.
+
+## Débitos técnicos registrados
+
+- `#debito-tecnico` RF-COM-04 (3º critério), atualização periódica do catálogo aberto: o catálogo público não se relê sozinho. Origem: laudo de DoD do Lote 1 (16/12/2026); ADR-006 §2.6. Dono: Lote 4.
+- `#debito-tecnico` S7 do Lote 1D: ao receber o aviso de outra aba, manter os dados na tela enquanto relê (stale-while-revalidate). Dono: Lote 4.
+- `#debito-tecnico` S9/11a dos Lotes 1B e 1D: `GET /api/loja` pedido até três vezes por página; centralizar num provedor ou cache. Dono: Lote 4.
+- `#debito-tecnico` Imagens em `/imagens/<chave>` seguem servidas e em cache depois de Sem estoque (ADR-004 §4, risco aceito). Dono: Lote 2B.
+- `#debito-tecnico` Lista admin de categorias faz uma contagem por item (cerca de 81 consultas); medir no Lote 4 (ADR-005).

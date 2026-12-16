@@ -29,10 +29,21 @@ class CategoriaRepositoryPort(ABC):
 
     @abstractmethod
     def salvar(self, categoria: Categoria) -> None:
-        """Grava nome, ordem e subcategorias (inclusive as removidas da lista)."""
+        """Grava nome e ordem da categoria, cria ou atualiza as subcategorias do objeto e
+        aplica só as diferenças das ligações delas (ADR-005). **Não** apaga subcategoria
+        ausente do objeto: para isso existe ``remover_subcategoria``."""
+
+    @abstractmethod
+    def remover_subcategoria(self, subcategoria_id: UUID) -> None:
+        """Exclusão explícita; as ligações dela são desfeitas junto (RN-12)."""
 
     @abstractmethod
     def remover(self, categoria_id: UUID) -> None: ...
+
+    @abstractmethod
+    def bloquear_para_escrita(self) -> None:
+        """Serializa as escritas da taxonomia até o fim da transação (ADR-005 2.7). Chamar
+        antes de ler o que vai ser alterado."""
 
 
 class ProdutoRepositoryPort(ABC):

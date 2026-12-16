@@ -23,8 +23,7 @@ class DadosLoja:
     whatsapp: str
     instagram: str
     horarios: tuple[HorarioFuncionamento, ...]
-    # RN-35: "Os horários dos demais dias seguem os já publicados pela loja". Ainda não temos
-    # esses horários por escrito; até a loja confirmar, o site mostra este aviso.
+    # Aviso exibido junto aos horários (ex.: o dia em que a loja fecha).
     observacao_horarios: str | None
 
     @property
@@ -45,6 +44,11 @@ DADOS_LOJA = DadosLoja(
     telefones=("(44) 3225-0871", "(44) 3031-7871"),
     whatsapp="554499865542",
     instagram="dogmaniamaringa",
-    horarios=(HorarioFuncionamento(dia="Sábado", abre="08:30", fecha="13:00"),),
-    observacao_horarios="Consulte os horários de segunda a sexta pelo WhatsApp.",
+    # RN-35 (regras v2.1, 15/12/2026). Domingo fechado vai na observação: o esquema
+    # Horario só tem abertura e fechamento (contrato v0).
+    horarios=(
+        HorarioFuncionamento(dia="Segunda a sexta", abre="08:30", fecha="19:00"),
+        HorarioFuncionamento(dia="Sábado", abre="08:30", fecha="13:00"),
+    ),
+    observacao_horarios="Domingo: fechado.",
 )

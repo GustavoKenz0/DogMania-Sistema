@@ -1136,23 +1136,19 @@
       "SubcategoriaAdmin": {
         "additionalProperties": false,
         "properties": {
-          "associada_a_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Seção geral ligada à subcategoria de um animal (RN-12).",
-            "title": "Associada A Id"
-          },
           "id": {
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "ligadas_ids": {
+            "description": "Subcategorias ligadas a esta (RN-12, ADR-005), nos dois sentidos: o produto cadastrado numa delas também aparece nas outras.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Ligadas Ids",
+            "type": "array"
           },
           "nome": {
             "title": "Nome",
@@ -1166,7 +1162,7 @@
         "required": [
           "id",
           "nome",
-          "associada_a_id",
+          "ligadas_ids",
           "quantidade_produtos"
         ],
         "title": "SubcategoriaAdmin",
@@ -1175,17 +1171,15 @@
       "SubcategoriaEntrada": {
         "additionalProperties": false,
         "properties": {
-          "associada_a_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Associada A Id"
+          "ligadas_ids": {
+            "description": "Conjunto completo das ligações (RN-12); no PUT substitui o anterior.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Ligadas Ids",
+            "type": "array"
           },
           "nome": {
             "maxLength": 80,
@@ -1202,23 +1196,19 @@
       "SubcategoriaPublica": {
         "additionalProperties": false,
         "properties": {
-          "associada_a_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Seção geral ligada à subcategoria de um animal (RN-12).",
-            "title": "Associada A Id"
-          },
           "id": {
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "ligadas_ids": {
+            "description": "Subcategorias ligadas a esta (RN-12, ADR-005), nos dois sentidos: o produto cadastrado numa delas também aparece nas outras.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Ligadas Ids",
+            "type": "array"
           },
           "nome": {
             "title": "Nome",
@@ -1228,7 +1218,7 @@
         "required": [
           "id",
           "nome",
-          "associada_a_id"
+          "ligadas_ids"
         ],
         "title": "SubcategoriaPublica",
         "type": "object"
@@ -1968,7 +1958,7 @@
             "description": "Dados inválidos, com o campo de cada problema"
           }
         },
-        "summary": "Criar subcategoria, com associação opcional (RN-12 · Lote 1C)",
+        "summary": "Criar subcategoria, com ligações opcionais (RN-12 · Lote 1C)",
         "tags": [
           "admin-categorias"
         ]
@@ -2070,7 +2060,7 @@
             "description": "Dados inválidos, com o campo de cada problema"
           }
         },
-        "summary": "Excluir subcategoria (Lote 1C)",
+        "summary": "Excluir subcategoria sem produtos; desfaz as ligações (RN-10, RN-12 · Lote 1C)",
         "tags": [
           "admin-categorias"
         ]
@@ -2187,7 +2177,7 @@
             "description": "Dados inválidos, com o campo de cada problema"
           }
         },
-        "summary": "Editar subcategoria (Lote 1C)",
+        "summary": "Editar subcategoria; ligadas_ids substitui as ligações (RN-12 · Lote 1C)",
         "tags": [
           "admin-categorias"
         ]
@@ -3276,6 +3266,24 @@
               "minimum": 1,
               "title": "Tamanho",
               "type": "integer"
+            }
+          },
+          {
+            "description": "Ordenação (RN-48, ADR-004): recentes (padrão), menor_preco, maior_preco ou nome. Valor desconhecido volta para recentes, sem erro.",
+            "in": "query",
+            "name": "ordem",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Ordenação (RN-48, ADR-004): recentes (padrão), menor_preco, maior_preco ou nome. Valor desconhecido volta para recentes, sem erro.",
+              "title": "Ordem"
             }
           }
         ],

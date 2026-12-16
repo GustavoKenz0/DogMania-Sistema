@@ -1,7 +1,8 @@
-"""Classificação compartilhada da RN-12: contrato estável entre os Lotes 1B e 1C.
+"""Classificação compartilhada da RN-12: contrato estável entre os Lotes 1B e 1C (ADR-005).
 
-O catálogo (1B) só usa ``subcategorias_equivalentes``; a forma de guardar as ligações é do
-Lote 1C, que pode trocar o modelo desde que esta função continue com o mesmo resultado.
+É o **ponto único de leitura das ligações**: o catálogo (1B) calcula aqui a lista de ids e a
+passa para a consulta; ninguém mais lê ``Subcategoria.ligadas_ids`` diretamente. A forma de
+guardar as ligações é do Lote 1C.
 """
 
 from __future__ import annotations
@@ -9,7 +10,15 @@ from __future__ import annotations
 from collections.abc import Iterable
 from uuid import UUID
 
-from dogmania.domain.categoria import Categoria
+from dogmania.domain.categoria import Categoria, Subcategoria
+
+
+def _ligadas(todas: list[Subcategoria], alvo: Subcategoria) -> set[UUID]:
+    """Ligadas diretamente a ``alvo``, nos dois sentidos, mesmo que só uma ponta registre."""
+    existentes = {s.id for s in todas}
+    diretas = {i for i in alvo.ligadas_ids if i in existentes}
+    reversas = {s.id for s in todas if alvo.id in s.ligadas_ids}
+    return (diretas | reversas) - {alvo.id}
 
 
 def subcategorias_equivalentes(categorias: Iterable[Categoria], subcategoria_id: UUID) -> set[UUID]:
@@ -19,12 +28,27 @@ def subcategorias_equivalentes(categorias: Iterable[Categoria], subcategoria_id:
     A ligação é direta: não se propaga para ligações das ligadas. Id inexistente → vazio.
     """
     todas = [s for c in categorias for s in c.subcategorias]
-    if not any(s.id == subcategoria_id for s in todas):
+    alvo = next((s for s in todas if s.id == subcategoria_id), None)
+    if alvo is None:
         return set()
-    equivalentes = {subcategoria_id}
-    for sub in todas:
-        if sub.associada_a_id == subcategoria_id:
-            equivalentes.add(sub.id)
-        if sub.id == subcategoria_id and sub.associada_a_id is not None:
-            equivalentes.add(sub.associada_a_id)
-    return equivalentes
+    return {subcategoria_id} | _ligadas(todas, alvo)
+
+
+def subcategorias_ligadas_a_categoria(
+    categorias: Iterable[Categoria], categoria_id: UUID
+) -> set[UUID]:
+    """Subcategorias de **outras** categorias ligadas a alguma subcategoria desta (RN-12).
+
+    Ao filtrar o catálogo por ``categoria_id``, entram os produtos da própria categoria mais os
+    cadastrados nestas subcategorias. Categoria inexistente → vazio.
+    """
+    lista = list(categorias)
+    categoria = next((c for c in lista if c.id == categoria_id), None)
+    if categoria is None:
+        return set()
+    todas = [s for c in lista for s in c.subcategorias]
+    proprias = {s.id for s in categoria.subcategorias}
+    ligadas: set[UUID] = set()
+    for sub in categoria.subcategorias:
+        ligadas |= _ligadas(todas, sub)
+    return ligadas - proprias

@@ -50,7 +50,16 @@ export function PainelAdmin({ sessao, aoSair }: Props) {
           Não foi possível sair agora. Sua sessão continua aberta; tente de novo.
         </p>
       ) : null}
-      <p>Produtos, categorias, histórico e alertas aparecem aqui nas próximas entregas.</p>
+      <nav aria-label="Seções do painel">
+        <ul className="painel__secoes">
+          <li>
+            <Link to="/dogmania-painel/categorias" className="botao botao--secundario">
+              Categorias e subcategorias
+            </Link>
+          </li>
+        </ul>
+      </nav>
+      <p>Produtos, histórico e alertas aparecem aqui nas próximas entregas.</p>
     </section>
   );
 }

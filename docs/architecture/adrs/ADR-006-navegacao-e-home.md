@@ -1,0 +1,73 @@
+---
+id: ADR-006
+title: Navegação, home e estados (Lote 1D — F01, F02, F17)
+type: adr
+status: aprovado
+date: 2026-12-15
+roles: [tech-lead, product-design, appsec-security, mid-development, qa-sdet]
+---
+
+# ADR-006 — Navegação, home e estados (Lote 1D)
+
+**Status:** Aprovado pelo `tech-lead` em 16/12/2026 (Lote 1D, após revisão independente e laudo de DoD)
+**Papéis:** `tech-lead` (decisão), `product-design` (acessibilidade WCAG AA), `appsec-security` (links externos, CSP), `mid-development`, `qa-sdet`
+
+## 1. Contexto
+
+O Lote 1D é só frontend e trabalha contra o contrato v0 congelado ([ADR-002](ADR-002-contrato-v0-e-portas.md)), com `GET /api/destaques` (Lote 1B), `GET /api/categorias` (Lote 1C) e `GET /api/loja`. Histórias: [US-F01](../../backlog/user-stories/US-F01.md), [US-F02](../../backlog/user-stories/US-F02.md), [US-F17](../../backlog/user-stories/US-F17.md). Nenhuma mudança de contrato ou de porta foi necessária.
+
+## 2. Decisões
+
+### 2.1 Endereço do catálogo (F02, F17, RN-26)
+- Parâmetros com os mesmos nomes do contrato: `busca` (até 100 caracteres), `categoria` e `subcategoria` (UUID). "Todos" é `/catalogo` sem `categoria` (RN-09).
+- Um único módulo, `frontend/src/componentes/navegacao/filtrosCatalogo.ts`, lê (`lerFiltros`), valida contra o cadastro (`validarFiltros`) e monta (`urlCatalogo`) o endereço. A página do catálogo (Lote 1B, [ADR-004](ADR-004-catalogo-publico.md)) usa o mesmo módulo, para cabeçalho e página não divergirem.
+- Valor sem o formato vira "sem filtro"; categoria excluída cai junto com a subcategoria; subcategoria de outra categoria cai. Nada disso mostra erro ao visitante.
+- No catálogo, o clique numa categoria mantém a busca e descarta a subcategoria; a busca do cabeçalho mantém categoria e subcategoria.
+
+### 2.2 Menu de categorias (F02, RNF-27 a RNF-31)
+- Padrão "disclosure navigation" da WAI-ARIA APG, não `role="menu"`: o link da categoria sempre filtra; um botão ao lado ("Subcategorias de X", `aria-expanded`, `aria-controls`) abre o painel. Assim o menu nunca substitui o clique.
+- Mouse abre por passagem só em aparelho com `(hover: hover) and (pointer: fine)` e tela de 768 px ou mais (`pointerType === "mouse"`; toque nunca abre por passagem). Clique de mouse no botão confirma a abertura em vez de fechar o que a passagem abriu. Teclado: Enter/Espaço alternam, Seta para baixo/cima abre e foca a primeira/última opção, setas, Home e End percorrem, Escape fecha e devolve o foco ao botão quando o foco estava dentro do item (ou da lista) que fechou; com o foco em outro lugar, fecha sem mexer nele. Clique fora, clique no fundo escurecido, saída do foco do item e escolha de uma opção fecham. Depois de escolher, o foco vai para `#conteudo`.
+- Abaixo de 768 px, as categorias ficam atrás do botão "Categorias" e os painéis abrem dentro da lista (sanfona); a partir de 768 px a barra é horizontal com painel suspenso.
+- Fundo escurecido com `--fundo-escurecido`, num portal em `<body>` abaixo do cabeçalho (`--camada-fundo-menu` < `--camada-cabecalho`), com transição `--transicao-fundo` que vira 0 com movimento reduzido.
+- Estado do menu em redutor puro (`estadoMenu.ts`), testado isoladamente.
+
+### 2.3 Home (F01, RN-30, RN-46, RN-47)
+- Logo oficial copiada de `docs/assets/marca/` para `frontend/public/marca/logo-dogmania.png`, recortada e reduzida a 480 × 317 (87 KB, contra 424 KB do original). Tokens novos: `--cor-marca-azul` (#13297a) e `--cor-marca-amarelo` (#f6b40e), com contraste conferido (branco/azul 12,9:1; azul/amarelo 7,0:1). A logo fica no cabeçalho; o título da home é texto.
+- Três banners próprios em SVG inline (logo com pegadas, pote de ração, bola e corda), cada um com `role="img"` e descrição. Destinos internos: catálogo e buscas por "ração" e "brinquedo", sem fixar categorias no código.
+- Carrossel no padrão "carousel" da APG: botão "Pausar/Retomar banners" (WCAG 2.2.2) no canto do banner e primeiro na ordem de foco, banners com `aria-roledescription="slide"`, setas, indicadores (`aria-current`), Seta para a esquerda/direita, deslizar no toque. Pausa temporária enquanto houver ponteiro, foco de teclado ou dedo na tela; ao terminar, retoma com 6 s completos. Foco vindo de clique não prende a pausa. Se a troca de banner (setas do teclado ou deslize) acontece com o foco dentro do banner que vai sumir, o foco passa para o link do novo banner (WCAG 2.4.3); vindo de toque, esse foco não segura a pausa. Com `prefers-reduced-motion`, começa parado; o visitante pode ligar o avanço pelo botão. `aria-live="off"` enquanto avança sozinho e `polite` quando parado.
+- Destaques: a tela mostra a ordem do servidor, limita a 4 e remove repetidos. A seção chama-se "Novidades da loja", nunca "mais vendidos" (RN-30). Preço formatado sem ponto flutuante. A imagem do cartão tem `alt=""`, porque o nome do produto já é o texto do link.
+- **Mapa:** o contrato não traz link de mapa. O atalho usa `https://www.google.com/maps/search/?api=1&query=<endereço, cidade - UF, CEP>` montado de `GET /api/loja`, sem chave de API e sem mudar o contrato.
+
+### 2.4 Links externos (appsec)
+- WhatsApp: usa `link_whatsapp` só se for `https:` em `wa.me` ou `api.whatsapp.com`; senão monta `https://wa.me/<dígitos>` de `whatsapp` (10 a 15 dígitos); sem dígitos válidos, o link não aparece. Função única `linksDaLoja.ts`, também usada pelo Lote 1B.
+- Todo link externo abre com `target="_blank" rel="noopener noreferrer"` e avisa "(abre em nova aba)" ao leitor de tela.
+- CSP do Caddy (`style-src 'self'`, `img-src 'self' https: data:`) respeitada: sem atributo `style`, SVG inline sem script, cores do SVG em atributo literal (o `var()` não vale em atributo SVG).
+
+### 2.5 Estados e cliente HTTP (F17)
+- `Falha`, `Indisponivel` e `TelaComRecurso` aceitam ações extras (`acoes`/`acoesFalha`), usadas para o contato com a loja (RF-CLI-01, RF-CLI-09). O vazio nunca recebe essas ações.
+- `ErroApi.incerto`: `true` quando uma escrita (POST/PUT/DELETE) cai por rede ou recebe 502/504, porque o servidor pode ter gravado. A tela deve reler o estado antes de repetir. 503 não é incerto (recusa antes de gravar, ADR-003). Leituras nunca são incertas.
+- Resposta 200 cujo corpo não é JSON (ex.: proxy devolvendo HTML) vira `ErroApi("erro")`, nunca lista vazia.
+
+### 2.6 Sincronização entre abas (F17, RF-COM-04)
+- `frontend/src/sincronizacao/canalCatalogo.ts`: `avisarMudancaCatalogo("produtos" | "categorias")`, a ser chamado pelos Lotes 2 **depois da confirmação do servidor**; `useMudancasCatalogo(tipo, recarregar)` nas telas que mostram esses dados (cabeçalho: categorias; home: produtos).
+- Transporte: `BroadcastChannel("dogmania:catalogo")`; sem ele, evento `storage` do `localStorage`; sem nenhum, só a própria aba é avisada. Ouvintes da própria aba são avisados diretamente (painel atualiza sem recarregar).
+- O aviso leva só `{id, tipo, em}`. Ids já vistos são ignorados (no máximo 50 lembrados), e mensagens de tipo desconhecido são descartadas. Quem recebe sempre relê do servidor. Repetir uma recarga nunca repete a ação.
+- **Pendências registradas (revisão de 15/12/2026, não implementadas):**
+  - S7: ao receber o aviso de outra aba, a tela volta a "carregando" enquanto relê; o ideal é manter os dados atuais até a resposta chegar (mudança no `useRecurso`).
+  - S9: `GET /api/loja` é pedido mais de uma vez por página (cabeçalho, home e rodapé do 1B). Cache ou contexto compartilhado: decisão do Lote 4.
+- **Fora deste lote:** a atualização periódica do catálogo aberto (RF-COM-04, 3º critério) fica com a página do catálogo (Lote 1B) ou com o Lote 4; o utilitário não faz consultas sozinho.
+
+## 3. STRIDE resumido (`appsec-security`)
+
+| Ameaça | Superfície | Mitigação |
+| --- | --- | --- |
+| Spoofing | Link de WhatsApp/mapa adulterado | Lista de hosts https; fallback montado de dígitos; mapa com `URLSearchParams` |
+| Tampering | Parâmetros do endereço | UUID validado, busca cortada em 100, filtros validados contra o cadastro |
+| Information disclosure | Aviso entre abas | Só id, tipo e momento; nenhum dado de produto ou sessão |
+| DoS | Mensagens repetidas entre abas | Deduplicação por id; recarga só de leitura |
+| Elevation / XSS | Nomes de categoria e produto | Renderizados como texto pelo React; `dangerouslySetInnerHTML` proibido no lint |
+
+## 4. Consequências
+- Lotes 2 ganham `avisarMudancaCatalogo` e `ErroApi.incerto` sem mudar o contrato.
+- `filtrosCatalogo.ts` e `linksDaLoja.ts` passaram a ser API compartilhada com o Lote 1B: mudanças de assinatura exigem avisar o lote.
+- Banners são código; trocar arte ou texto é mudar `frontend/src/home/banners.tsx`.

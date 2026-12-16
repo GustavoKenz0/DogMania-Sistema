@@ -1,0 +1,7 @@
+/* Ações dos estados de falha (F17, Lote 1D): nova tentativa + contato lado a lado, quebrando em tela estreita. */
+.estado__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espaco-3);
+}

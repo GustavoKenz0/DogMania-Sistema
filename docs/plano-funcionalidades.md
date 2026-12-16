@@ -19,98 +19,98 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 
 ## F01 — Home, identidade e banners
 
-**Na referência:** Implementada. **Nova construção:** pendente.
+**Na referência:** Implementada. **Nova construção:** implementada no Lote 1D ([US-F01](backlog/user-stories/US-F01.md), [ADR-006](architecture/adrs/ADR-006-navegacao-e-home.md)); Vitest, lint, typecheck, build e E2E (celular, tablet e computador, axe WCAG A/AA) verdes em 15/12/2026; pendente: CI com PostgreSQL (destaques sem item Sem estoque, `test_catalogo_sql.py`).
 
 **Prompt:** Monte a home pública com identidade aprovada, banners autorizados, até quatro produtos ativos em destaque e atalhos para catálogo, WhatsApp e mapa. Destaques são automáticos: os até 4 produtos À venda cadastrados mais recentemente, do mais novo ao mais antigo (RN-30). Não chamá-los de mais vendidos. O carrossel avança em seis segundos, pausa durante interação e retoma depois, com controles por mouse, teclado e toque. Diferencie carregamento, vazio e erro; erro oferece nova tentativa. Adapte a telas pequenas e descreva imagens.
 
 **Testes exigidos:** Unitário: escolha de destaque e temporizador. Caixa preta: dados, vazio, erro e atalhos. Caixa branca: 0/1/4+ itens, pausa e retomada. Integração: item indisponível não aparece. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
 
 **Checklist da reconstrução**
-- [ ] Implementar e revisar
-- [ ] Testar unitariamente
-- [ ] Testar em caixa preta
-- [ ] Testar em caixa branca
-- [ ] Executar integração e regressão
+- [x] Implementar e revisar
+- [x] Testar unitariamente
+- [x] Testar em caixa preta
+- [x] Testar em caixa branca
+- [ ] Executar integração e regressão (E2E `home-navegacao.spec.ts` e regressão dos Lotes 0 e 1A verdes em 15/12/2026; pendente: CI com PostgreSQL para "item indisponível não aparece")
 - [ ] Confirmar critérios e registrar resultado
 
 ## F02 — Cabeçalho, navegação e rotas diretas
 
-**Na referência:** Implementada; roteamento depende da publicação. **Nova construção:** pendente.
+**Na referência:** Implementada; roteamento depende da publicação. **Nova construção:** implementada no Lote 1D ([US-F02](backlog/user-stories/US-F02.md), [ADR-006](architecture/adrs/ADR-006-navegacao-e-home.md)); Vitest, lint, typecheck, build e E2E verdes em 15/12/2026; falta só o CI do commit.
 
 **Prompt:** Monte cabeçalho com logo, busca, contato e Todos mais as categorias cadastradas (inicialmente Cães, Gatos, Pássaros, Peixes, Outros Pets, Rações, Higiene e Brinquedos), lidas do cadastro e não fixas no código. Clique na categoria deve sempre filtrar catálogo; dropdown não substitui clique. Menu deve abrir por mouse, teclado e toque, escurecer fundo suavemente, permitir mover até opções e fechar por Escape, clique externo ou seleção. Home, catálogo, detalhe e admin abrem/recarregam diretamente e preservam filtros válidos.
 
 **Testes exigidos:** Unitário: destino e estado do menu. Caixa preta: cada rota/categoria e modo de navegação. Caixa branca: foco, Escape, clique externo, tela estreita e parâmetro inválido. Integração: recarga preserva filtros. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
 
 **Checklist da reconstrução**
-- [ ] Implementar e revisar
-- [ ] Testar unitariamente
-- [ ] Testar em caixa preta
-- [ ] Testar em caixa branca
-- [ ] Executar integração e regressão
+- [x] Implementar e revisar
+- [x] Testar unitariamente
+- [x] Testar em caixa preta
+- [x] Testar em caixa branca
+- [x] Executar integração e regressão (E2E `home-navegacao.spec.ts` com link direto e recarga; regressão `fundacao.spec.ts` e `acesso-admin.spec.ts`; 15/12/2026)
 - [ ] Confirmar critérios e registrar resultado
 
 ## F03 — Categorias e subcategorias
 
-**Na referência:** Implementada com lista fixa; gestão de categorias é nova. **Nova construção:** pendente.
+**Na referência:** Implementada com lista fixa; gestão de categorias é nova. **Nova construção:** implementada no Lote 1C ([US-F03](backlog/user-stories/US-F03.md), [ADR-005](architecture/adrs/ADR-005-categorias.md)); E2E `categorias-admin.spec.ts` verde em 15/12/2026; pendente: CI com PostgreSQL e 1 teste de tela (resultado incerto 502/504, laudo da US-F03).
 
 **Prompt:** Use a taxonomia completa em regras-de-negocio.md. Todos é filtro, não categoria. Seções Rações, Higiene e Brinquedos podem incluir produto de animal somente por ligação explícita entre subcategorias, nunca por palavras no nome. A ligação é cadastrada pelo admin na subcategoria, vale nos dois sentidos e faz o produto, cadastrado uma vez, aparecer em todas as subcategorias ligadas (RN-12). Troca de categoria limpa subcategoria incompatível; edição preserva valor legado até decisão. Categorias começam pré-definidas; admins podem criar, editar e excluir categorias e subcategorias pelo painel (RN-10). Nome único e diferente de "Todos"; excluir categoria só sem produtos vinculados; excluir subcategoria só depois de mover seus produtos para outra subcategoria; renomear atualiza os produtos; gestão acessível pelo painel principal; toda mudança é auditada.
 
 **Testes exigidos:** Unitário: relações da taxonomia. Caixa preta: cadastrar, editar e filtrar. Caixa branca: associação direta/compartilhada, seleção inválida e legado. Integração: formulário e catálogo. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
 
 **Checklist da reconstrução**
-- [ ] Implementar e revisar
-- [ ] Testar unitariamente
-- [ ] Testar em caixa preta
-- [ ] Testar em caixa branca
-- [ ] Executar integração e regressão
+- [x] Implementar e revisar
+- [x] Testar unitariamente
+- [x] Testar em caixa preta
+- [ ] Testar em caixa branca (ligação direta/compartilhada e seleção inválida cobertas; "legado" da subcategoria do produto é do formulário, F10/Lote 2B)
+- [ ] Executar integração e regressão (E2E `categorias-admin.spec.ts` e regressão verdes em 15/12/2026; pendente: CI com PostgreSQL — `test_categorias_sql.py`, `test_migracao_e_semente.py`, `test_esquema_sem_divergencia.py`)
 - [ ] Confirmar critérios e registrar resultado
 
 ## F04 — Busca e listagem pública
 
-**Na referência:** Implementada. **Nova construção:** pendente.
+**Na referência:** Implementada. **Nova construção:** implementada no Lote 1B ([US-F04](backlog/user-stories/US-F04.md)), com o parâmetro `ordem` aprovado no [ADR-004](architecture/adrs/ADR-004-catalogo-publico.md); E2E `catalogo.spec.ts` verde em 15/12/2026; pendente: CI com PostgreSQL (`test_catalogo_sql.py`).
 
 **Prompt:** Mostre somente itens à venda. Busca parcial sem diferença de caixa no nome/descrição combina com categoria/subcategoria e permanece ao trocar categoria. Todos remove filtro. Cards exibem imagem, nome, categoria, preço e selo opcional; informar quantidade. Distinguir carregamento, vazio e falha; falha não é lista vazia. Ordenação padrão pelos mais recentes, com opções menor preço, maior preço e nome A–Z; 12 por página; paginação e ordenação conservam filtros no endereço (RN-48).
 
 **Testes exigidos:** Unitário: busca, filtros e ordenação. Caixa preta: combinações, inativo, vazio e erro. Caixa branca: termo vazio, limites de página e filtro inválido. Integração: estoque e taxonomia. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
 
 **Checklist da reconstrução**
-- [ ] Implementar e revisar
-- [ ] Testar unitariamente
-- [ ] Testar em caixa preta
-- [ ] Testar em caixa branca
-- [ ] Executar integração e regressão
+- [x] Implementar e revisar
+- [x] Testar unitariamente
+- [x] Testar em caixa preta
+- [x] Testar em caixa branca
+- [ ] Executar integração e regressão (E2E e regressão verdes em 15/12/2026; pendente: CI com PostgreSQL, `test_catalogo_sql.py`)
 - [ ] Confirmar critérios e registrar resultado
 
 ## F05 — Cartão, detalhe e relacionados
 
-**Na referência:** Implementada com complemento de outras categorias; deve mudar. **Nova construção:** pendente.
+**Na referência:** Implementada com complemento de outras categorias; deve mudar. **Nova construção:** implementada no Lote 1B ([US-F05](backlog/user-stories/US-F05.md)); E2E `catalogo.spec.ts` verde em 15/12/2026; pendente: CI com PostgreSQL (`test_catalogo_sql.py`).
 
 **Prompt:** Card abre página com imagem, nome, descrição, preço, categoria e selo opcional. Produto ausente, excluído ou Sem estoque mostra só "produto não encontrado", sem nenhum dado do item (RN-19, RN-28); erro é distinto e permite nova tentativa. Relacionados são ativos e não repetem o item. Até 4 relacionados, somente da mesma categoria principal, sem completar com outras categorias (RN-29). Sem relacionados, a seção não aparece.
 
 **Testes exigidos:** Unitário: detalhe e recomendações. Caixa preta: item válido/ausente/inativo e imagem falha. Caixa branca: categoria com 4+, com menos de 4 e sem outros produtos, nenhum item de outra categoria, e erro. Integração: contato do produto correto. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
 
 **Checklist da reconstrução**
-- [ ] Implementar e revisar
-- [ ] Testar unitariamente
-- [ ] Testar em caixa preta
-- [ ] Testar em caixa branca
-- [ ] Executar integração e regressão
+- [x] Implementar e revisar
+- [x] Testar unitariamente
+- [x] Testar em caixa preta
+- [x] Testar em caixa branca
+- [ ] Executar integração e regressão (E2E e regressão verdes em 15/12/2026; pendente: CI com PostgreSQL, `test_catalogo_sql.py`)
 - [ ] Confirmar critérios e registrar resultado
 
 ## F06 — WhatsApp, contatos e rodapé
 
-**Na referência:** Implementada; dados confirmados em 14/12/2026. **Nova construção:** pendente.
+**Na referência:** Implementada; dados confirmados em 14/12/2026. **Nova construção:** implementada no Lote 1B ([US-F06](backlog/user-stories/US-F06.md)); horários atualizados para a RN-35 v2.1; E2E `catalogo.spec.ts` (rodapé e WhatsApp) verde em 15/12/2026; falta só o CI do commit.
 
 **Prompt:** Contato geral, cartão e detalhe abrem conversa com a loja. Cartão preenche nome, preço e pergunta disponibilidade; detalhe também categoria, entrega/retirada e formas de pagamento. Isso inicia consulta, não pedido, reserva ou venda. Rodapé exibe endereço, CEP, horários, telefones, WhatsApp e Instagram aprovados, com mapa/telefone/conversa. Dados oficiais (RN-35): Av. Humaitá, 299, CEP 87014-200; telefones (44) 3225-0871 e (44) 3031-7871; WhatsApp 554499865542; Instagram dogmaniamaringa; sábado 08:30–13:00. Manter esses dados em um único lugar.
 
 **Testes exigidos:** Unitário: mensagem, preço e destinos. Caixa preta: atalhos de contato e links do rodapé. Caixa branca: acentos, dados ausentes e item inativo. Integração: não afirmar venda ou recebimento. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
 
 **Checklist da reconstrução**
-- [ ] Implementar e revisar
-- [ ] Testar unitariamente
-- [ ] Testar em caixa preta
-- [ ] Testar em caixa branca
-- [ ] Executar integração e regressão
+- [x] Implementar e revisar
+- [x] Testar unitariamente
+- [x] Testar em caixa preta
+- [x] Testar em caixa branca
+- [x] Executar integração e regressão (E2E `catalogo.spec.ts`: rodapé e WhatsApp do produto; regressão dos Lotes 0 e 1A; 15/12/2026)
 - [ ] Confirmar critérios e registrar resultado
 
 ## F07 — Login e autorização admin
@@ -259,18 +259,18 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 
 ## F17 — Erros, atualização e rotas
 
-**Na referência:** Implementada; roteamento depende de publicação. **Nova construção:** pendente.
+**Na referência:** Implementada; roteamento depende de publicação. **Nova construção:** implementada no Lote 1D ([US-F17](backlog/user-stories/US-F17.md), [ADR-006](architecture/adrs/ADR-006-navegacao-e-home.md)); Vitest, lint, typecheck, build e E2E verdes em 15/12/2026; falta só o CI do commit. Pendências de RF-COM-04 fora do lote: o painel ainda não chama `avisarMudancaCatalogo` e a atualização periódica do catálogo não tem dono (laudo da US-F17).
 
 **Prompt:** Toda página distingue carregando, sucesso, vazio, falha e indisponível. Erro não implica vazio/sucesso. Retentar com segurança e verificar estado se resultado de alteração for ambíguo. Mudança confirmada atualiza painel e abas sem duplicar ação. Abrir/recarregar páginas diretamente preservando filtros válidos.
 
 **Testes exigidos:** Unitário: estados e parâmetros. Caixa preta: falha, vazio, recarga, link direto e abas. Caixa branca: resposta ambígua e parâmetro inválido. Integração: cliente e admin. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
 
 **Checklist da reconstrução**
-- [ ] Implementar e revisar
-- [ ] Testar unitariamente
-- [ ] Testar em caixa preta
-- [ ] Testar em caixa branca
-- [ ] Executar integração e regressão
+- [x] Implementar e revisar
+- [x] Testar unitariamente
+- [x] Testar em caixa preta
+- [x] Testar em caixa branca
+- [x] Executar integração e regressão (E2E `home-navegacao.spec.ts` com estados, rotas diretas e aba dupla; `categorias-admin.spec.ts` no lado admin; regressão dos Lotes 0 e 1A; 15/12/2026)
 - [ ] Confirmar critérios e registrar resultado
 
 ## F18 — Saúde e suporte operacional

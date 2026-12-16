@@ -66,31 +66,39 @@ h1 {
   top: var(--espaco-2);
 }
 
+/* Cabeçalho (F02, Lote 1D): fundo branco para a logo oficial; detalhes em componentes/navegacao/navegacao.css */
 .cabecalho {
-  background: var(--cor-primaria);
-  color: var(--cor-texto-invertido);
+  position: relative;
+  z-index: var(--camada-cabecalho);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  border-bottom: 4px solid var(--cor-marca-amarelo);
 }
 
 .cabecalho__conteudo {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: var(--espaco-3);
   min-height: 3.5rem;
+  padding-block: var(--espaco-2);
 }
 
 .marca {
-  color: var(--cor-texto-invertido);
-  font-size: var(--tamanho-grande);
-  font-weight: var(--peso-forte);
-  text-decoration: none;
+  display: inline-flex;
+  flex: none;
+  border-radius: var(--raio-pequeno);
 }
 
-.marca__complemento {
-  font-weight: var(--peso-normal);
-  font-size: var(--tamanho-medio);
+.marca__logo {
+  height: 3rem;
+  width: auto;
 }
 
-.cabecalho .marca:focus-visible {
-  outline-color: var(--cor-texto-invertido);
+@media (min-width: 768px) {
+  .marca__logo {
+    height: 3.5rem;
+  }
 }
 
 .conteudo {

@@ -1,10 +1,15 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
+import { CATEGORIAS, LOJA, json, simularApi } from "../../testes/apiPublicaSimulada";
 import { Layout } from "./Layout";
 
 describe("Layout base", () => {
   it("tem atalho para o conteúdo e as regiões principais", () => {
+    simularApi({
+      "GET /api/categorias": () => json(200, CATEGORIAS),
+      "GET /api/loja": () => json(200, LOJA),
+    });
     render(
       <MemoryRouter>
         <Layout>

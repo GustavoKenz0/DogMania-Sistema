@@ -79,3 +79,50 @@ describe("cliente da API", () => {
     expect(fetch.mock.calls[0]?.[0]).toBe("/api/produtos?busca=ra%C3%A7%C3%A3o&pagina=2");
   });
 });
+
+describe("cliente da API: resultado ambíguo (F17, Lote 1D)", () => {
+  it.each(["POST", "PUT", "DELETE"] as const)(
+    "%s que cai por rede tem resultado incerto (verificar o estado antes de repetir)",
+    async (metodo) => {
+      vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("Failed to fetch"));
+      await expect(pedir("/api/admin/produtos", { metodo, corpo: {} })).rejects.toMatchObject({
+        tipo: "indisponivel",
+        incerto: true,
+      });
+    },
+  );
+
+  it.each([502, 504])("escrita com %s tem resultado incerto", async (status) => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("", { status }));
+    await expect(pedir("/api/admin/produtos", { metodo: "POST", corpo: {} })).rejects.toMatchObject({
+      incerto: true,
+    });
+  });
+
+  it("503 numa escrita não é incerto: o servidor recusou antes de gravar", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("", { status: 503 }));
+    await expect(pedir("/api/admin/produtos", { metodo: "POST", corpo: {} })).rejects.toMatchObject({
+      tipo: "indisponivel",
+      incerto: false,
+    });
+  });
+
+  it("leitura que falha nunca é incerta (pode repetir à vontade)", async () => {
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("Failed to fetch"));
+    await expect(pedir("/api/loja")).rejects.toMatchObject({ incerto: false });
+  });
+
+  it("erros de validação não são incertos", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      respostaJson(422, { codigo: "dados_invalidos", mensagem: "x", campos: [] }),
+    );
+    await expect(pedir("/api/admin/produtos", { metodo: "POST", corpo: {} })).rejects.toMatchObject({
+      incerto: false,
+    });
+  });
+
+  it("200 com corpo que não é JSON vira ErroApi, não exceção solta", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("<!doctype html>", { status: 200 }));
+    await expect(pedir("/api/destaques")).rejects.toMatchObject({ name: "ErroApi", tipo: "erro" });
+  });
+});

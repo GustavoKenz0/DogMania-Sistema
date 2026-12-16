@@ -1,0 +1,253 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { describe, expect, it } from "vitest";
+import {
+  AREIA_GATOS,
+  CAES,
+  CATEGORIAS,
+  GATOS,
+  LOJA,
+  RACAO_CAES,
+  erro,
+  json,
+  produto,
+  simularApi,
+} from "../testes/apiPublicaSimulada";
+import type { Tratador } from "../testes/apiPublicaSimulada";
+import { PaginaCatalogo } from "./PaginaCatalogo";
+
+function pagina(itens: unknown[], total = itens.length, numero = 1) {
+  return { itens, total, pagina: numero, tamanho: 12, total_paginas: Math.ceil(total / 12) };
+}
+
+function Endereco() {
+  const local = useLocation();
+  return <output data-testid="endereco">{`${local.pathname}${local.search}`}</output>;
+}
+
+function abrir(caminho = "/catalogo") {
+  return render(
+    <MemoryRouter initialEntries={[caminho]}>
+      <Routes>
+        <Route path="/catalogo" element={<PaginaCatalogo />} />
+      </Routes>
+      <Endereco />
+    </MemoryRouter>,
+  );
+}
+
+function api(produtos: Tratador | Tratador[], categorias: Tratador = () => json(200, CATEGORIAS)) {
+  return simularApi({
+    "GET /api/produtos": produtos,
+    "GET /api/categorias": categorias,
+    "GET /api/loja": () => json(200, LOJA),
+  });
+}
+
+const endereco = () => screen.getByTestId("endereco").textContent ?? "";
+const pedidosDeProdutos = (chamadas: string[]) => chamadas.filter((c) => c.startsWith("GET /api/produtos"));
+
+describe("catálogo público (F04)", () => {
+  it("lista os produtos em cartões e informa a quantidade", async () => {
+    api(() => json(200, pagina([produto(1), produto(2)])));
+    abrir();
+    expect(await screen.findByText("2 produtos encontrados")).toBeInTheDocument();
+    const lista = screen.getByRole("list", { name: "Produtos" });
+    expect(within(lista).getAllByRole("article")).toHaveLength(2);
+    expect(screen.getByRole("heading", { level: 1, name: "Catálogo" })).toBeInTheDocument();
+  });
+
+  it("um único resultado usa o singular", async () => {
+    api(() => json(200, pagina([produto(1)])));
+    abrir();
+    expect(await screen.findByText("1 produto encontrado")).toBeInTheDocument();
+  });
+
+  it("envia busca, categoria, subcategoria e página do endereço para a API", async () => {
+    const simulada = api(() => json(200, pagina([produto(1)], 13, 2)));
+    abrir(`/catalogo?busca=racao&categoria=${CAES}&subcategoria=${RACAO_CAES}&pagina=2`);
+    await screen.findByText("13 produtos encontrados");
+    const pedido = new URL((pedidosDeProdutos(simulada.chamadas).at(-1) ?? "").slice(4), "http://x");
+    expect(pedido.searchParams.get("busca")).toBe("racao");
+    expect(pedido.searchParams.get("categoria")).toBe(CAES);
+    expect(pedido.searchParams.get("subcategoria")).toBe(RACAO_CAES);
+    expect(pedido.searchParams.get("pagina")).toBe("2");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("racao");
+  });
+
+  it("paginação preserva os filtros no endereço (RN-48)", async () => {
+    api(() => json(200, pagina([produto(1)], 30, 2)));
+    abrir(`/catalogo?busca=racao&categoria=${CAES}&pagina=2`);
+    const navegacao = await screen.findByRole("navigation", { name: "Paginação" });
+    expect(within(navegacao).getByText("Página 2 de 3")).toBeInTheDocument();
+    expect(within(navegacao).getByRole("link", { name: "Próxima página" })).toHaveAttribute(
+      "href",
+      `/catalogo?busca=racao&categoria=${CAES}&pagina=3`,
+    );
+    expect(within(navegacao).getByRole("link", { name: "Página anterior" })).toHaveAttribute(
+      "href",
+      `/catalogo?busca=racao&categoria=${CAES}`,
+    );
+  });
+
+  it("uma página só não mostra paginação", async () => {
+    api(() => json(200, pagina([produto(1)])));
+    abrir();
+    await screen.findByText("1 produto encontrado");
+    expect(screen.queryByRole("navigation", { name: "Paginação" })).not.toBeInTheDocument();
+  });
+
+  it.each(["pagina=abc", "pagina=0", "pagina=-1", "categoria=xyz&pagina=2.5"])(
+    "endereço inválido (%s) volta ao padrão sem erro",
+    async (consulta) => {
+      const simulada = api(() => json(200, pagina([produto(1)])));
+      abrir(`/catalogo?${consulta}`);
+      await screen.findByText("1 produto encontrado");
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      const pedido = pedidosDeProdutos(simulada.chamadas).at(-1);
+      expect(pedido).toBe("GET /api/produtos?pagina=1");
+      await waitFor(() => expect(endereco()).toBe("/catalogo"));
+    },
+  );
+
+  it("página além do fim volta para a primeira", async () => {
+    api([() => json(200, { ...pagina([], 3, 9), total_paginas: 1 }), () => json(200, pagina([produto(1)], 3))]);
+    abrir("/catalogo?busca=x&pagina=9");
+    await waitFor(() => expect(endereco()).toBe("/catalogo?busca=x"));
+    expect(await screen.findByText("3 produtos encontrados")).toBeInTheDocument();
+  });
+
+  it("sem resultados explica e sugere ajustar os filtros (RN-27)", async () => {
+    api(() => json(200, pagina([])));
+    abrir("/catalogo?busca=inexistente");
+    expect(await screen.findByText("Nenhum produto encontrado")).toBeInTheDocument();
+    expect(screen.getByText(/ajust/i)).toBeInTheDocument();
+  });
+
+  it("falha não é lista vazia: informa, permite tentar de novo e oferece o WhatsApp", async () => {
+    api([() => erro(500), () => json(200, pagina([produto(1)]))]);
+    abrir();
+    const alerta = await screen.findByRole("alert");
+    expect(alerta).toHaveTextContent(/disponibilidade/);
+    expect(screen.queryByText("Nenhum produto encontrado")).not.toBeInTheDocument();
+    expect(await within(alerta).findByRole("link", { name: /WhatsApp/ })).toHaveAttribute(
+      "href",
+      expect.stringContaining("https://wa.me/5544999990000"),
+    );
+    await userEvent.setup().click(within(alerta).getByRole("button", { name: "Tentar novamente" }));
+    expect(await screen.findByText("1 produto encontrado")).toBeInTheDocument();
+  });
+
+  it("serviço fora do ar também fala de disponibilidade, com nova tentativa e WhatsApp", async () => {
+    api(() => erro(503));
+    abrir();
+    const alerta = await screen.findByRole("alert");
+    expect(alerta).toHaveTextContent("Não foi possível confirmar a disponibilidade dos produtos agora.");
+    expect(alerta).not.toHaveTextContent(/fora do ar/);
+    expect(within(alerta).getByRole("button", { name: "Tentar novamente" })).toBeInTheDocument();
+    expect(await within(alerta).findByRole("link", { name: /WhatsApp/ })).toBeInTheDocument();
+  });
+
+  it("página além do fim sem nenhum resultado também volta para a primeira", async () => {
+    api(() => json(200, { ...pagina([]), pagina: 3, total_paginas: 0 }));
+    abrir("/catalogo?busca=x&pagina=3");
+    await waitFor(() => expect(endereco()).toBe("/catalogo?busca=x"));
+    expect(await screen.findByText("Nenhum produto encontrado")).toBeInTheDocument();
+  });
+});
+
+describe("ordenação (RN-48)", () => {
+  it("começa pelos mais recentes e a escolha vai para o endereço e para a API", async () => {
+    const simulada = api(() => json(200, pagina([produto(1)], 20, 2)));
+    abrir(`/catalogo?busca=racao&categoria=${CAES}&pagina=2`);
+    const ordem = await screen.findByRole("combobox", { name: "Ordenar por" });
+    expect(ordem).toHaveValue("recentes");
+    expect(within(ordem).getAllByRole("option").map((o) => o.textContent)).toEqual([
+      "Mais recentes",
+      "Menor preço",
+      "Maior preço",
+      "Nome (A–Z)",
+    ]);
+    await userEvent.setup().selectOptions(ordem, "menor_preco");
+    await waitFor(() =>
+      expect(endereco()).toBe(`/catalogo?busca=racao&categoria=${CAES}&ordem=menor_preco`),
+    );
+    await waitFor(() =>
+      expect(pedidosDeProdutos(simulada.chamadas).at(-1)).toBe(
+        `GET /api/produtos?busca=racao&categoria=${CAES}&ordem=menor_preco&pagina=1`,
+      ),
+    );
+  });
+
+  it("paginação e filtros preservam a ordem", async () => {
+    api(() => json(200, pagina([produto(1)], 30, 1)));
+    abrir("/catalogo?ordem=maior_preco");
+    const navegacao = await screen.findByRole("navigation", { name: "Paginação" });
+    expect(within(navegacao).getByRole("link", { name: "Próxima página" })).toHaveAttribute(
+      "href",
+      "/catalogo?ordem=maior_preco&pagina=2",
+    );
+    await userEvent.setup().selectOptions(await screen.findByRole("combobox", { name: "Categoria" }), GATOS);
+    await waitFor(() => expect(endereco()).toBe(`/catalogo?categoria=${GATOS}&ordem=maior_preco`));
+  });
+
+  it("ordem inválida no endereço volta ao padrão sem erro", async () => {
+    const simulada = api(() => json(200, pagina([produto(1)])));
+    abrir("/catalogo?ordem=xyz");
+    await screen.findByText("1 produto encontrado");
+    await waitFor(() => expect(endereco()).toBe("/catalogo"));
+    expect(pedidosDeProdutos(simulada.chamadas).at(-1)).toBe("GET /api/produtos?pagina=1");
+    expect(screen.getByRole("combobox", { name: "Ordenar por" })).toHaveValue("recentes");
+  });
+});
+
+describe("filtros do catálogo (RN-24 a RN-26)", () => {
+  it("buscar preserva a categoria e volta para a primeira página", async () => {
+    api(() => json(200, pagina([produto(1)], 20, 2)));
+    abrir(`/catalogo?categoria=${CAES}&pagina=2`);
+    const usuario = userEvent.setup();
+    const campo = await screen.findByRole("searchbox", { name: "Buscar no catálogo" });
+    await usuario.type(campo, "ração{Enter}");
+    await waitFor(() =>
+      expect(endereco()).toBe(`/catalogo?busca=ra%C3%A7%C3%A3o&categoria=${CAES}`),
+    );
+  });
+
+  it("trocar a categoria preserva a busca e limpa a subcategoria; Todos remove a categoria", async () => {
+    api(() => json(200, pagina([produto(1)])));
+    abrir(`/catalogo?busca=racao&categoria=${CAES}&subcategoria=${RACAO_CAES}`);
+    const usuario = userEvent.setup();
+    const categoria = await screen.findByRole("combobox", { name: "Categoria" });
+    await waitFor(() => expect(categoria).toHaveValue(CAES));
+    expect(screen.getByRole("combobox", { name: "Subcategoria" })).toHaveValue(RACAO_CAES);
+    await usuario.selectOptions(categoria, GATOS);
+    await waitFor(() => expect(endereco()).toBe(`/catalogo?busca=racao&categoria=${GATOS}`));
+    await usuario.selectOptions(screen.getByRole("combobox", { name: "Subcategoria" }), AREIA_GATOS);
+    await waitFor(() =>
+      expect(endereco()).toBe(`/catalogo?busca=racao&categoria=${GATOS}&subcategoria=${AREIA_GATOS}`),
+    );
+    await usuario.selectOptions(screen.getByRole("combobox", { name: "Categoria" }), "");
+    await waitFor(() => expect(endereco()).toBe("/catalogo?busca=racao"));
+    expect(screen.queryByRole("combobox", { name: "Subcategoria" })).not.toBeInTheDocument();
+  });
+
+  it("subcategoria que não é da categoria é descartada do endereço", async () => {
+    const simulada = api(() => json(200, pagina([produto(1)])));
+    abrir(`/catalogo?categoria=${CAES}&subcategoria=${AREIA_GATOS}`);
+    await waitFor(() => expect(endereco()).toBe(`/catalogo?categoria=${CAES}`));
+    await waitFor(() =>
+      expect(pedidosDeProdutos(simulada.chamadas).at(-1)).toBe(
+        `GET /api/produtos?categoria=${CAES}&pagina=1`,
+      ),
+    );
+  });
+
+  it("sem a lista de categorias, o catálogo continua funcionando", async () => {
+    api(() => json(200, pagina([produto(1)])), () => erro(500));
+    abrir(`/catalogo?categoria=${CAES}`);
+    expect(await screen.findByText("1 produto encontrado")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Categoria" })).not.toBeInTheDocument();
+    expect(endereco()).toBe(`/catalogo?categoria=${CAES}`);
+  });
+});

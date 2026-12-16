@@ -23,3 +23,8 @@ class LinkInvalido(Exception):
 
 class ServicoIndisponivel(Exception):
     """Falha de infraestrutura: nunca deve parecer senha errada nem sucesso (F07, F17)."""
+
+
+class CatalogoIndisponivel(ServicoIndisponivel):
+    """Falha ao consultar o catálogo público: nunca vira lista vazia nem "não encontrado"
+    (RF-CLI-09). Mensagem própria para o visitante (ADR-004)."""

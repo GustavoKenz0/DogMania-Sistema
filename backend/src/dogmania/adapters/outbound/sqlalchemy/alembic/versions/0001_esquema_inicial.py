@@ -8,11 +8,12 @@ Revises:
 Create Date: 2026-12-15
 """
 
+from typing import Any
+from uuid import UUID, uuid5
+
 import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
-
-from dogmania.domain.taxonomia_inicial import montar_categorias_iniciais
 
 revision = "0001"
 down_revision = None
@@ -192,8 +193,176 @@ def upgrade() -> None:
     _semear_taxonomia()
 
 
+# Semente congelada em 15/12/2026 (seção 8 das regras e ADR-002 2.6). Cópia autocontida:
+# a migração não importa o domínio, para que mudanças futuras nele não alterem o que esta
+# migração grava. ``tests/unit/test_migracao_0001_congelada.py`` confere que o resultado é
+# idêntico ao de ``taxonomia_inicial``. Formato: categoria → [(subcategoria, ligada_a)].
+_NAMESPACE = UUID("6f1c2a52-8d0e-4c43-9a55-6c1f0e2b9d10")
+_SEMENTE: tuple[tuple[str, tuple[tuple[str, tuple[str, str] | None], ...]], ...] = (
+    (
+        "Cães",
+        tuple(
+            (n, None)
+            for n in (
+                "Ração",
+                "Petiscos e Ossos",
+                "Tapetes, Fraldas e Banheiros",
+                "Farmácia",
+                "Brinquedos",
+                "Coleiras, Guias e Peitorais",
+                "Beleza e Limpeza",
+                "Camas e Cobertores",
+                "Casas e Tocas",
+                "Acessórios de Alimentação",
+                "Acessórios de Transporte",
+                "Portões, Grades e Escadas",
+                "Roupas",
+            )
+        ),
+    ),
+    (
+        "Gatos",
+        tuple(
+            (n, None)
+            for n in (
+                "Ração",
+                "Petiscos",
+                "Areias e Banheiros",
+                "Farmácia",
+                "Brinquedos e Arranhadores",
+                "Coleiras, Guias e Peitorais",
+                "Beleza e Limpeza",
+                "Camas e Cobertores",
+                "Casas e Tocas",
+                "Acessórios de Alimentação",
+                "Caixas de Transporte",
+                "Telas e Proteção",
+            )
+        ),
+    ),
+    (
+        "Pássaros",
+        tuple(
+            (n, None)
+            for n in (
+                "Rações e Sementes",
+                "Petiscos e Frutas",
+                "Gaiolas e Viveiros",
+                "Brinquedos e Poleiros",
+                "Comedouros e Bebedouros",
+                "Higiene e Limpeza",
+                "Saúde e Suplementos",
+                "Acessórios de Transporte",
+            )
+        ),
+    ),
+    (
+        "Peixes",
+        tuple(
+            (n, None)
+            for n in (
+                "Ração",
+                "Aquários e Beteiras",
+                "Filtros e Bombas",
+                "Decoração e Plantas",
+                "Substratos e Cascalhos",
+                "Iluminação e Aquecimento",
+                "Tratamento da Água",
+                "Saúde e Cuidados",
+                "Acessórios de Alimentação",
+            )
+        ),
+    ),
+    (
+        "Outros Pets",
+        tuple(
+            (n, None)
+            for n in (
+                "Rações e Alimentos",
+                "Petiscos",
+                "Gaiolas, Cercados e Terrários",
+                "Camas, Tocas e Ninhos",
+                "Brinquedos e Exercício",
+                "Higiene e Forração",
+                "Comedouros e Bebedouros",
+                "Saúde e Suplementos",
+                "Acessórios de Transporte",
+            )
+        ),
+    ),
+    (
+        "Rações",
+        (
+            ("Ração para cães", ("Cães", "Ração")),
+            ("Ração para gatos", ("Gatos", "Ração")),
+            ("Rações e Sementes para pássaros", ("Pássaros", "Rações e Sementes")),
+            ("Ração para peixes", ("Peixes", "Ração")),
+            ("Alimentos para outros pets", ("Outros Pets", "Rações e Alimentos")),
+            ("Petiscos e Ossos para cães", ("Cães", "Petiscos e Ossos")),
+            ("Petiscos para gatos", ("Gatos", "Petiscos")),
+            ("Petiscos para pássaros", ("Pássaros", "Petiscos e Frutas")),
+            ("Petiscos para outros pets", ("Outros Pets", "Petiscos")),
+        ),
+    ),
+    (
+        "Higiene",
+        (
+            ("Shampoos e Condicionadores", None),
+            ("Escovas e Pentes", None),
+            ("Tapetes, Fraldas e Banheiros", ("Cães", "Tapetes, Fraldas e Banheiros")),
+            ("Areias e Banheiros", ("Gatos", "Areias e Banheiros")),
+            ("Higiene Bucal", None),
+            ("Limpeza de Ambientes", None),
+            ("Higiene para pássaros", ("Pássaros", "Higiene e Limpeza")),
+            ("Tratamento da Água", ("Peixes", "Tratamento da Água")),
+            ("Higiene e Forração para outros pets", ("Outros Pets", "Higiene e Forração")),
+        ),
+    ),
+    (
+        "Brinquedos",
+        (
+            ("Brinquedos para cães", ("Cães", "Brinquedos")),
+            ("Brinquedos e Arranhadores para gatos", ("Gatos", "Brinquedos e Arranhadores")),
+            ("Brinquedos e Poleiros para pássaros", ("Pássaros", "Brinquedos e Poleiros")),
+            ("Brinquedos e Exercício para outros pets", ("Outros Pets", "Brinquedos e Exercício")),
+        ),
+    ),
+)
+
+
+def _id_categoria(nome: str) -> UUID:
+    return uuid5(_NAMESPACE, f"categoria:{nome}")
+
+
+def _id_subcategoria(categoria: str, nome: str) -> UUID:
+    return uuid5(_NAMESPACE, f"subcategoria:{categoria}:{nome}")
+
+
+def _linhas_semente() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Linhas de ``categorias`` e ``subcategorias``; as que apontam vêm depois das apontadas."""
+    cats = [
+        {"id": _id_categoria(nome), "nome": nome, "ordem": ordem}
+        for ordem, (nome, _) in enumerate(_SEMENTE, start=1)
+    ]
+    subs = [
+        {
+            "id": _id_subcategoria(categoria, nome),
+            "categoria_id": _id_categoria(categoria),
+            "nome": nome,
+            "ordem": ordem,
+            "associada_a_id": _id_subcategoria(*ligada) if ligada else None,
+        }
+        for categoria, itens in _SEMENTE
+        for ordem, (nome, ligada) in enumerate(itens, start=1)
+    ]
+    subs.sort(key=lambda s: s["associada_a_id"] is not None)
+    return cats, subs
+
+
 def _semear_taxonomia() -> None:
-    """Seção 8 das regras de negócio (taxonomia inicial, com ids estáveis)."""
+    """Seção 8 das regras de negócio (taxonomia inicial, com ids estáveis). Estado de 15/12
+    (Lote 0): cada seção geral aponta para uma subcategoria do animal; a migração 0003
+    (ADR-005) move esses pares para a tabela de ligações."""
     categorias = sa.table(
         "categorias",
         sa.column("id", sa.Uuid),
@@ -208,27 +377,9 @@ def _semear_taxonomia() -> None:
         sa.column("ordem", sa.Integer),
         sa.column("associada_a_id", sa.Uuid),
     )
-    iniciais = montar_categorias_iniciais()
-    op.bulk_insert(
-        categorias, [{"id": c.id, "nome": c.nome.valor, "ordem": c.ordem} for c in iniciais]
-    )
-    # Primeiro as subcategorias dos animais, depois as seções gerais que apontam para elas.
-    todas = sorted(
-        (s for c in iniciais for s in c.subcategorias), key=lambda s: s.associada_a_id is not None
-    )
-    op.bulk_insert(
-        subcategorias,
-        [
-            {
-                "id": s.id,
-                "categoria_id": s.categoria_id,
-                "nome": s.nome.valor,
-                "ordem": s.ordem,
-                "associada_a_id": s.associada_a_id,
-            }
-            for s in todas
-        ],
-    )
+    linhas_categorias, linhas_subcategorias = _linhas_semente()
+    op.bulk_insert(categorias, linhas_categorias)
+    op.bulk_insert(subcategorias, linhas_subcategorias)
 
 
 def downgrade() -> None:

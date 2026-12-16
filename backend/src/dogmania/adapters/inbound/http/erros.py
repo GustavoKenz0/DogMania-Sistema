@@ -12,6 +12,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from dogmania.adapters.inbound.http.esquemas import Erro, ErroCampo
 from dogmania.application.erros import (
+    CatalogoIndisponivel,
     CredenciaisInvalidas,
     LinkInvalido,
     MuitasTentativas,
@@ -57,6 +58,10 @@ def _resposta(
 # Mensagens do acesso (F07). A de credenciais é a mesma para todos os motivos (ADR-003 2.2).
 MENSAGEM_CREDENCIAIS = "E-mail ou senha incorretos, ou conta sem acesso ao painel."
 MENSAGEM_INDISPONIVEL = "Não foi possível confirmar o acesso agora. Tente novamente em instantes."
+# Catálogo público (F04, F05): a falha não pode parecer catálogo vazio (RF-CLI-09).
+MENSAGEM_CATALOGO_INDISPONIVEL = (
+    "Não foi possível consultar o catálogo agora. Tente novamente em instantes."
+)
 
 
 def _campo(local: tuple[object, ...]) -> str:
@@ -96,6 +101,13 @@ def registrar_tratadores(app: FastAPI) -> None:
                 codigo="link_invalido",
                 mensagem="Este link é inválido, já foi usado ou venceu. Peça um novo.",
             ),
+        )
+
+    @app.exception_handler(CatalogoIndisponivel)
+    async def _catalogo_indisponivel(_: Request, __: CatalogoIndisponivel) -> JSONResponse:
+        return _resposta(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            Erro(codigo="servico_indisponivel", mensagem=MENSAGEM_CATALOGO_INDISPONIVEL),
         )
 
     @app.exception_handler(ServicoIndisponivel)

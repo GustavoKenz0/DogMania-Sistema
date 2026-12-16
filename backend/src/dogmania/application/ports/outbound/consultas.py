@@ -7,20 +7,41 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from uuid import UUID
 
-from dogmania.application.ports.outbound.paginacao import Pagina, PedidoPagina
+from dogmania.application.catalogo_tipos import OrdemCatalogo
+from dogmania.application.ports.outbound.paginacao import (
+    TAMANHO_PAGINA_CATALOGO,
+    Pagina,
+    PedidoPagina,
+)
 from dogmania.domain.auditoria import AcaoAuditoria, RegistroAuditoria, TipoItemAuditoria
 from dogmania.domain.produto import Produto
 from dogmania.domain.valores import Disponibilidade
 
 
+def _pagina_do_catalogo() -> PedidoPagina:
+    return PedidoPagina(tamanho=TAMANHO_PAGINA_CATALOGO)
+
+
 @dataclass(frozen=True, slots=True)
 class FiltroCatalogo:
-    """RN-23 a RN-26: termo (nome ou descrição, sem caixa e sem acento) + categoria + sub."""
+    """RN-23 a RN-26 e RN-48 (ADR-004, 2.2).
+
+    As ligações da RN-12 já chegam resolvidas pelo caso de uso (``domain.classificacao``), em
+    conjuntos de ids; o adaptador só filtra com ``IN`` e não conhece o modelo das ligações.
+
+    - ``termo``: parte do nome ou da descrição, sem caixa e sem acento. Vazio = sem busca.
+    - ``categoria_id`` + ``subcategorias_da_categoria``: produto da categoria **ou** de uma
+      subcategoria (de outra categoria) ligada a ela.
+    - ``subcategorias``: ``None`` = sem filtro; conjunto = só produtos dessas subcategorias
+      (a escolhida e as equivalentes). Conjunto vazio = nenhum produto (id inexistente).
+    """
 
     termo: str | None = None
     categoria_id: UUID | None = None
-    subcategoria_id: UUID | None = None
-    pagina: PedidoPagina = field(default_factory=PedidoPagina)
+    subcategorias_da_categoria: frozenset[UUID] = frozenset()
+    subcategorias: frozenset[UUID] | None = None
+    ordem: OrdemCatalogo = OrdemCatalogo.RECENTES
+    pagina: PedidoPagina = field(default_factory=_pagina_do_catalogo)
 
 
 class CatalogoPublicoPort(ABC):
@@ -28,7 +49,7 @@ class CatalogoPublicoPort(ABC):
 
     @abstractmethod
     def buscar(self, filtro: FiltroCatalogo) -> Pagina[Produto]:
-        """Subcategoria inclui as associações compartilhadas da RN-12 (RN-25)."""
+        """Ordem estável (desempate por id), para a paginação não repetir nem pular itens."""
 
     @abstractmethod
     def obter_a_venda(self, produto_id: UUID) -> Produto | None: ...

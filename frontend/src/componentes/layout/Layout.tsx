@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Cabecalho } from "../navegacao/Cabecalho";
+import { Rodape } from "./Rodape";
 
 interface Props {
   children: ReactNode;
@@ -15,20 +16,12 @@ export function Layout({ children }: Props) {
       <a className="pular-para-conteudo" href="#conteudo">
         Pular para o conteúdo
       </a>
-      <header className="cabecalho">
-        <div className="container cabecalho__conteudo">
-          <Link to="/" className="marca">
-            Dogmania <span className="marca__complemento">Pet Shop</span>
-          </Link>
-        </div>
-      </header>
+      <Cabecalho />
       <main id="conteudo" className="container conteudo" tabIndex={-1}>
         {children}
       </main>
       <footer className="rodape">
-        <div className="container">
-          <p>Dogmania Pet Shop · Maringá/PR</p>
-        </div>
+        <Rodape />
       </footer>
     </div>
   );

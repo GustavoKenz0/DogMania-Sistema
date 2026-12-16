@@ -24,3 +24,12 @@ def test_dados_sao_imutaveis() -> None:
 
     with pytest.raises(dataclasses.FrozenInstanceError):
         DADOS_LOJA.cep = "00000-000"  # type: ignore[misc]
+
+
+def test_horarios_oficiais_da_versao_2_1() -> None:
+    """RN-35 (15/12/2026): segunda a sexta 08:30–19:00, sábado 08:30–13:00, domingo fechado."""
+    assert [(h.dia, h.abre, h.fecha) for h in DADOS_LOJA.horarios] == [
+        ("Segunda a sexta", "08:30", "19:00"),
+        ("Sábado", "08:30", "13:00"),
+    ]
+    assert DADOS_LOJA.observacao_horarios == "Domingo: fechado."

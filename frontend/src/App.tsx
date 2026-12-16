@@ -1,7 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AreaAdmin } from "./admin/AreaAdmin";
+import { PaginaCatalogo } from "./catalogo/PaginaCatalogo";
+import { PaginaProduto } from "./catalogo/PaginaProduto";
 import { Layout } from "./componentes/layout/Layout";
-import { EmConstrucao } from "./paginas/EmConstrucao";
+import { PaginaInicial } from "./home/PaginaInicial";
 import { NaoEncontrada } from "./paginas/NaoEncontrada";
 
 /**
@@ -12,9 +14,9 @@ export function Rotas() {
   return (
     <Layout>
       <Routes>
-        <Route path="/" element={<EmConstrucao titulo="Dogmania Pet Shop" lote="Lote 1D" />} />
-        <Route path="/catalogo" element={<EmConstrucao titulo="Catálogo" lote="Lote 1B" />} />
-        <Route path="/produto/:id" element={<EmConstrucao titulo="Produto" lote="Lote 1B" />} />
+        <Route path="/" element={<PaginaInicial />} />
+        <Route path="/catalogo" element={<PaginaCatalogo />} />
+        <Route path="/produto/:id" element={<PaginaProduto />} />
         <Route path="/dogmania-painel/*" element={<AreaAdmin />} />
         <Route path="/admin/*" element={<Navigate to="/dogmania-painel" replace />} />
         <Route path="*" element={<NaoEncontrada />} />

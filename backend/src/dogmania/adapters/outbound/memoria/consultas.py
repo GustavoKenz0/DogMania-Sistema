@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import unicodedata
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from dogmania.adapters.outbound.memoria.banco import BancoEmMemoria
+from dogmania.application.catalogo_tipos import OrdemCatalogo
 from dogmania.application.ports.outbound.consultas import (
     CatalogoPublicoPort,
     ConsultaAuditoriaPort,
@@ -37,7 +39,20 @@ def _mais_recentes(produtos: Iterable[Produto]) -> list[Produto]:
     return sorted(produtos, key=lambda p: (p.criado_em, str(p.id)), reverse=True)
 
 
+def _chave_de_ordem(ordem: OrdemCatalogo) -> Callable[[Produto], tuple[Any, ...]]:
+    """Mesma ordem do SQL (ADR-004, 2.3); o id desempata para a paginação ser estável."""
+    if ordem is OrdemCatalogo.MENOR_PRECO:
+        return lambda p: (p.preco.valor, -p.criado_em.timestamp(), str(p.id))
+    if ordem is OrdemCatalogo.MAIOR_PRECO:
+        return lambda p: (-p.preco.valor, -p.criado_em.timestamp(), str(p.id))
+    if ordem is OrdemCatalogo.NOME:
+        return lambda p: (normalizar(p.nome.valor), str(p.id))
+    return lambda p: (-p.criado_em.timestamp(), str(p.id))
+
+
 class CatalogoPublicoEmMemoria(CatalogoPublicoPort):
+    """Dublê fiel do ``CatalogoPublicoSql``: só À venda; ligações da RN-12 já vêm no filtro."""
+
     def __init__(self, banco: BancoEmMemoria) -> None:
         self._banco = banco
 
@@ -45,40 +60,21 @@ class CatalogoPublicoEmMemoria(CatalogoPublicoPort):
         self._banco.verificar_disponivel()
         return [p for p in self._banco.produtos.values() if p.esta_a_venda]
 
-    def _subcategorias_equivalentes(self, subcategoria_id: UUID) -> set[UUID]:
-        """A subcategoria escolhida e aquela a que ela se associa (RN-12, RN-25)."""
-        ids = {subcategoria_id}
-        for categoria in self._banco.categorias.values():
-            sub = categoria.subcategoria(subcategoria_id)
-            if sub and sub.associada_a_id:
-                ids.add(sub.associada_a_id)
-        return ids
-
-    def _associadas_da_categoria(self, categoria_id: UUID) -> set[UUID]:
-        categoria = self._banco.categorias.get(categoria_id)
-        if categoria is None:
-            return set()
-        return {s.associada_a_id for s in categoria.subcategorias if s.associada_a_id}
-
-    def _combina(self, produto: Produto, filtro: FiltroCatalogo) -> bool:
-        if filtro.termo:
-            termo = normalizar(filtro.termo.strip())
-            texto = normalizar(f"{produto.nome.valor} {produto.descricao.valor}")
-            if termo not in texto:
-                return False
-        if filtro.subcategoria_id is not None:
-            return produto.subcategoria_id in self._subcategorias_equivalentes(
-                filtro.subcategoria_id
-            )
-        if filtro.categoria_id is not None:
-            return produto.categoria_id == filtro.categoria_id or (
-                produto.subcategoria_id in self._associadas_da_categoria(filtro.categoria_id)
-            )
-        return True
+    @staticmethod
+    def _combina(produto: Produto, filtro: FiltroCatalogo) -> bool:
+        termo = normalizar(filtro.termo.strip()) if filtro.termo else ""
+        if termo and termo not in normalizar(f"{produto.nome.valor} {produto.descricao.valor}"):
+            return False
+        if filtro.categoria_id is not None and not (
+            produto.categoria_id == filtro.categoria_id
+            or produto.subcategoria_id in filtro.subcategorias_da_categoria
+        ):
+            return False
+        return filtro.subcategorias is None or produto.subcategoria_id in filtro.subcategorias
 
     def buscar(self, filtro: FiltroCatalogo) -> Pagina[Produto]:
         encontrados = [p for p in self._a_venda() if self._combina(p, filtro)]
-        return _paginar(sorted(encontrados, key=lambda p: normalizar(p.nome.valor)), filtro.pagina)
+        return _paginar(sorted(encontrados, key=_chave_de_ordem(filtro.ordem)), filtro.pagina)
 
     def obter_a_venda(self, produto_id: UUID) -> Produto | None:
         return next((p for p in self._a_venda() if p.id == produto_id), None)

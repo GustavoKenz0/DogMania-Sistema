@@ -62,15 +62,33 @@ subcategorias = Table(
     ),
     Column("nome", String(NOME_SUBCATEGORIA_MAX), nullable=False),
     Column("ordem", Integer, nullable=False),
-    Column(
-        "associada_a_id", Uuid, ForeignKey("subcategorias.id", ondelete="SET NULL"), nullable=True
-    ),
     Index(
         "uq_subcategorias_nome_por_categoria",
         Column("categoria_id"),
         func.lower(Column("nome")),
         unique=True,
     ),
+)
+
+# ADR-005: ligações da RN-12, simétricas. Cada par é guardado uma vez (a < b); excluir uma
+# subcategoria desfaz as ligações dela (CASCADE). Migração 0003.
+ligacoes_subcategorias = Table(
+    "ligacoes_subcategorias",
+    metadata,
+    Column(
+        "subcategoria_a_id",
+        Uuid,
+        ForeignKey("subcategorias.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    Column(
+        "subcategoria_b_id",
+        Uuid,
+        ForeignKey("subcategorias.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    CheckConstraint("subcategoria_a_id < subcategoria_b_id", name="par_ordenado"),
+    Index("ix_ligacoes_subcategorias_subcategoria_b_id", "subcategoria_b_id"),
 )
 
 produtos = Table(

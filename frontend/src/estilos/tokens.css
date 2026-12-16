@@ -59,10 +59,19 @@
 
   /* Layout — celular primeiro; tablet ≥ 768px; computador ≥ 1024px */
   --largura-maxima: 72rem;
+
+  /* Marca oficial (RN-46, Lote 1D): azul-marinho e amarelo da logo */
+  --cor-marca-azul: #13297a; /* branco sobre ele: 12,92:1 (fórmula WCAG 2.x) */
+  --cor-marca-amarelo: #f6b40e; /* com --cor-marca-azul: 7,04:1 (WCAG 2.x); passa AA em qualquer tamanho */
+  --cor-marca-amarelo-suave: #fff4d1;
+  --transicao-fundo: 200ms ease-out; /* escurecimento suave do menu (F02) */
+  --camada-fundo-menu: 20;
+  --camada-cabecalho: 30;
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --transicao: 0ms;
+    --transicao-fundo: 0ms;
   }
 }

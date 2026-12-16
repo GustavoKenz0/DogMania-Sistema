@@ -7,6 +7,8 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Header, Query, UploadFile, status
 
 from dogmania.adapters.inbound.http.dependencias import (
+    AdminDep,
+    ContainerDep,
     EscritaAdmin,
     nao_implementado,
     require_admin,
@@ -26,6 +28,7 @@ from dogmania.adapters.inbound.http.esquemas import (
     SubcategoriaAdmin,
     SubcategoriaEntrada,
 )
+from dogmania.application.ports.inbound.categorias import CategoriaVista, SubcategoriaVista
 from dogmania.application.ports.outbound.paginacao import (
     TAMANHO_PAGINA_MAXIMO,
     TAMANHO_PAGINA_PADRAO,
@@ -143,7 +146,26 @@ def enviar_imagem(arquivo: UploadFile) -> ImagemEnviada:
     raise nao_implementado("2B")
 
 
-# ---------- categorias: F03 (Lote 1C) ----------
+# ---------- categorias: F03 (Lote 1C · ADR-005) ----------
+
+
+def _sub_admin(vista: SubcategoriaVista) -> SubcategoriaAdmin:
+    return SubcategoriaAdmin(
+        id=vista.id,
+        nome=vista.nome,
+        ligadas_ids=list(vista.ligadas_ids),
+        quantidade_produtos=vista.quantidade_produtos,
+    )
+
+
+def _categoria_admin(vista: CategoriaVista) -> CategoriaAdmin:
+    return CategoriaAdmin(
+        id=vista.id,
+        nome=vista.nome,
+        ordem=vista.ordem,
+        quantidade_produtos=vista.quantidade_produtos,
+        subcategorias=[_sub_admin(s) for s in vista.subcategorias],
+    )
 
 
 @rotas.get(
@@ -152,8 +174,8 @@ def enviar_imagem(arquivo: UploadFile) -> ImagemEnviada:
     tags=["admin-categorias"],
     summary="Categorias com quantidade de produtos (F03 · Lote 1C)",
 )
-def listar_categorias_admin() -> list[CategoriaAdmin]:
-    raise nao_implementado("1C")
+def listar_categorias_admin(container: ContainerDep) -> list[CategoriaAdmin]:
+    return [_categoria_admin(v) for v in container.gerir_categorias.listar()]
 
 
 @rotas.post(
@@ -165,8 +187,10 @@ def listar_categorias_admin() -> list[CategoriaAdmin]:
     responses=_409,
     summary="Criar categoria: nome único e diferente de Todos (RN-10 · Lote 1C)",
 )
-def criar_categoria(entrada: CategoriaEntrada) -> CategoriaAdmin:
-    raise nao_implementado("1C")
+def criar_categoria(
+    entrada: CategoriaEntrada, container: ContainerDep, admin: AdminDep
+) -> CategoriaAdmin:
+    return _categoria_admin(container.gerir_categorias.criar_categoria(admin, entrada.nome))
 
 
 @rotas.put(
@@ -177,8 +201,11 @@ def criar_categoria(entrada: CategoriaEntrada) -> CategoriaAdmin:
     responses={**_404, **_409},
     summary="Renomear categoria (RN-10 · Lote 1C)",
 )
-def renomear_categoria(categoria_id: UUID, entrada: CategoriaEntrada) -> CategoriaAdmin:
-    raise nao_implementado("1C")
+def renomear_categoria(
+    categoria_id: UUID, entrada: CategoriaEntrada, container: ContainerDep, admin: AdminDep
+) -> CategoriaAdmin:
+    vista = container.gerir_categorias.renomear_categoria(admin, categoria_id, entrada.nome)
+    return _categoria_admin(vista)
 
 
 @rotas.delete(
@@ -189,8 +216,8 @@ def renomear_categoria(categoria_id: UUID, entrada: CategoriaEntrada) -> Categor
     responses={**_404, **_409},
     summary="Excluir só sem produtos; 409 informa quantos (RN-10 · Lote 1C)",
 )
-def excluir_categoria(categoria_id: UUID) -> None:
-    raise nao_implementado("1C")
+def excluir_categoria(categoria_id: UUID, container: ContainerDep, admin: AdminDep) -> None:
+    container.gerir_categorias.excluir_categoria(admin, categoria_id)
 
 
 @rotas.post(
@@ -200,10 +227,15 @@ def excluir_categoria(categoria_id: UUID) -> None:
     dependencies=[EscritaAdmin],
     tags=["admin-categorias"],
     responses={**_404, **_409},
-    summary="Criar subcategoria, com associação opcional (RN-12 · Lote 1C)",
+    summary="Criar subcategoria, com ligações opcionais (RN-12 · Lote 1C)",
 )
-def criar_subcategoria(categoria_id: UUID, entrada: SubcategoriaEntrada) -> SubcategoriaAdmin:
-    raise nao_implementado("1C")
+def criar_subcategoria(
+    categoria_id: UUID, entrada: SubcategoriaEntrada, container: ContainerDep, admin: AdminDep
+) -> SubcategoriaAdmin:
+    vista = container.gerir_categorias.criar_subcategoria(
+        admin, categoria_id, entrada.nome, entrada.ligadas_ids
+    )
+    return _sub_admin(vista)
 
 
 @rotas.put(
@@ -212,12 +244,19 @@ def criar_subcategoria(categoria_id: UUID, entrada: SubcategoriaEntrada) -> Subc
     dependencies=[EscritaAdmin],
     tags=["admin-categorias"],
     responses={**_404, **_409},
-    summary="Editar subcategoria (Lote 1C)",
+    summary="Editar subcategoria; ligadas_ids substitui as ligações (RN-12 · Lote 1C)",
 )
 def editar_subcategoria(
-    categoria_id: UUID, subcategoria_id: UUID, entrada: SubcategoriaEntrada
+    categoria_id: UUID,
+    subcategoria_id: UUID,
+    entrada: SubcategoriaEntrada,
+    container: ContainerDep,
+    admin: AdminDep,
 ) -> SubcategoriaAdmin:
-    raise nao_implementado("1C")
+    vista = container.gerir_categorias.editar_subcategoria(
+        admin, categoria_id, subcategoria_id, entrada.nome, entrada.ligadas_ids
+    )
+    return _sub_admin(vista)
 
 
 @rotas.delete(
@@ -226,10 +265,12 @@ def editar_subcategoria(
     dependencies=[EscritaAdmin],
     tags=["admin-categorias"],
     responses={**_404, **_409},
-    summary="Excluir subcategoria (Lote 1C)",
+    summary="Excluir subcategoria sem produtos; desfaz as ligações (RN-10, RN-12 · Lote 1C)",
 )
-def excluir_subcategoria(categoria_id: UUID, subcategoria_id: UUID) -> None:
-    raise nao_implementado("1C")
+def excluir_subcategoria(
+    categoria_id: UUID, subcategoria_id: UUID, container: ContainerDep, admin: AdminDep
+) -> None:
+    container.gerir_categorias.excluir_subcategoria(admin, categoria_id, subcategoria_id)
 
 
 # ---------- auditoria (F14 · Lote 2C) e alertas (F15 · Lote 3) ----------

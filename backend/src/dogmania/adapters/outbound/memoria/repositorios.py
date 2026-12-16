@@ -15,35 +15,83 @@ from dogmania.application.ports.outbound.repositorios import (
     ProdutoRepositoryPort,
 )
 from dogmania.domain.auditoria import RegistroAuditoria
-from dogmania.domain.categoria import Categoria
+from dogmania.domain.categoria import Categoria, Subcategoria
 from dogmania.domain.conta import ContaAdmin, EmailConta
 from dogmania.domain.produto import Produto
 from dogmania.domain.valores import NomeCategoria
 
 
 class CategoriaRepositoryEmMemoria(CategoriaRepositoryPort):
+    """Mesmo comportamento do SQL: leitura devolve cópia, ``salvar`` não apaga subcategoria e
+    as ligações se comportam como a tabela de pares (simétricas, com cascata)."""
+
     def __init__(self, banco: BancoEmMemoria) -> None:
         self._banco = banco
 
     def listar(self) -> list[Categoria]:
         self._banco.verificar_disponivel()
-        return sorted(self._banco.categorias.values(), key=lambda c: c.ordem)
+        return [
+            copy.deepcopy(c) for c in sorted(self._banco.categorias.values(), key=lambda c: c.ordem)
+        ]
 
     def obter(self, categoria_id: UUID) -> Categoria | None:
         self._banco.verificar_disponivel()
-        return self._banco.categorias.get(categoria_id)
+        categoria = self._banco.categorias.get(categoria_id)
+        return copy.deepcopy(categoria) if categoria else None
 
     def obter_por_nome(self, nome: NomeCategoria) -> Categoria | None:
         return next((c for c in self.listar() if c.nome.chave == nome.chave), None)
 
     def adicionar(self, categoria: Categoria) -> None:
-        self._banco.categorias[categoria.id] = categoria
+        self._banco.categorias[categoria.id] = copy.deepcopy(categoria)
+        self._espelhar_ligacoes(categoria)
 
     def salvar(self, categoria: Categoria) -> None:
-        self._banco.categorias[categoria.id] = categoria
+        gravada = copy.deepcopy(categoria)
+        anterior = self._banco.categorias.get(categoria.id)
+        if anterior is not None:
+            presentes = {s.id for s in gravada.subcategorias}
+            gravada.subcategorias.extend(s for s in anterior.subcategorias if s.id not in presentes)
+        self._banco.categorias[categoria.id] = gravada
+        self._espelhar_ligacoes(categoria)
+
+    def remover_subcategoria(self, subcategoria_id: UUID) -> None:
+        for categoria in self._banco.categorias.values():
+            categoria.subcategorias = [
+                s for s in categoria.subcategorias if s.id != subcategoria_id
+            ]
+        self._desfazer_ligacoes_orfas()
 
     def remover(self, categoria_id: UUID) -> None:
         self._banco.categorias.pop(categoria_id, None)
+        self._desfazer_ligacoes_orfas()
+
+    def bloquear_para_escrita(self) -> None:
+        """Sem concorrência em memória: a UnitOfWork já publica tudo de uma vez."""
+
+    def _todas(self) -> list[Subcategoria]:
+        return [s for c in self._banco.categorias.values() for s in c.subcategorias]
+
+    def _espelhar_ligacoes(self, categoria: Categoria) -> None:
+        """Como a tabela de pares: o que vale para as subcategorias do objeto vale nas duas
+        pontas (ligação nova aparece na outra; ligação ausente some da outra)."""
+        desejadas = {s.id: set(s.ligadas_ids) for s in categoria.subcategorias}
+        for sub in self._todas():
+            if sub.id in desejadas:
+                continue
+            for dono, ligadas in desejadas.items():
+                if sub.id in ligadas:
+                    sub.ligadas_ids.add(dono)
+                else:
+                    sub.ligadas_ids.discard(dono)
+        self._desfazer_ligacoes_orfas()
+
+    def _desfazer_ligacoes_orfas(self) -> None:
+        """Como o ON DELETE CASCADE do banco: subcategoria removida sai das ligações (ADR-005)."""
+        subs = self._todas()
+        existentes = {s.id for s in subs}
+        for sub in subs:
+            sub.ligadas_ids &= existentes
 
 
 class ProdutoRepositoryEmMemoria(ProdutoRepositoryPort):

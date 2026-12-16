@@ -15,9 +15,15 @@ def _um(motor: Engine, sql: str) -> object:
 def test_semente_das_8_categorias_e_73_subcategorias(banco_limpo: Engine) -> None:
     assert _um(banco_limpo, "select count(*) from categorias") == 8
     assert _um(banco_limpo, "select count(*) from subcategorias") == 73
+    # ADR-005: as 18 ligações da semente (ADR-002 2.6) migraram para a tabela de ligações.
+    assert _um(banco_limpo, "select count(*) from ligacoes_subcategorias") == 18
     assert (
-        _um(banco_limpo, "select count(*) from subcategorias where associada_a_id is not null")
-        == 18
+        _um(
+            banco_limpo,
+            "select count(*) from information_schema.columns"
+            " where table_name = 'subcategorias' and column_name = 'associada_a_id'",
+        )
+        == 0
     )
 
 

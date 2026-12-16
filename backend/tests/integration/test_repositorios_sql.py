@@ -53,8 +53,10 @@ class TestCategorias:
             assert salva is not None
             salva.renomear(NomeCategoria("Répteis e Anfíbios"))
             salva.adicionar_subcategoria(NomeSubcategoria("Iluminação"))
-            salva.subcategorias = [s for s in salva.subcategorias if s.nome.valor != "Terrários"]
+            terrarios = next(s for s in salva.subcategorias if s.nome.valor == "Terrários")
             u.categorias.salvar(salva)
+            # ADR-005 2.7: salvar não apaga; a exclusão de subcategoria é explícita.
+            u.categorias.remover_subcategoria(terrarios.id)
             u.commit()
         with uow() as u:
             lida = u.categorias.obter(nova.id)

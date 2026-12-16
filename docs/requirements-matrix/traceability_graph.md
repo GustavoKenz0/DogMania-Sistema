@@ -2,7 +2,7 @@
 id: RTM
 title: Grafo de rastreabilidade
 type: traceability
-status: lote-1a
+status: lote-1
 date: 2026-12-15
 ---
 
@@ -10,15 +10,17 @@ date: 2026-12-15
 
 Liga **Regra/Requisito ↔ Função ↔ Porta/Caso de uso ↔ Classe ↔ Tabela ↔ Testes**. O Lote 0 ([US-L0](../backlog/user-stories/US-L0-fundacao.md)) já ligou portas, classes e tabelas de cada função; os **testes** de cada função ficam com o lote dono (handoff 1 e 6 de `.agents/rules/agent_orchestration.md`). Uma função sem testes ligados não está concluída. Contrato e portas: [ADR-002](../architecture/adrs/ADR-002-contrato-v0-e-portas.md).
 
+Situação da onda do Lote 1 (1B, 1C, 1D) em 15/12/2026, conferida pelo `quality-auditor`: todos os arquivos de teste citados abaixo existem; unitários, contrato, Vitest e E2E (`catalogo.spec.ts`, `categorias-admin.spec.ts`, `home-navegacao.spec.ts`, mais a regressão dos Lotes 0 e 1A) verdes localmente. Os marcados **(pendente: CI com PostgreSQL)** foram escritos e ainda não rodaram.
+
 | Função | Lote | Regras | Requisitos funcionais | História | Portas | Classes | Tabelas | Testes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | L0 Fundação | 0 | RN-05 a RN-14, RN-18, RN-35, RN-38, RN-39 | RF-CLI-09, RF-OPS-04 | [US-L0](../backlog/user-stories/US-L0-fundacao.md) | todas (ADR-002) | domínio completo | migração 0001 | backend/tests, frontend/src/**/*.test.tsx, e2e |
-| F01 Home e banners | 1D | RN-22, RN-30, RN-46, RN-47 | RF-CLI-01 | — | CatalogoPublicoPort.destaques | Produto | produtos | — |
-| F02 Navegação | 1D | RN-24, RN-46 | RF-CLI-02, RF-NAV-01 | — | CategoriaRepositoryPort | Categoria | categorias | fundacao.spec.ts (rotas diretas) |
-| F03 Categorias | 1C | RN-09 a RN-12 | RF-CLI-04, RF-ADM-NOV-01 | — | CategoriaRepositoryPort, ProdutoRepositoryPort.contar_*, AuditoriaPort | Categoria, Subcategoria, NomeCategoria, NomeSubcategoria | categorias, subcategorias | test_taxonomia.py, test_entidades.py (base) |
-| F04 Busca e listagem | 1B | RN-22, RN-23, RN-26, RN-27, RN-48 | RF-CLI-03, RF-CLI-05 | — | CatalogoPublicoPort.buscar | Produto | produtos (ix_produtos_busca_trgm) | — |
-| F05 Detalhe e relacionados | 1B | RN-19, RN-28, RN-29 | RF-CLI-06 | — | CatalogoPublicoPort.obter_a_venda, relacionados | Produto | produtos | — |
-| F06 WhatsApp e rodapé | 1B | RN-31 a RN-35 | RF-CLI-07, RF-CLI-08 | — | ObterDadosLojaPort | DadosLoja | — | test_loja.py, test_api_fundacao.py (/api/loja) |
+| F01 Home e banners | 1D | RN-22, RN-30, RN-41, RN-46, RN-47 | RF-CLI-01, RNF-27 a RNF-31 | [US-F01](../backlog/user-stories/US-F01.md) · [ADR-006](../architecture/adrs/ADR-006-navegacao-e-home.md) | CatalogoPublicoPort.destaques (1B), ObterDadosLojaPort | Produto · frontend: PaginaInicial, Carrossel, useCarrossel, escolherDestaques, formatarPreco, banners | produtos | destaques.test.ts, useCarrossel.test.tsx, Carrossel.test.tsx, PaginaInicial.test.tsx, linksDaLoja.test.ts, home-navegacao.spec.ts · destaques sem Sem estoque: test_casos_de_uso_catalogo.py, test_api_catalogo.py, test_catalogo_sql.py (pendente: CI com PostgreSQL) |
+| F02 Navegação | 1D | RN-09, RN-24, RN-26, RN-46 | RF-CLI-02, RF-NAV-01, RNF-27, RNF-29, RNF-31 | [US-F02](../backlog/user-stories/US-F02.md) · [ADR-006](../architecture/adrs/ADR-006-navegacao-e-home.md) | CategoriaRepositoryPort (GET /api/categorias, 1C), ObterDadosLojaPort | Categoria · frontend: Cabecalho, MenuCategorias, BuscaCabecalho, estadoMenu, filtrosCatalogo, linksDaLoja | categorias, subcategorias | estadoMenu.test.ts, filtrosCatalogo.test.ts, Cabecalho.test.tsx, rotasDiretas.test.tsx, Layout.test.tsx, home-navegacao.spec.ts, fundacao.spec.ts |
+| F03 Categorias | 1C | RN-09 a RN-12, RN-37, RN-38, RN-45 | RF-CLI-02, RF-CLI-04, RF-ADM-NOV-01 | [US-F03](../backlog/user-stories/US-F03.md) · [ADR-005](../architecture/adrs/ADR-005-categorias.md) | ListarCategoriasPort, GerirCategoriasPort · CategoriaRepositoryPort, ProdutoRepositoryPort.contar_*, AuditoriaPort, UnitOfWorkPort, RelogioPort · classificacao.subcategorias_equivalentes / subcategorias_ligadas_a_categoria | Categoria, Subcategoria (ligadas_ids), ligar/desligar, NomeCategoria, NomeSubcategoria, RegistroAuditoria | categorias, subcategorias, ligacoes_subcategorias (0003) | test_classificacao.py, test_entidades.py, test_taxonomia.py, test_casos_de_uso_categorias.py, test_repositorio_categorias_memoria.py, test_categorias_sql_erros.py, test_migracao_0001_congelada.py, test_api_categorias.py, test_api_fundacao.py (CSRF), TelaCategorias.test.tsx, categorias-admin.spec.ts · test_categorias_sql.py, test_migracao_e_semente.py, test_esquema_sem_divergencia.py (pendente: CI com PostgreSQL) |
+| F04 Busca e listagem | 1B | RN-12, RN-19, RN-22 a RN-27, RN-48 | RF-CLI-03, RF-CLI-04, RF-CLI-05, RF-CLI-09, RF-NAV-01 | [US-F04](../backlog/user-stories/US-F04.md) · [ADR-004](../architecture/adrs/ADR-004-catalogo-publico.md) (parâmetro `ordem`, seção 3) | BuscarCatalogoPort · CatalogoPublicoPort.buscar (FiltroCatalogo, OrdemCatalogo), CategoriaRepositoryPort, classificacao.subcategorias_equivalentes / subcategorias_ligadas_a_categoria | Produto, ProdutoPublico | produtos (ix_produtos_busca_trgm, dogmania_normalizar) | test_casos_de_uso_catalogo.py, test_adaptadores_memoria.py, test_catalogo_sql_compilado.py, test_api_catalogo.py, PaginaCatalogo.test.tsx, contato.test.ts, Cabecalho.test.tsx (busca), catalogo.spec.ts · test_catalogo_sql.py (pendente: CI com PostgreSQL) |
+| F05 Detalhe e relacionados | 1B | RN-17, RN-19, RN-27 a RN-30 | RF-CLI-05, RF-CLI-06, RF-NAV-01 | [US-F05](../backlog/user-stories/US-F05.md) · [ADR-004](../architecture/adrs/ADR-004-catalogo-publico.md) | ObterProdutoPublicoPort, ListarRelacionadosPort, ListarDestaquesPort · CatalogoPublicoPort.obter_a_venda, relacionados, destaques | Produto, ProdutoPublico | produtos (ix_produtos_vitrine) | test_casos_de_uso_catalogo.py, test_adaptadores_memoria.py, test_api_catalogo.py, PaginaProduto.test.tsx (cartão e página), catalogo.spec.ts · test_catalogo_sql.py (pendente: CI com PostgreSQL) |
+| F06 WhatsApp e rodapé | 1B | RN-31 a RN-35 | RF-CLI-07, RF-CLI-08 | [US-F06](../backlog/user-stories/US-F06.md) · [ADR-004](../architecture/adrs/ADR-004-catalogo-publico.md) | ObterDadosLojaPort | DadosLoja, HorarioFuncionamento | — | test_loja.py, test_api_fundacao.py (/api/loja), contato.test.ts, PaginaProduto.test.tsx (cartão e página), Rodape.test.tsx, catalogo.spec.ts |
 | F07 Login e autorização | 1A | RN-01 a RN-03, RN-39, RN-44 | RF-ADM-01 a 03, RF-COM-02, RF-COM-03, RNF-10 a 12, RNF-14, RNF-15 | [US-F07](../backlog/user-stories/US-F07.md) · [ADR-003](../architecture/adrs/ADR-003-acesso-administrativo.md) | EntrarPort, PedirRecuperacaoSenhaPort, RedefinirSenhaPort, GerirContasAdminPort · SessaoAdminPort, ContaAdminRepositoryPort, RecuperacaoSenhaRepositoryPort, HasherSenhaPort, LimitadorTentativasPort, NotificadorEmailPort | ContaAdmin, EmailConta, SenhaNova, AdminAutenticado, Papel | contas_admin, sessoes_admin, recuperacoes_senha (0002) | test_conta.py, test_casos_de_uso_acesso.py, test_adaptadores_acesso.py, test_cli_contas.py, test_configuracoes.py, test_api_sessao.py, test_api_fundacao.py (require_admin em todo o contrato), test_repositorios_acesso_sql.py, AreaAdmin.test.tsx, cliente.test.ts, acesso-admin.spec.ts |
 | F08 Lista admin | 2A | RN-36, RN-37 | RF-ADM-04, RF-ADM-05 | — | ConsultaProdutosAdminPort | Produto | produtos | — |
 | F09 Cadastro | 2B | RN-04 a RN-08, RN-13, RN-15 | RF-ADM-06, RF-ADM-08 | — | ProdutoRepositoryPort, AuditoriaPort, UnitOfWorkPort | Produto, DadosProduto, Preco, Descricao, Selo, NomeProduto | produtos (CHECKs) | test_valores.py (limites) |
@@ -28,7 +30,7 @@ Liga **Regra/Requisito ↔ Função ↔ Porta/Caso de uso ↔ Classe ↔ Tabela 
 | F13 Imagem | 2B | RN-14 | RF-ADM-09, RF-ADM-10 | — | ArmazenamentoImagemPort | ImagemProduto | produtos (uma_imagem) | test_valores.py (URL HTTPS) |
 | F14 Auditoria | 2C | RN-38 | RF-OPS-03, RF-ADM-NOV-02 | — | AuditoriaPort, ConsultaAuditoriaPort, RelogioPort | RegistroAuditoria | registros_auditoria | test_repositorios_sql.py (mesma transação) |
 | F15 Alertas | 3 | RN-40 | RF-OPS-01, RF-OPS-NOV-01 | — | NotificadorEmailPort, RelogioPort | — | — (Lote 3) | — |
-| F17 Erros e rotas | 1D | RN-37 | RF-CLI-09, RF-NAV-01, RF-COM-04 | — | — | useRecurso, TelaComRecurso (frontend) | — | TelaComRecurso.test.tsx, useRecurso.test.tsx, cliente.test.ts |
+| F17 Erros e rotas | 1D | RN-26, RN-37, RN-48 | RF-CLI-09, RF-NAV-01, RF-COM-04, RNF-29 | [US-F17](../backlog/user-stories/US-F17.md) · [ADR-006](../architecture/adrs/ADR-006-navegacao-e-home.md) | — | frontend: useRecurso, TelaComRecurso, EstadosDaTela, ErroApi.incerto, canalCatalogo, useMudancasCatalogo, filtrosCatalogo | — | TelaComRecurso.test.tsx, EstadosDaTela.test.tsx, useRecurso.test.tsx, cliente.test.ts, canalCatalogo.test.ts, filtrosCatalogo.test.ts, rotasDiretas.test.tsx, Cabecalho.test.tsx (aviso entre abas), PaginaInicial.test.tsx (aviso entre abas), home-navegacao.spec.ts |
 | F18 Saúde | 3 | RN-40, RN-42 | RF-OPS-04 | — | VerificarProntidaoPort | — | — | test_api_fundacao.py (TestSaude) |
 
 ```mermaid
@@ -49,6 +51,29 @@ graph LR
   RN23[RN-23 Pesquisa] --> F04
   RN29[RN-29 Relacionados] --> F05
   RN35[RN-35 Dados da loja] --> F06
+  RN12[RN-12 Classificação compartilhada] --> F03
+  RN12 --> F04
+  RN30[RN-30 Destaques] --> F05
+  RN30 --> F01
+  RN46[RN-46 Identidade visual] --> F01
+  RN47[RN-47 Carrossel] --> F01
+  RN24[RN-24 Categorias] --> F02
+  RN26[RN-26 Combinação de filtros] --> F02
+  RN26 --> F04
+  RN48[RN-48 Ordenação e paginação] --> F04
+  RFCOM04[RF-COM-04 Sincronizar abas] --> F17
+  F03 --> UC03[ListarCategorias · GerirCategorias<br/>ADR-005] --> T03[test_casos_de_uso_categorias.py<br/>test_api_categorias.py<br/>TelaCategorias.test.tsx<br/>categorias-admin.spec.ts]
+  F03 --> CL[classificacao.py<br/>ponto único das ligações] --> UC04
+  F04 --> UC04[BuscarCatalogo<br/>ADR-004 ordem] --> T04[test_casos_de_uso_catalogo.py<br/>test_api_catalogo.py<br/>catalogo.spec.ts]
+  F05 --> UC05[ObterProdutoPublico · ListarRelacionados · ListarDestaques] --> T04
+  F06 --> UC06[ObterDadosLoja] --> T06[test_loja.py<br/>Rodape.test.tsx<br/>contato.test.ts]
+  UC05 -->|GET /api/destaques| F01
+  F01 --> T1D[ADR-006<br/>home-navegacao.spec.ts]
+  F02 --> T1D
+  F17 --> T1D
+  UC03 -->|GET /api/categorias| F02
+  T03 -.-> SQL[test_categorias_sql.py · test_catalogo_sql.py<br/>pendente: CI com PostgreSQL]
+  T04 -.-> SQL
   RN39[RN-39 Só admins] --> F07
   RN44[RN-44 Sessão de 2 h] --> F07
   F07 --> UC07[Entrar · Recuperar · Redefinir · GerirContas] --> T07[test_api_sessao.py<br/>test_casos_de_uso_acesso.py<br/>acesso-admin.spec.ts]

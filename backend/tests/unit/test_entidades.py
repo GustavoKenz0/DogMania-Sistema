@@ -5,8 +5,8 @@ from uuid import uuid4
 
 import pytest
 
-from dogmania.domain.categoria import Categoria
-from dogmania.domain.erros import RegraVioladaError, ValorInvalido
+from dogmania.domain.categoria import LIGACOES_MAX, Categoria, desligar, ligar
+from dogmania.domain.erros import ItemNaoEncontrado, RegraVioladaError, ValorInvalido
 from dogmania.domain.produto import DadosProduto, Produto
 from dogmania.domain.valores import (
     Descricao,
@@ -44,21 +44,69 @@ class TestCategoria:
         with pytest.raises(RegraVioladaError):
             caes.adicionar_subcategoria(NomeSubcategoria("RAÇÃO"))
 
-    def test_subcategoria_associada_conecta_secao_geral(self) -> None:
+    def test_ligacao_vale_nos_dois_sentidos(self) -> None:
         caes = _categoria()
         racao_caes = caes.adicionar_subcategoria(NomeSubcategoria("Ração"))
         racoes = _categoria("Rações")
-        para_caes = racoes.adicionar_subcategoria(
-            NomeSubcategoria("Ração para cães"), associada_a=racao_caes
-        )
-        assert para_caes.associada_a_id == racao_caes.id
-        assert para_caes.categoria_id == racoes.id
+        para_caes = racoes.adicionar_subcategoria(NomeSubcategoria("Ração para cães"))
+        ligar(para_caes, racao_caes)
+        assert para_caes.ligadas_ids == {racao_caes.id}
+        assert racao_caes.ligadas_ids == {para_caes.id}
+        desligar(racao_caes, para_caes)
+        assert para_caes.ligadas_ids == set() == racao_caes.ligadas_ids
 
-    def test_associacao_so_com_subcategoria_de_outra_categoria(self) -> None:
+    def test_ligacao_na_mesma_categoria_e_permitida(self) -> None:
+        """ADR-005: só a autoligação é proibida (a RN-12 não restringe a categoria)."""
         caes = _categoria()
         racao = caes.adicionar_subcategoria(NomeSubcategoria("Ração"))
+        petiscos = caes.adicionar_subcategoria(NomeSubcategoria("Petiscos"))
+        ligar(racao, petiscos)
+        assert racao.ligadas_ids == {petiscos.id}
+
+    def test_autoligacao_e_proibida(self) -> None:
+        caes = _categoria()
+        racao = caes.adicionar_subcategoria(NomeSubcategoria("Ração"))
+        with pytest.raises(ValorInvalido) as erro:
+            ligar(racao, racao)
+        assert erro.value.campo == "ligadas_ids"
+
+    def test_renomear_subcategoria_unica_sem_caixa(self) -> None:
+        caes = _categoria()
+        racao = caes.adicionar_subcategoria(NomeSubcategoria("Ração"))
+        caes.adicionar_subcategoria(NomeSubcategoria("Petiscos"))
+        caes.renomear_subcategoria(racao.id, NomeSubcategoria("RAÇÃO"))
+        assert racao.nome.valor == "RAÇÃO"
         with pytest.raises(RegraVioladaError):
-            caes.adicionar_subcategoria(NomeSubcategoria("Outra"), associada_a=racao)
+            caes.renomear_subcategoria(racao.id, NomeSubcategoria("petiscos"))
+        with pytest.raises(ItemNaoEncontrado):
+            caes.renomear_subcategoria(uuid4(), NomeSubcategoria("Nova"))
+
+    def test_remover_subcategoria_e_ordem_da_nova(self) -> None:
+        caes = _categoria()
+        racao = caes.adicionar_subcategoria(NomeSubcategoria("Ração"))
+        petiscos = caes.adicionar_subcategoria(NomeSubcategoria("Petiscos"))
+        assert caes.remover_subcategoria(racao.id) is racao
+        nova = caes.adicionar_subcategoria(NomeSubcategoria("Ração"))
+        assert nova.ordem == petiscos.ordem + 1
+        with pytest.raises(ItemNaoEncontrado):
+            caes.remover_subcategoria(uuid4())
+
+    def test_limite_de_ligacoes_nas_duas_pontas(self) -> None:
+        """ADR-005: no máximo 50 ligações por subcategoria, contadas sem repetidos."""
+        caes = _categoria()
+        centro = caes.adicionar_subcategoria(NomeSubcategoria("Centro"))
+        outras = [
+            caes.adicionar_subcategoria(NomeSubcategoria(f"Sub {i:02d}"))
+            for i in range(LIGACOES_MAX + 1)
+        ]
+        for outra in outras[:LIGACOES_MAX]:
+            ligar(outra, centro)  # o limite vale para a ponta "b" também
+        ligar(centro, outras[0])  # repetida: não conta de novo
+        assert len(centro.ligadas_ids) == LIGACOES_MAX
+        with pytest.raises(ValorInvalido) as erro:
+            ligar(outras[LIGACOES_MAX], centro)
+        assert erro.value.campo == "ligadas_ids"
+        assert centro.id not in outras[LIGACOES_MAX].ligadas_ids
 
     def test_renomear_valida_nome(self) -> None:
         caes = _categoria()

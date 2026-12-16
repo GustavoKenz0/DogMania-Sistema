@@ -1,0 +1,123 @@
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it } from "vitest";
+import { avisarMudancaCatalogo } from "../sincronizacao/canalCatalogo";
+import { LOJA, erro, json, produto, simularApi } from "../testes/apiPublicaSimulada";
+import type { Tratador } from "../testes/apiPublicaSimulada";
+import { PaginaInicial } from "./PaginaInicial";
+
+function abrir(destaques: Tratador | Tratador[], loja: Tratador = () => json(200, LOJA)) {
+  const api = simularApi({ "GET /api/destaques": destaques, "GET /api/loja": loja });
+  render(
+    <MemoryRouter>
+      <PaginaInicial />
+    </MemoryRouter>,
+  );
+  return api;
+}
+
+const secaoDestaques = () => screen.getByRole("region", { name: "Novidades da loja" });
+
+describe("página inicial (F01)", () => {
+  it("mostra o título, os banners e os destaques (a logo oficial fica no cabeçalho)", async () => {
+    const itens = [1, 2, 3, 4].map((n) => produto(n));
+    abrir(() => json(200, itens));
+    expect(screen.getByRole("heading", { level: 1, name: /Dogmania Pet Shop/ })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Novidades da Dogmania" })).toBeInTheDocument();
+
+    const cartoes = await within(secaoDestaques()).findAllByRole("article");
+    expect(cartoes.map((c) => within(c).getByRole("heading").textContent)).toEqual([
+      "Produto 1",
+      "Produto 2",
+      "Produto 3",
+      "Produto 4",
+    ]);
+    const primeiro = cartoes[0] as HTMLElement;
+    expect(within(primeiro).getByRole("link")).toHaveAttribute("href", `/produto/${itens[0]?.id}`);
+    // O nome já está no link; a imagem é decorativa para não repetir a leitura (S10).
+    expect(primeiro.querySelector("img")).toHaveAttribute("alt", "");
+    expect(primeiro).toHaveTextContent("R$ 19,90");
+    expect(primeiro).toHaveTextContent("Cães");
+  });
+
+  it("nunca chama os destaques de mais vendidos (RN-30)", async () => {
+    abrir(() => json(200, [produto(1)]));
+    await within(secaoDestaques()).findByRole("article");
+    expect(document.body.textContent?.toLowerCase()).not.toMatch(/mais vendid/);
+  });
+
+  it("mostra o selo quando preenchido", async () => {
+    abrir(() => json(200, [produto(1, { selo: "Lançamento" })]));
+    expect(await within(secaoDestaques()).findByText("Lançamento")).toBeInTheDocument();
+  });
+
+  it("atalhos: catálogo, WhatsApp e mapa", async () => {
+    abrir(() => json(200, []));
+    const atalhos = screen.getByRole("navigation", { name: "Atalhos" });
+    expect(within(atalhos).getByRole("link", { name: /Ver todos os produtos/ })).toHaveAttribute("href", "/catalogo");
+    const whatsapp = await within(atalhos).findByRole("link", { name: /WhatsApp/ });
+    expect(whatsapp).toHaveAttribute("href", LOJA.link_whatsapp);
+    expect(whatsapp).toHaveAttribute("rel", "noopener noreferrer");
+    const mapa = within(atalhos).getByRole("link", { name: /mapa/i });
+    expect(mapa.getAttribute("href")).toMatch(/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/);
+    expect(mapa).toHaveAttribute("target", "_blank");
+  });
+
+  it("0 destaques: estado vazio com convite ao catálogo, sem alerta", async () => {
+    abrir(() => json(200, []));
+    expect(await within(secaoDestaques()).findByText(/ainda não há novidades/i)).toBeInTheDocument();
+    expect(within(secaoDestaques()).getByRole("status")).toHaveTextContent(/ainda não há novidades/i);
+    expect(within(secaoDestaques()).queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("1 destaque mostra só esse; 5 mostram no máximo 4", async () => {
+    abrir(() => json(200, [1, 2, 3, 4, 5].map((n) => produto(n))));
+    expect(await within(secaoDestaques()).findAllByRole("article")).toHaveLength(4);
+  });
+
+  it("1 destaque", async () => {
+    abrir(() => json(200, [produto(7)]));
+    expect(await within(secaoDestaques()).findAllByRole("article")).toHaveLength(1);
+  });
+
+  it("falha: aviso com nova tentativa e contato com a loja; não diz que não há produtos", async () => {
+    abrir([() => erro(500), () => json(200, [produto(1)])]);
+    const alerta = await within(secaoDestaques()).findByRole("alert");
+    expect(alerta).not.toHaveTextContent(/ainda não há/i);
+    expect(await within(alerta).findByRole("link", { name: /WhatsApp/ })).toHaveAttribute("href", LOJA.link_whatsapp);
+    await userEvent.click(within(alerta).getByRole("button", { name: "Tentar novamente" }));
+    expect(await within(secaoDestaques()).findByRole("article")).toBeInTheDocument();
+  });
+
+  it("fora do ar (503) é diferente de falha comum", async () => {
+    abrir(() => erro(503));
+    expect(await within(secaoDestaques()).findByRole("alert")).toHaveTextContent(/fora do ar/i);
+  });
+
+  it("dados da loja em falha: catálogo continua; WhatsApp e mapa não aparecem quebrados", async () => {
+    const api = abrir(() => json(200, []), () => erro(500));
+    await waitFor(() => expect(api.contar("GET /api/loja")).toBeGreaterThan(0));
+    const atalhos = screen.getByRole("navigation", { name: "Atalhos" });
+    expect(within(atalhos).getByRole("link", { name: /Ver todos os produtos/ })).toBeInTheDocument();
+    await waitFor(() => expect(within(atalhos).queryByRole("link", { name: /WhatsApp/ })).not.toBeInTheDocument());
+    expect(within(atalhos).queryByRole("link", { name: /mapa/i })).not.toBeInTheDocument();
+  });
+
+  it("link de WhatsApp adulterado é trocado pelo montado com os dígitos", async () => {
+    abrir(() => json(200, []), () => json(200, { ...LOJA, link_whatsapp: "javascript:alert(1)" }));
+    const atalhos = screen.getByRole("navigation", { name: "Atalhos" });
+    expect(await within(atalhos).findByRole("link", { name: /WhatsApp/ })).toHaveAttribute(
+      "href",
+      "https://wa.me/5544999990000",
+    );
+  });
+
+  it("aviso de mudança de produtos recarrega os destaques (RF-COM-04)", async () => {
+    const api = abrir([() => json(200, [produto(1)]), () => json(200, [produto(2), produto(1)])]);
+    await within(secaoDestaques()).findByRole("article");
+    act(() => avisarMudancaCatalogo("produtos"));
+    await waitFor(() => expect(within(secaoDestaques()).getAllByRole("article")).toHaveLength(2));
+    expect(api.contar("GET /api/destaques")).toBe(2);
+  });
+});

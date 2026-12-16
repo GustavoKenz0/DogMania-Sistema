@@ -83,7 +83,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Criar subcategoria, com associação opcional (RN-12 · Lote 1C) */
+        /** Criar subcategoria, com ligações opcionais (RN-12 · Lote 1C) */
         post: operations["criar_subcategoria_api_admin_categorias__categoria_id__subcategorias_post"];
         delete?: never;
         options?: never;
@@ -99,10 +99,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Editar subcategoria (Lote 1C) */
+        /** Editar subcategoria; ligadas_ids substitui as ligações (RN-12 · Lote 1C) */
         put: operations["editar_subcategoria_api_admin_categorias__categoria_id__subcategorias__subcategoria_id__put"];
         post?: never;
-        /** Excluir subcategoria (Lote 1C) */
+        /** Excluir subcategoria sem produtos; desfaz as ligações (RN-10, RN-12 · Lote 1C) */
         delete: operations["excluir_subcategoria_api_admin_categorias__categoria_id__subcategorias__subcategoria_id__delete"];
         options?: never;
         head?: never;
@@ -820,15 +820,15 @@ export interface components {
         /** SubcategoriaAdmin */
         SubcategoriaAdmin: {
             /**
-             * Associada A Id
-             * @description Seção geral ligada à subcategoria de um animal (RN-12).
-             */
-            associada_a_id: string | null;
-            /**
              * Id
              * Format: uuid
              */
             id: string;
+            /**
+             * Ligadas Ids
+             * @description Subcategorias ligadas a esta (RN-12, ADR-005), nos dois sentidos: o produto cadastrado numa delas também aparece nas outras.
+             */
+            ligadas_ids: string[];
             /** Nome */
             nome: string;
             /** Quantidade Produtos */
@@ -836,23 +836,26 @@ export interface components {
         };
         /** SubcategoriaEntrada */
         SubcategoriaEntrada: {
-            /** Associada A Id */
-            associada_a_id?: string | null;
+            /**
+             * Ligadas Ids
+             * @description Conjunto completo das ligações (RN-12); no PUT substitui o anterior.
+             */
+            ligadas_ids?: string[];
             /** Nome */
             nome: string;
         };
         /** SubcategoriaPublica */
         SubcategoriaPublica: {
             /**
-             * Associada A Id
-             * @description Seção geral ligada à subcategoria de um animal (RN-12).
-             */
-            associada_a_id: string | null;
-            /**
              * Id
              * Format: uuid
              */
             id: string;
+            /**
+             * Ligadas Ids
+             * @description Subcategorias ligadas a esta (RN-12, ADR-005), nos dois sentidos: o produto cadastrado numa delas também aparece nas outras.
+             */
+            ligadas_ids: string[];
             /** Nome */
             nome: string;
         };
@@ -2200,6 +2203,8 @@ export interface operations {
                 subcategoria?: string | null;
                 pagina?: number;
                 tamanho?: number;
+                /** @description Ordenação (RN-48, ADR-004): recentes (padrão), menor_preco, maior_preco ou nome. Valor desconhecido volta para recentes, sem erro. */
+                ordem?: string | null;
             };
             header?: never;
             path?: never;

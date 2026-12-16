@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
+from uuid import UUID
 
 from sqlalchemy import Row
 
@@ -21,7 +22,9 @@ from dogmania.domain.valores import (
 )
 
 
-def categoria_de(linha: Row[Any], subs: list[Row[Any]]) -> Categoria:
+def categoria_de(
+    linha: Row[Any], subs: list[Row[Any]], ligacoes: dict[UUID, set[UUID]]
+) -> Categoria:
     return Categoria(
         id=linha.id,
         nome=NomeCategoria(linha.nome),
@@ -32,7 +35,7 @@ def categoria_de(linha: Row[Any], subs: list[Row[Any]]) -> Categoria:
                 categoria_id=s.categoria_id,
                 nome=NomeSubcategoria(s.nome),
                 ordem=s.ordem,
-                associada_a_id=s.associada_a_id,
+                ligadas_ids=set(ligacoes.get(s.id, set())),
             )
             for s in subs
         ],
@@ -45,7 +48,6 @@ def subcategoria_para_linha(sub: Subcategoria) -> dict[str, Any]:
         "categoria_id": sub.categoria_id,
         "nome": sub.nome.valor,
         "ordem": sub.ordem,
-        "associada_a_id": sub.associada_a_id,
     }
 
 

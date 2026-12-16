@@ -20,8 +20,10 @@ from dogmania.adapters.outbound.memoria import (
     SessaoAdminEmMemoria,
     UnitOfWorkEmMemoria,
 )
+from dogmania.adapters.outbound.memoria.consultas import CatalogoPublicoEmMemoria
 from dogmania.adapters.outbound.relogio import RelogioDoSistema
 from dogmania.adapters.outbound.senha_argon2 import HasherSenhaArgon2
+from dogmania.adapters.outbound.sqlalchemy.catalogo import CatalogoPublicoSql
 from dogmania.adapters.outbound.sqlalchemy.sessoes import SessaoAdminSql
 from dogmania.adapters.outbound.sqlalchemy.unidade_de_trabalho import FabricaUnitOfWorkSql
 from dogmania.application.ports.inbound.acesso import (
@@ -30,7 +32,18 @@ from dogmania.application.ports.inbound.acesso import (
     PedirRecuperacaoSenhaPort,
     RedefinirSenhaPort,
 )
+from dogmania.application.ports.inbound.catalogo import (
+    BuscarCatalogoPort,
+    ListarDestaquesPort,
+    ListarRelacionadosPort,
+    ObterProdutoPublicoPort,
+)
+from dogmania.application.ports.inbound.categorias import (
+    GerirCategoriasPort,
+    ListarCategoriasPort,
+)
 from dogmania.application.ports.inbound.fundacao import ObterDadosLojaPort, VerificarProntidaoPort
+from dogmania.application.ports.outbound.consultas import CatalogoPublicoPort
 from dogmania.application.ports.outbound.relogio import RelogioPort
 from dogmania.application.ports.outbound.servicos import NotificadorEmailPort, SessaoAdminPort
 from dogmania.application.ports.outbound.unidade_de_trabalho import UnitOfWorkPort
@@ -40,6 +53,13 @@ from dogmania.application.use_cases.acesso import (
     PedirRecuperacaoSenha,
     RedefinirSenha,
 )
+from dogmania.application.use_cases.catalogo import (
+    BuscarCatalogo,
+    ListarDestaques,
+    ListarRelacionados,
+    ObterProdutoPublico,
+)
+from dogmania.application.use_cases.categorias import GerirCategorias, ListarCategorias
 from dogmania.application.use_cases.fundacao import ObterDadosLoja, VerificarProntidao
 from dogmania.config.configuracoes import Configuracoes
 from dogmania.config.loja import DADOS_LOJA
@@ -65,6 +85,14 @@ class Container:
     pedir_recuperacao: PedirRecuperacaoSenhaPort
     redefinir_senha: RedefinirSenhaPort
     gerir_contas: GerirContasAdminPort
+    # Lote 1B — catálogo público (F04, F05; destaques da F01)
+    buscar_catalogo: BuscarCatalogoPort
+    obter_produto_publico: ObterProdutoPublicoPort
+    listar_relacionados: ListarRelacionadosPort
+    listar_destaques: ListarDestaquesPort
+    # Lote 1C — categorias e subcategorias (F03)
+    listar_categorias: ListarCategoriasPort
+    gerir_categorias: GerirCategoriasPort
 
 
 def _notificador(config: Configuracoes) -> NotificadorEmailPort:
@@ -105,12 +133,19 @@ def _sessoes_em_memoria(
     return sessoes
 
 
+def url_imagem_armazenada(chave: str) -> str:
+    """Endereço público de uma imagem enviada (servida pelo Caddy em /imagens, ADR-001).
+    O Lote 2B troca por ``ArmazenamentoImagemPort.url_publica``."""
+    return f"/imagens/{chave}"
+
+
 def _montar(
     config: Configuracoes,
     uow_factory: Callable[[], UnitOfWorkPort],
     relogio: RelogioPort,
     sessoes: SessaoAdminPort,
     notificador: NotificadorEmailPort,
+    catalogo: CatalogoPublicoPort,
 ) -> Container:
     hasher = HasherSenhaArgon2()
     limitador = LimitadorTentativasEmMemoria()
@@ -127,6 +162,12 @@ def _montar(
         ),
         redefinir_senha=RedefinirSenha(uow_factory, sessoes, hasher, relogio),
         gerir_contas=GerirContasAdmin(uow_factory, sessoes, hasher),
+        buscar_catalogo=BuscarCatalogo(uow_factory, catalogo, url_imagem_armazenada),
+        obter_produto_publico=ObterProdutoPublico(uow_factory, catalogo, url_imagem_armazenada),
+        listar_relacionados=ListarRelacionados(uow_factory, catalogo, url_imagem_armazenada),
+        listar_destaques=ListarDestaques(uow_factory, catalogo, url_imagem_armazenada),
+        listar_categorias=ListarCategorias(uow_factory),
+        gerir_categorias=GerirCategorias(uow_factory, relogio),
     )
 
 
@@ -144,6 +185,7 @@ def montar_container_em_memoria(
         relogio_usado,
         _sessoes_em_memoria(config, banco_usado, relogio_usado),
         notificador or _notificador(config),
+        CatalogoPublicoEmMemoria(banco_usado),
     )
 
 
@@ -159,4 +201,5 @@ def montar_container(config: Configuracoes) -> Container:
         RelogioDoSistema(),
         SessaoAdminSql(motor),
         _notificador(config),
+        CatalogoPublicoSql(motor),
     )

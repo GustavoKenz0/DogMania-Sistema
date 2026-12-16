@@ -1,0 +1,299 @@
+/* Página inicial (F01, Lote 1D). Celular primeiro; tablet ≥ 768px; computador ≥ 1024px. */
+
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+}
+
+.home__titulo {
+  margin-bottom: var(--espaco-1);
+  color: var(--cor-marca-azul);
+}
+
+.home__slogan,
+.home__subtitulo {
+  margin: 0;
+  color: var(--cor-texto-suave);
+}
+
+.home__destaques h2 {
+  margin: 0;
+  color: var(--cor-marca-azul);
+  font-size: var(--tamanho-grande);
+}
+
+.home__subtitulo {
+  margin-bottom: var(--espaco-4);
+}
+
+/* Carrossel */
+.carrossel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+/* Pausar fica no canto do banner e vem primeiro no foco, como na tela (APG, S1). */
+.carrossel__pausa {
+  position: absolute;
+  top: var(--espaco-3);
+  right: var(--espaco-3);
+  z-index: 1;
+}
+
+.carrossel__trilho {
+  touch-action: pan-y; /* deslizar na horizontal troca o banner; na vertical rola a página */
+}
+
+.carrossel__banner {
+  display: grid;
+  gap: var(--espaco-4);
+  align-items: center;
+  padding: var(--espaco-12) var(--espaco-4) var(--espaco-6);
+  border-radius: var(--raio-grande);
+  background: var(--cor-marca-azul);
+  color: var(--cor-texto-invertido);
+  min-height: 18rem;
+}
+
+.carrossel__banner[hidden] {
+  display: none;
+}
+
+.carrossel__titulo {
+  margin: 0 0 var(--espaco-2);
+  font-size: var(--tamanho-titulo);
+  font-weight: var(--peso-forte);
+  line-height: 1.2;
+  color: var(--cor-marca-amarelo);
+}
+
+.carrossel__descricao {
+  margin: 0 0 var(--espaco-4);
+}
+
+.carrossel .carrossel__acao {
+  background: var(--cor-marca-amarelo);
+  color: var(--cor-marca-azul);
+}
+
+.carrossel .carrossel__acao:hover {
+  background: var(--cor-fundo);
+}
+
+.carrossel__banner :focus-visible {
+  outline-color: var(--cor-marca-amarelo);
+}
+
+.banner-ilustracao {
+  width: 100%;
+  max-width: 12rem;
+  height: auto;
+  justify-self: center;
+}
+
+.carrossel__controles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+}
+
+.carrossel__botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--alvo-toque-minimo);
+  min-height: var(--alvo-toque-minimo);
+  border: 2px solid var(--cor-marca-azul);
+  border-radius: 50%;
+  background: var(--cor-fundo);
+  color: var(--cor-marca-azul);
+  cursor: pointer;
+}
+
+.carrossel__botao:hover {
+  background: var(--cor-marca-amarelo-suave);
+}
+
+.carrossel__indicadores {
+  display: flex;
+}
+
+.carrossel__indicador {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--alvo-toque-minimo);
+  min-height: var(--alvo-toque-minimo);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.carrossel__indicador::before {
+  content: "";
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid var(--cor-marca-azul);
+  border-radius: 50%;
+  background: var(--cor-fundo);
+  transition: background var(--transicao);
+}
+
+/* O atual tem preenchimento e tamanho maior: não depende só de cor (RNF-28). */
+.carrossel__indicador[aria-current="true"]::before {
+  width: 1.125rem;
+  height: 1.125rem;
+  background: var(--cor-marca-azul);
+}
+
+@media (min-width: 768px) {
+  .carrossel__banner {
+    grid-template-columns: 1fr minmax(14rem, 22rem);
+    padding: var(--espaco-12) var(--espaco-8) var(--espaco-8);
+  }
+
+  .banner-ilustracao {
+    max-width: 20rem;
+  }
+}
+
+/* Atalhos */
+.atalhos {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.atalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  height: 100%;
+  min-height: var(--alvo-toque-minimo);
+  padding: var(--espaco-4);
+  border: 2px solid var(--cor-marca-azul);
+  border-left-width: 8px;
+  border-left-color: var(--cor-marca-amarelo);
+  border-radius: var(--raio-medio);
+  color: var(--cor-texto);
+  text-decoration: none;
+  transition: background var(--transicao);
+}
+
+.atalho:hover {
+  background: var(--cor-marca-amarelo-suave);
+}
+
+.atalho__titulo {
+  color: var(--cor-marca-azul);
+  font-weight: var(--peso-forte);
+  font-size: var(--tamanho-medio);
+}
+
+.atalho__texto {
+  color: var(--cor-texto-suave);
+}
+
+@media (min-width: 768px) {
+  .atalhos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Destaques */
+.destaques {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cartao-destaque {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-fundo);
+  box-shadow: var(--sombra-cartao);
+}
+
+.cartao-destaque:focus-within {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.cartao-destaque__imagem {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: var(--cor-superficie);
+}
+
+.cartao-destaque__corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  padding: var(--espaco-3) var(--espaco-4) var(--espaco-4);
+}
+
+.cartao-destaque__corpo p {
+  margin: 0;
+}
+
+.cartao-destaque__nome {
+  margin: 0;
+  font-size: var(--tamanho-base);
+}
+
+.cartao-destaque__link {
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+/* O cartão inteiro leva ao produto, mas só o nome é lido como link. */
+.cartao-destaque__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.cartao-destaque__link:focus-visible {
+  outline: none;
+}
+
+.cartao-destaque:hover .cartao-destaque__link {
+  text-decoration: underline;
+}
+
+.cartao-destaque__categoria {
+  color: var(--cor-texto-suave);
+  font-size: var(--tamanho-pequeno);
+}
+
+.cartao-destaque__preco {
+  color: var(--cor-marca-azul);
+  font-size: var(--tamanho-medio);
+  font-weight: var(--peso-forte);
+}
+
+.cartao-destaque__selo {
+  align-self: flex-start;
+  padding: 0 var(--espaco-2);
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-marca-amarelo);
+  color: var(--cor-marca-azul);
+  font-size: var(--tamanho-pequeno);
+  font-weight: var(--peso-forte);
+}

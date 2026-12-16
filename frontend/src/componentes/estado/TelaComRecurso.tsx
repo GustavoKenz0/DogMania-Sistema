@@ -8,6 +8,8 @@ interface Props<T> {
   rotuloCarregando?: string;
   tituloVazio: string;
   descricaoVazio?: string;
+  /** Ações extras na falha e no indisponível (ex.: contato com a loja). Nunca no vazio. */
+  acoesFalha?: ReactNode;
   children: (dados: T) => ReactNode;
 }
 
@@ -18,6 +20,7 @@ export function TelaComRecurso<T>({
   rotuloCarregando,
   tituloVazio,
   descricaoVazio,
+  acoesFalha,
   children,
 }: Props<T>) {
   switch (estado.tipo) {
@@ -26,9 +29,9 @@ export function TelaComRecurso<T>({
     case "vazio":
       return <Vazio titulo={tituloVazio} descricao={descricaoVazio} />;
     case "falha":
-      return <Falha mensagem={estado.mensagem} onTentarNovamente={recarregar} />;
+      return <Falha mensagem={estado.mensagem} onTentarNovamente={recarregar} acoes={acoesFalha} />;
     case "indisponivel":
-      return <Indisponivel onTentarNovamente={recarregar} />;
+      return <Indisponivel onTentarNovamente={recarregar} acoes={acoesFalha} />;
     case "sucesso":
       return <>{children(estado.dados)}</>;
   }

@@ -10,6 +10,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 from dogmania.domain.auditoria import AcaoAuditoria, TipoItemAuditoria
+from dogmania.domain.categoria import LIGACOES_MAX
 from dogmania.domain.conta import Papel
 from dogmania.domain.valores import (
     DESCRICAO_MAX,
@@ -93,8 +94,11 @@ class CategoriaRef(Dto):
 class SubcategoriaPublica(Dto):
     id: UUID
     nome: str
-    associada_a_id: UUID | None = Field(
-        description="Seção geral ligada à subcategoria de um animal (RN-12)."
+    ligadas_ids: list[UUID] = Field(
+        description=(
+            "Subcategorias ligadas a esta (RN-12, ADR-005), nos dois sentidos: o produto "
+            "cadastrado numa delas também aparece nas outras."
+        )
     )
 
 
@@ -224,7 +228,11 @@ class CategoriaEntrada(Dto):
 
 class SubcategoriaEntrada(Dto):
     nome: str = Field(max_length=NOME_SUBCATEGORIA_MAX)
-    associada_a_id: UUID | None = None
+    ligadas_ids: list[UUID] = Field(
+        default_factory=list,
+        max_length=LIGACOES_MAX,
+        description="Conjunto completo das ligações (RN-12); no PUT substitui o anterior.",
+    )
 
 
 class SubcategoriaAdmin(SubcategoriaPublica):
