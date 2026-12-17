@@ -1,0 +1,50 @@
+/* Política de privacidade (RNF-17, RNF-18): página de leitura, com linha curta. */
+
+.politica {
+  max-width: 44rem;
+  margin-inline: auto;
+  overflow-wrap: break-word;
+}
+
+.politica h1:focus,
+.politica__pendencias:focus {
+  outline: none;
+}
+
+.politica h2 {
+  margin: var(--espaco-8) 0 var(--espaco-3);
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.politica p,
+.politica ul {
+  margin: 0 0 var(--espaco-4);
+  line-height: 1.7;
+}
+
+.politica ul {
+  padding-left: var(--espaco-6);
+}
+
+.politica li + li {
+  margin-top: var(--espaco-2);
+}
+
+.politica__pendencias {
+  margin-top: var(--espaco-8);
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-fundo);
+  /* O cabeçalho fixo do computador não pode cobrir o título ao chegar pelo link do aviso. */
+  scroll-margin-top: 12rem;
+}
+
+.politica__pendencias h2 {
+  margin-top: 0;
+}
+
+.politica__pendencias ul {
+  margin-bottom: 0;
+}

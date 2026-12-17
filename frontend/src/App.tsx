@@ -6,6 +6,7 @@ import { PaginaProduto } from "./catalogo/PaginaProduto";
 import { Layout } from "./componentes/layout/Layout";
 import { PaginaInicial } from "./home/PaginaInicial";
 import { NaoEncontrada } from "./paginas/NaoEncontrada";
+import { PoliticaPrivacidade } from "./paginas/PoliticaPrivacidade";
 
 /**
  * Rotas diretas (F02/F17). Cada lote troca o seu marcador pela página real:
@@ -35,6 +36,7 @@ function SitePublico() {
         <Route path="/" element={<PaginaInicial />} />
         <Route path="/catalogo" element={<PaginaCatalogo />} />
         <Route path="/produto/:id" element={<PaginaProduto />} />
+        <Route path="/politica-de-privacidade" element={<PoliticaPrivacidade />} />
         <Route
           path="/admin/*"
           element={<Navigate to="/dogmania-painel" replace />}

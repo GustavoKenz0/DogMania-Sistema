@@ -121,6 +121,7 @@ Regressão E2E completa em Chrome, Edge e Brave, celular e tablet primeiro; audi
 
 - Nenhuma bloqueia o Lote 0. A exclusão de categoria só quando vazia já está na RN-10 (versão 2).
 - Antes do lançamento (RNF, seção 8): volume real de produtos e acessos, dados de clientes tratados (hoje nenhum), responsáveis por segurança e operação.
+- Antes de publicar a política de privacidade (Lote 4): razão social e CNPJ, canal de privacidade, quem pode consultar os dados, bases legais, prazos de guarda, fornecedores e data de validade. Lista completa em [US-L4](user-stories/US-L4-politica-de-privacidade.md). A premissa "dados de clientes: hoje nenhum" precisa ser revista: os logs da API registram IP e termo buscado.
 
 ## Débitos técnicos registrados
 
@@ -129,3 +130,5 @@ Regressão E2E completa em Chrome, Edge e Brave, celular e tablet primeiro; audi
 - `#debito-tecnico` S9/11a dos Lotes 1B e 1D: `GET /api/loja` pedido até três vezes por página; centralizar num provedor ou cache. Dono: Lote 4.
 - `#debito-tecnico` Imagens em `/imagens/<chave>` seguem servidas e em cache depois de Sem estoque (ADR-004 §4, risco aceito). Dono: Lote 2B.
 - `#debito-tecnico` Lista admin de categorias faz uma contagem por item (cerca de 81 consultas); medir no Lote 4 (ADR-005).
+- `#debito-tecnico` Erros de SQL no acesso podem gravar e-mail e hash da senha no log da API; avaliar `hide_parameters=True` no `create_engine` (`bootstrap.py`). Origem: auditoria da US-L4 (17/12/2026). Dono: Lote 4.
+- `#debito-tecnico` "Tentar novamente" do rodapé perde o foco e não anuncia carga nem resultado (WCAG 4.1.3). Origem: auditoria da US-L4 (17/12/2026). Dono: Lote 4.

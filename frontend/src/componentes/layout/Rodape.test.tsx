@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { erro, json, simularApi } from "../../testes/apiPublicaSimulada";
 import { Rodape } from "./Rodape";
@@ -24,9 +25,11 @@ const LOJA_OFICIAL = {
 
 function abrir() {
   return render(
-    <footer>
-      <Rodape />
-    </footer>,
+    <MemoryRouter>
+      <footer>
+        <Rodape />
+      </footer>
+    </MemoryRouter>,
   );
 }
 
@@ -72,5 +75,32 @@ describe("rodapé com os dados oficiais (F06, RN-35)", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: "Tentar novamente carregar os contatos" }));
     expect(await screen.findByText(/87014-200/)).toBeInTheDocument();
     expect(aviso).not.toBeInTheDocument();
+  });
+});
+
+describe("link da política de privacidade no rodapé (RNF-18)", () => {
+  const linkPolitica = () => screen.getByRole("link", { name: "Política de privacidade" });
+
+  it("aparece enquanto os dados carregam e é o mesmo link depois que chegam", async () => {
+    let responder: (resposta: Response) => void = () => undefined;
+    simularApi({ "GET /api/loja": () => new Promise<Response>((resolver) => (responder = resolver)) });
+    abrir();
+    expect(screen.getByText(/Carregando os contatos da loja/)).toBeInTheDocument();
+    const link = linkPolitica();
+    expect(link).toHaveAttribute("href", "/politica-de-privacidade");
+    link.focus();
+
+    responder(json(200, LOJA_OFICIAL));
+    expect(await screen.findByText(/87014-200/)).toBeInTheDocument();
+    // O elemento não é recriado: quem está com o foco nele não o perde quando os dados chegam.
+    expect(linkPolitica()).toBe(link);
+    expect(link).toHaveFocus();
+  });
+
+  it("continua visível quando os dados da loja falham", async () => {
+    simularApi({ "GET /api/loja": () => erro(503) });
+    abrir();
+    expect(await screen.findByText(/Não foi possível carregar os contatos da loja/)).toBeInTheDocument();
+    expect(linkPolitica()).toHaveAttribute("href", "/politica-de-privacidade");
   });
 });
