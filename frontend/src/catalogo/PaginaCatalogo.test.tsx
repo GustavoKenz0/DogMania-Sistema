@@ -18,6 +18,7 @@ import {
 } from "../testes/apiPublicaSimulada";
 import type { Tratador } from "../testes/apiPublicaSimulada";
 import { PaginaCatalogo } from "./PaginaCatalogo";
+import { ProvedorLoja } from "../componentes/layout/ProvedorLoja";
 
 function pagina(itens: unknown[], total = itens.length, numero = 1) {
   return { itens, total, pagina: numero, tamanho: 12, total_paginas: Math.ceil(total / 12) };
@@ -36,6 +37,7 @@ function abrir(caminho = "/catalogo") {
       </Routes>
       <Endereco />
     </MemoryRouter>,
+    { wrapper: ProvedorLoja },
   );
 }
 

@@ -12,7 +12,7 @@ import { ContatoLoja } from "./ContatoLoja";
 import { formatarPreco } from "./formatos";
 import { ImagemProduto } from "./ImagemProduto";
 import { comMensagemDeDisponibilidade } from "./disponibilidade";
-import { useDadosLoja } from "./useDadosLoja";
+import { useDadosLoja } from "../componentes/layout/ProvedorLoja";
 import { linkConversa, mensagemDoProduto } from "./whatsapp";
 import "./catalogo.css";
 

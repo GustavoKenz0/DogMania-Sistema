@@ -23,7 +23,7 @@ import {
   lerPagina,
 } from "./parametros";
 import type { OrdemCatalogo } from "./parametros";
-import { useDadosLoja } from "./useDadosLoja";
+import { useDadosLoja } from "../componentes/layout/ProvedorLoja";
 import "./catalogo.css";
 
 /**

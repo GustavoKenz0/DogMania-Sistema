@@ -3,7 +3,8 @@ import { DesenhoPet, desenhoDaCategoria } from "../componentes/icones/DesenhoPet
 import type { TipoDesenho } from "../componentes/icones/DesenhoPet";
 import { Icone } from "../componentes/icones/Icone";
 import { linkMapa, linkWhatsapp } from "../componentes/navegacao/linksDaLoja";
-import { listarCategorias, obterLoja } from "../componentes/navegacao/navegacaoApi";
+import { useRecursoLoja } from "../componentes/layout/ProvedorLoja";
+import { listarCategorias } from "../componentes/navegacao/navegacaoApi";
 import { CAMINHO_CATALOGO, urlCatalogo } from "../componentes/navegacao/filtrosCatalogo";
 import type { CategoriaMenu } from "../componentes/navegacao/tipos";
 import { TelaComRecurso } from "../componentes/estado/TelaComRecurso";
@@ -15,7 +16,6 @@ import { Carrossel } from "./Carrossel";
 import { listarDestaques, listarPromocoes } from "./homeApi";
 import "./home.css";
 
-const nuncaVazio = () => false;
 const EXTERNO = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 /** Cartões de "Um cuidado para cada rotina" (site anterior). Só aparecem se a categoria existir no cadastro. */
@@ -35,7 +35,7 @@ function rotinasDoCadastro(categorias: CategoriaMenu[]) {
 /** Página inicial (F01): marca, banners, até 4 destaques automáticos (RN-30) e atalhos. Visual do site anterior. */
 export function PaginaInicial() {
   const destaques = useRecurso(listarDestaques);
-  const loja = useRecurso(obterLoja, { vazio: nuncaVazio });
+  const loja = useRecursoLoja();
   const categorias = useRecurso(listarCategorias);
   // Faixa opcional (ADR-007): sem promoções ou com falha na leitura, simplesmente não aparece.
   const promocoes = useRecurso(listarPromocoes);

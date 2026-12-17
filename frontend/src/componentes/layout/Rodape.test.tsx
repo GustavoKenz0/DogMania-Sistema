@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { erro, json, simularApi } from "../../testes/apiPublicaSimulada";
 import { Rodape } from "./Rodape";
+import { ProvedorLoja } from "./ProvedorLoja";
 
 const LOJA_OFICIAL = {
   nome: "Dogmania Pet Shop",
@@ -30,6 +31,7 @@ function abrir() {
         <Rodape />
       </footer>
     </MemoryRouter>,
+    { wrapper: ProvedorLoja },
   );
 }
 

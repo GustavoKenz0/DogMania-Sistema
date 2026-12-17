@@ -5,7 +5,7 @@
 import { NavLink } from "react-router-dom";
 import { formatarWhatsapp, linkTelefone } from "../../catalogo/formatos";
 import { Icone } from "../icones/Icone";
-import { useRecursoLoja } from "../../catalogo/useDadosLoja";
+import { useRecursoLoja } from "./ProvedorLoja";
 import { linkMapa, linkWhatsapp } from "../navegacao/linksDaLoja";
 import type { DadosLoja } from "../navegacao/navegacaoApi";
 import "./rodape.css";

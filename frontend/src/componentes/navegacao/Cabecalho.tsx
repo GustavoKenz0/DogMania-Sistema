@@ -6,11 +6,11 @@ import { BuscaCabecalho } from "./BuscaCabecalho";
 import { CAMINHO_CATALOGO, lerFiltros, validarFiltros } from "./filtrosCatalogo";
 import { linkWhatsapp } from "./linksDaLoja";
 import { MenuCategorias } from "./MenuCategorias";
-import { listarCategorias, obterLoja } from "./navegacaoApi";
+import { useRecursoLoja } from "../layout/ProvedorLoja";
+import { listarCategorias } from "./navegacaoApi";
 import "./navegacao.css";
 
 export const CAMINHO_LOGO = "/marca/logo-dogmania.png";
-const nuncaVazio = () => false;
 
 /**
  * Cabeçalho público (F02): logo oficial (RN-46), busca, contato e menu de categorias do cadastro.
@@ -19,7 +19,7 @@ const nuncaVazio = () => false;
 export function Cabecalho() {
   const local = useLocation();
   const categorias = useRecurso(listarCategorias);
-  const loja = useRecurso(obterLoja, { vazio: nuncaVazio });
+  const loja = useRecursoLoja();
   // RF-COM-04 (S7): relê o menu mantendo o atual na tela.
   useMudancasCatalogo("categorias", categorias.atualizar);
 

@@ -54,7 +54,7 @@ O Lote 1D é só frontend e trabalha contra o contrato v0 congelado ([ADR-002](A
 - O aviso leva só `{id, tipo, em}`. Ids já vistos são ignorados (no máximo 50 lembrados), e mensagens de tipo desconhecido são descartadas. Quem recebe sempre relê do servidor. Repetir uma recarga nunca repete a ação.
 - **Pendências registradas (revisão de 15/12/2026, não implementadas):**
   - S7: ao receber o aviso de outra aba, a tela volta a "carregando" enquanto relê; o ideal é manter os dados atuais até a resposta chegar (mudança no `useRecurso`). Resolvido em 17/12/2026: o `useRecurso` ganhou `atualizar` (§2.7) e os ouvintes públicos (cabeçalho, home e catálogo) o usam.
-  - S9: `GET /api/loja` é pedido mais de uma vez por página (cabeçalho, home e rodapé do 1B). Cache ou contexto compartilhado: decisão do Lote 4.
+  - S9: `GET /api/loja` é pedido mais de uma vez por página (cabeçalho, home e rodapé do 1B). Cache ou contexto compartilhado: decisão do Lote 4. Resolvido em 17/12/2026 (§2.8).
 - **Fora deste lote:** a atualização periódica do catálogo aberto (RF-COM-04, 3º critério) fica com a página do catálogo (Lote 1B) ou com o Lote 4; o utilitário não faz consultas sozinho.
 
 ### 2.7 Atualização periódica do catálogo aberto (RF-COM-04, 3º critério — 17/12/2026)
@@ -62,6 +62,12 @@ O Lote 1D é só frontend e trabalha contra o contrato v0 congelado ([ADR-002](A
 - `hooks/useAtualizacaoPeriodica(atualizar, ocupado, intervaloMs)`: um relógio por vez, agendado só sem pedido em andamento; o intervalo conta do fim do pedido anterior, então nunca há duas consultas periódicas ao mesmo tempo. Aba oculta (`visibilitychange`): nenhum relógio. Ao voltar, relê na hora se o intervalo já passou, ou espera o que falta. Desmontar limpa relógio e ouvinte.
 - `PaginaCatalogo` liga os dois com `INTERVALO_ATUALIZACAO_CATALOGO_MS = 60_000` (`catalogo/parametros.ts`). Os requisitos não fixam o intervalo; 60 s é escolha do projeto. A consulta usa os mesmos filtros, ordem e página; o endereço não muda. Se a página atual deixar de existir, vale a regra de sempre (volta à página 1, RN-48).
 - S7 (17/12/2026): cabeçalho (categorias), home (destaques, promoções, categorias) e catálogo (produtos e categorias, ouvinte novo) passam `atualizar` ao `useMudancasCatalogo`. Releitura que falha: catálogo avisa "Não foi possível confirmar a disponibilidade dos produtos agora. A lista abaixo pode estar desatualizada." com WhatsApp; destaques usam o aviso padrão; o menu mostra "Não foi possível atualizar as categorias. Tentar de novo"; a faixa de promoções some (preço especial não fica sem confirmação). Os seletores de categoria do catálogo e os atalhos da home seguem com a taxonomia anterior, sem aviso. A lista do painel mantém o mecanismo próprio (`ultimo` + `aria-busy`, Lote 2A) e não mudou.
+
+### 2.8 Dados da loja compartilhados (S9 — 17/12/2026)
+- `componentes/layout/ProvedorLoja.tsx`: contexto React com um `useRecurso` de `GET /api/loja`, sem biblioteca nem cache novo. Fica no `Layout` do site público, então cabeçalho, páginas (home, catálogo, produto) e rodapé leem o mesmo estado: uma solicitação por montagem do layout.
+- Navegar entre rotas públicas não desmonta o `Layout`: os dados continuam, sem nova solicitação. Recarregar a página do navegador faz uma nova.
+- Carregando, falha, indisponível e "Tentar novamente" continuam iguais; a nova tentativa de qualquer consumidor (ex.: rodapé) atualiza todos.
+- `useRecursoLoja`/`useDadosLoja` fora do provedor lançam erro de montagem em vez de pedir por conta própria. O painel não usa o `Layout` e não carrega esses dados.
 
 ## 3. STRIDE resumido (`appsec-security`)
 

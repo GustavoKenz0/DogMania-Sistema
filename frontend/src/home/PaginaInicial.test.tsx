@@ -6,6 +6,7 @@ import { avisarMudancaCatalogo } from "../sincronizacao/canalCatalogo";
 import { LOJA, erro, json, produto, simularApi } from "../testes/apiPublicaSimulada";
 import type { Tratador } from "../testes/apiPublicaSimulada";
 import { PaginaInicial } from "./PaginaInicial";
+import { ProvedorLoja } from "../componentes/layout/ProvedorLoja";
 
 function abrir(destaques: Tratador | Tratador[], loja: Tratador = () => json(200, LOJA)) {
   const api = simularApi({ "GET /api/destaques": destaques, "GET /api/loja": loja });
@@ -13,6 +14,7 @@ function abrir(destaques: Tratador | Tratador[], loja: Tratador = () => json(200
     <MemoryRouter>
       <PaginaInicial />
     </MemoryRouter>,
+    { wrapper: ProvedorLoja },
   );
   return api;
 }
@@ -147,6 +149,7 @@ describe("faixa de promoções (RN-13a, ADR-007)", () => {
       <MemoryRouter>
         <PaginaInicial />
       </MemoryRouter>,
+      { wrapper: ProvedorLoja },
     );
     return api;
   }

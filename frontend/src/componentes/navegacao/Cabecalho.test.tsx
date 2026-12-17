@@ -15,6 +15,7 @@ import {
   simularApi,
 } from "../../testes/apiPublicaSimulada";
 import { Cabecalho } from "./Cabecalho";
+import { ProvedorLoja } from "../layout/ProvedorLoja";
 
 function Endereco() {
   const local = useLocation();
@@ -51,6 +52,7 @@ function abrir(caminho = "/", categorias: unknown = CATEGORIAS) {
       </main>
       <Endereco />
     </MemoryRouter>,
+    { wrapper: ProvedorLoja },
   );
   return api;
 }
@@ -327,6 +329,7 @@ describe("cabeçalho: estados e atualização (F17)", () => {
       <MemoryRouter>
         <Cabecalho />
       </MemoryRouter>,
+      { wrapper: ProvedorLoja },
     );
     const tentar = await screen.findByRole("button", { name: "Tentar carregar as categorias de novo" });
     expect(within(navegacao()).getByRole("link", { name: "Todos" })).toHaveAttribute("href", "/catalogo");
@@ -340,6 +343,7 @@ describe("cabeçalho: estados e atualização (F17)", () => {
       <MemoryRouter>
         <Cabecalho />
       </MemoryRouter>,
+      { wrapper: ProvedorLoja },
     );
     await within(navegacao()).findByRole("link", { name: "Cães" });
     await waitFor(() => expect(screen.queryByRole("link", { name: /WhatsApp/ })).not.toBeInTheDocument());
@@ -366,6 +370,7 @@ describe("cabeçalho: estados e atualização (F17)", () => {
       <MemoryRouter>
         <Cabecalho />
       </MemoryRouter>,
+      { wrapper: ProvedorLoja },
     );
     await esperarCategorias();
     act(() => avisarMudancaCatalogo("categorias"));

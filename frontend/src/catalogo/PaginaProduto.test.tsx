@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { LOJA, erro, json, produto, simularApi } from "../testes/apiPublicaSimulada";
 import { CartaoProduto } from "./CartaoProduto";
 import { PaginaProduto } from "./PaginaProduto";
+import { ProvedorLoja } from "../componentes/layout/ProvedorLoja";
 
 const ID = produto(1).id;
 const DETALHE = {
@@ -22,6 +23,7 @@ function abrir(caminho = `/produto/${ID}`) {
         <Route path="/produto/:id" element={<PaginaProduto />} />
       </Routes>
     </MemoryRouter>,
+    { wrapper: ProvedorLoja },
   );
 }
 
@@ -36,6 +38,7 @@ describe("cartão do produto (RN-27, RN-32)", () => {
       <MemoryRouter>
         <CartaoProduto produto={{ ...produto(1, { nome: "Ração Golden", preco: "1299.90", selo: "Promoção" }) }} loja={LOJA} />
       </MemoryRouter>,
+      { wrapper: ProvedorLoja },
     );
     const cartao = screen.getByRole("article");
     expect(within(cartao).getByRole("img", { name: "Ração Golden" })).toHaveAttribute(
@@ -60,6 +63,7 @@ describe("cartão do produto (RN-27, RN-32)", () => {
       <MemoryRouter>
         <CartaoProduto produto={produto(2)} loja={null} />
       </MemoryRouter>,
+      { wrapper: ProvedorLoja },
     );
     expect(screen.queryByText("Promoção")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /WhatsApp/ })).not.toBeInTheDocument();
@@ -70,6 +74,7 @@ describe("cartão do produto (RN-27, RN-32)", () => {
       <MemoryRouter>
         <CartaoProduto produto={produto(3)} loja={LOJA} />
       </MemoryRouter>,
+      { wrapper: ProvedorLoja },
     );
     fireEvent.error(screen.getByRole("img", { name: "Produto 3" }));
     expect(screen.getByText("Imagem indisponível")).toBeInTheDocument();
