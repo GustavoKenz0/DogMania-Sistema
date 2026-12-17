@@ -82,3 +82,34 @@ export function Indisponivel({ onTentarNovamente, acoes, mensagem, descricao }: 
     </div>
   );
 }
+
+interface PropsDesatualizado {
+  mensagem?: string;
+  onTentarNovamente: () => void;
+  acoes?: ReactNode;
+}
+
+export const MENSAGEM_DESATUALIZADO =
+  "Não foi possível atualizar agora. Os dados abaixo podem estar desatualizados.";
+
+/**
+ * Releitura que falhou com dados já na tela (S7, RF-COM-04): os dados ficam, mas o aviso diz
+ * que podem estar desatualizados e oferece nova tentativa. Nunca parece confirmação.
+ */
+export function Desatualizado({
+  mensagem = MENSAGEM_DESATUALIZADO,
+  onTentarNovamente,
+  acoes,
+}: PropsDesatualizado) {
+  return (
+    <div className="aviso estado__desatualizado" role="alert">
+      <p className="estado__titulo">{mensagem}</p>
+      <div className="estado__acoes">
+        <button type="button" className="botao" onClick={onTentarNovamente}>
+          Tentar novamente
+        </button>
+        {acoes}
+      </div>
+    </div>
+  );
+}

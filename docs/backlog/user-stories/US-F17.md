@@ -34,13 +34,14 @@ Cenário: Mudança confirmada chega às outras abas (RF-COM-04)
   Quando uma tela avisa "categorias" mudou depois da confirmação do servidor
   Então a outra aba recarrega as categorias do cabeçalho uma única vez
   E enquanto relê, o menu, os destaques e a lista do catálogo atuais continuam na tela (S7)
+  E se a releitura falhar, os dados ficam com aviso de que podem estar desatualizados e nova tentativa
 
 Cenário: Catálogo aberto se atualiza sozinho (RF-COM-04, 3º critério — 17/12/2026)
   Dado o catálogo aberto com filtros, ordem e página no endereço e a aba visível
   Quando passam 60 segundos desde a última resposta
   Então os produtos são relidos com os mesmos parâmetros, o endereço não muda
   E a lista atual continua na tela até a resposta chegar
-  E uma falha mostra o aviso de disponibilidade, nunca lista vazia nem a lista antiga como atualizada
+  E uma falha mantém a lista com o aviso de disponibilidade não confirmada ("pode estar desatualizada") e "Tentar novamente", nunca lista vazia nem lista confirmada
   E com a aba oculta não há consulta; ao voltar, relê uma vez se o intervalo já passou
 ```
 

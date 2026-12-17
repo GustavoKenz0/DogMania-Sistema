@@ -31,6 +31,8 @@ import "./catalogo.css";
  * confirmada, com nova tentativa e WhatsApp; nunca parecem vazio (decisão do tech-lead, ADR-004).
  */
 const MENSAGEM_FALHA = "Não foi possível confirmar a disponibilidade dos produtos agora.";
+/** Releitura que falhou com a lista na tela: a lista fica, mas não vale como confirmada. */
+const MENSAGEM_DESATUALIZADA = `${MENSAGEM_FALHA} A lista abaixo pode estar desatualizada.`;
 
 const semResultados = (pagina: PaginaProdutos) => pagina.total === 0;
 
@@ -128,6 +130,8 @@ export function PaginaCatalogo() {
       <TelaComRecurso
         estado={comMensagemDeDisponibilidade(produtos.estado, MENSAGEM_FALHA)}
         recarregar={produtos.recarregar}
+        atualizar={produtos.atualizar}
+        mensagemDesatualizado={MENSAGEM_DESATUALIZADA}
         rotuloCarregando="Carregando produtos…"
         tituloVazio="Nenhum produto encontrado"
         descricaoVazio="Tente ajustar a busca ou escolher outra categoria."

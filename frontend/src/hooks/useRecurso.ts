@@ -1,13 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
 import { ErroApi } from "../api/cliente";
 
-/** Estados obrigatórios de toda tela (F17): erro nunca vira vazio nem sucesso. */
+/**
+ * Estados obrigatórios de toda tela (F17): erro nunca vira vazio nem sucesso confirmado.
+ * `desatualizado` marca dados de uma leitura anterior cuja releitura falhou: a tela os
+ * mantém, mas avisa que podem estar desatualizados e oferece nova tentativa.
+ */
 export type EstadoRecurso<T> =
   | { tipo: "carregando" }
-  | { tipo: "sucesso"; dados: T }
+  | { tipo: "sucesso"; dados: T; desatualizado?: FalhaAoAtualizar }
   | { tipo: "vazio" }
   | { tipo: "falha"; mensagem: string }
   | { tipo: "indisponivel" };
+
+/** Por que a releitura falhou: erro comum ou serviço fora do ar (503 ou rede). */
+export type FalhaAoAtualizar = "falha" | "indisponivel";
 
 export interface OpcoesRecurso<T> {
   /** Quando os dados contam como "vazio". Padrão: lista sem itens. */
@@ -47,8 +54,11 @@ interface Pedido {
  *
  * - `recarregar`: nova tentativa visível (volta a "carregando"), ex.: "Tentar novamente".
  * - `atualizar`: relê os mesmos dados mantendo o resultado atual na tela (S7, RF-COM-04).
- *   A resposta substitui o estado; uma falha vira "falha"/"indisponivel", nunca vazio nem
- *   os dados antigos como se fossem novos. Dependências novas voltam a "carregando".
+ *   A resposta bem-sucedida substitui o estado. Uma falha mantém os dados com
+ *   `desatualizado` (nunca como confirmados); sem dados anteriores, vira "falha" ou
+ *   "indisponivel". Dependências novas voltam a "carregando" e nunca herdam dados antigos.
+ * - Cada pedido é cancelado quando a chave muda ou a tela sai; resposta de pedido
+ *   cancelado é ignorada, então uma resposta antiga nunca sobrescreve a mais nova.
  * - `pendente`: o resultado da chave atual ainda não chegou.
  */
 export function useRecurso<T>(
@@ -65,6 +75,7 @@ export function useRecurso<T>(
   useEffect(() => {
     const controle = new AbortController();
     const chaveDoPedido = [tentativa, ...dependencias];
+    const { manterDados } = pedido;
     carregar(controle.signal).then(
       (dados) => {
         if (controle.signal.aborted) return;
@@ -74,9 +85,24 @@ export function useRecurso<T>(
         setResultado({ chave: chaveDoPedido, estado });
       },
       (erro: unknown) => {
-        if (!controle.signal.aborted) {
-          setResultado({ chave: chaveDoPedido, estado: estadoDoErro<T>(erro) });
-        }
+        if (controle.signal.aborted) return;
+        const falha = estadoDoErro<T>(erro);
+        setResultado((anterior) => {
+          // Releitura dos mesmos parâmetros que falhou: mantém os dados já exibidos, marcados.
+          const manter =
+            manterDados &&
+            anterior?.estado.tipo === "sucesso" &&
+            mesmasDependencias(anterior.chave.slice(1), chaveDoPedido.slice(1));
+          if (manter && anterior.estado.tipo === "sucesso") {
+            const desatualizado: FalhaAoAtualizar =
+              falha.tipo === "indisponivel" ? "indisponivel" : "falha";
+            return {
+              chave: chaveDoPedido,
+              estado: { tipo: "sucesso", dados: anterior.estado.dados, desatualizado },
+            };
+          }
+          return { chave: chaveDoPedido, estado: falha };
+        });
       },
     );
     return () => controle.abort();

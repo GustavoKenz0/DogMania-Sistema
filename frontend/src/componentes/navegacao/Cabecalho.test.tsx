@@ -357,6 +357,29 @@ describe("cabeçalho: estados e atualização (F17)", () => {
     expect(api.contar("GET /api/categorias")).toBe(antes + 1);
   });
 
+  it("falha ao reler as categorias mantém o menu e avisa, com nova tentativa", async () => {
+    simularApi({
+      "GET /api/categorias": [() => json(200, CATEGORIAS), () => erro(503), () => json(200, CATEGORIAS)],
+      "GET /api/loja": () => json(200, LOJA),
+    });
+    render(
+      <MemoryRouter>
+        <Cabecalho />
+      </MemoryRouter>,
+    );
+    await esperarCategorias();
+    act(() => avisarMudancaCatalogo("categorias"));
+    const tentar = await within(navegacao()).findByRole("button", {
+      name: "Não foi possível atualizar as categorias. Tentar de novo",
+    });
+    expect(within(navegacao()).getByRole("link", { name: "Cães" })).toBeInTheDocument();
+    await userEvent.click(tentar);
+    await waitFor(() =>
+      expect(within(navegacao()).queryByRole("button", { name: /Tentar de novo/ })).not.toBeInTheDocument(),
+    );
+    expect(within(navegacao()).getByRole("link", { name: "Cães" })).toBeInTheDocument();
+  });
+
   it("subcategoria de Gatos é alcançável", async () => {
     abrir();
     await esperarCategorias();

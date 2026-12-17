@@ -48,7 +48,9 @@ export function PaginaInicial() {
   const whatsapp = dadosLoja ? linkWhatsapp(dadosLoja) : null;
   const mapa = dadosLoja ? linkMapa(dadosLoja) : null;
   const rotinas = categorias.estado.tipo === "sucesso" ? rotinasDoCadastro(categorias.estado.dados) : [];
-  const itensPromocao = promocoes.estado.tipo === "sucesso" ? promocoes.estado.dados : [];
+  // Promoção sem confirmação (releitura que falhou) também some: preço especial não pode ficar velho.
+  const itensPromocao =
+    promocoes.estado.tipo === "sucesso" && !promocoes.estado.desatualizado ? promocoes.estado.dados : [];
 
   const contatoNaFalha = whatsapp ? (
     <a className="botao botao--secundario" href={whatsapp} {...EXTERNO}>
@@ -145,6 +147,7 @@ export function PaginaInicial() {
         <TelaComRecurso
           estado={destaques.estado}
           recarregar={destaques.recarregar}
+          atualizar={destaques.atualizar}
           rotuloCarregando="Carregando as novidades…"
           tituloVazio="Ainda não há novidades por aqui."
           descricaoVazio="Veja todos os produtos no catálogo."

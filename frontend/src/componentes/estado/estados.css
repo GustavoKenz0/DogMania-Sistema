@@ -5,3 +5,15 @@
   justify-content: center;
   gap: var(--espaco-3);
 }
+
+/* Dados mantidos depois de uma releitura que falhou: aviso acima dos dados (S7). */
+.estado__desatualizado {
+  display: grid;
+  gap: var(--espaco-3);
+  justify-items: start;
+  margin-block-end: var(--espaco-4);
+}
+
+.estado__desatualizado .estado__acoes {
+  justify-content: flex-start;
+}

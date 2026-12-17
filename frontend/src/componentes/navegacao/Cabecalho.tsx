@@ -67,6 +67,7 @@ export function Cabecalho() {
       <MenuCategorias
         estado={categorias.estado}
         recarregar={categorias.recarregar}
+        atualizar={categorias.atualizar}
         filtros={filtrosCatalogo}
       />
     </header>

@@ -15,6 +15,8 @@ import type { CategoriaMenu } from "./tipos";
 interface Props {
   estado: EstadoRecurso<CategoriaMenu[]>;
   recarregar: () => void;
+  /** Nova tentativa que mantém o menu atual na tela (releitura que falhou). */
+  atualizar?: () => void;
   /** Filtros do catálogo já validados pelo cabeçalho (os mesmos da busca, S8); `null` fora do catálogo. */
   filtros: FiltrosCatalogo | null;
 }
@@ -61,7 +63,7 @@ function moverFoco(painel: HTMLElement, passo: 1 | -1 | "inicio" | "fim") {
  * WAI-ARIA APG: o link da categoria sempre filtra; o botão ao lado abre as subcategorias por mouse
  * (passagem), teclado (Enter, Espaço, Seta para baixo) e toque. Fecha por Escape, clique fora ou escolha.
  */
-export function MenuCategorias({ estado, recarregar, filtros }: Props) {
+export function MenuCategorias({ estado, recarregar, atualizar, filtros }: Props) {
   const [menu, despachar] = useReducer(reduzirMenu, estadoInicialMenu);
   const raiz = useRef<HTMLDivElement>(null);
   const alternarLista = useRef<HTMLButtonElement>(null);
@@ -260,6 +262,13 @@ export function MenuCategorias({ estado, recarregar, filtros }: Props) {
               <span className="navegacao__aviso" role="status">
                 Carregando categorias…
               </span>
+            </li>
+          ) : null}
+          {estado.tipo === "sucesso" && estado.desatualizado ? (
+            <li className="navegacao__item">
+              <button type="button" className="navegacao__tentar" onClick={atualizar ?? recarregar}>
+                Não foi possível atualizar as categorias. Tentar de novo
+              </button>
             </li>
           ) : null}
           {estado.tipo === "falha" || estado.tipo === "indisponivel" ? (

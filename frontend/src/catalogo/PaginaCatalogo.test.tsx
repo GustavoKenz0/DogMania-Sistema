@@ -272,6 +272,28 @@ describe("aviso de mudança de outra aba (RF-COM-04, S7)", () => {
     expect(endereco()).toBe(`/catalogo?categoria=${CAES}`);
   });
 
+  it("falha ao reler avisa que a lista pode estar desatualizada; nova tentativa traz os dados novos", async () => {
+    api([
+      () => json(200, pagina([produto(1)])),
+      () => erro(503),
+      () => json(200, pagina([produto(1), produto(2)])),
+    ]);
+    abrir();
+    expect(await screen.findByText("1 produto encontrado")).toBeInTheDocument();
+    act(() => avisarMudancaCatalogo("produtos"));
+    const alerta = await screen.findByRole("alert");
+    expect(alerta).toHaveTextContent(
+      "Não foi possível confirmar a disponibilidade dos produtos agora. A lista abaixo pode estar desatualizada.",
+    );
+    expect(within(alerta).getByRole("link", { name: /WhatsApp/ })).toBeInTheDocument();
+    expect(screen.getByText("1 produto encontrado")).toBeInTheDocument();
+
+    await userEvent.setup().click(within(alerta).getByRole("button", { name: "Tentar novamente" }));
+    expect(screen.queryByText("Carregando produtos…")).not.toBeInTheDocument();
+    expect(await screen.findByText("2 produtos encontrados")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("aviso de categorias não relê os produtos", async () => {
     const simulada = api(() => json(200, pagina([produto(1)])));
     abrir();
@@ -332,7 +354,7 @@ describe("atualização periódica do catálogo aberto (RF-COM-04)", () => {
     expect(within(screen.getByRole("navigation", { name: "Paginação" })).getByText("Página 2 de 2")).toBeInTheDocument();
   });
 
-  it("falha ao atualizar avisa sobre a disponibilidade: nem lista vazia, nem lista antiga como atualizada", async () => {
+  it("falha ao atualizar mantém a lista com aviso de disponibilidade não confirmada, nunca lista vazia", async () => {
     api([() => json(200, pagina([produto(1)])), () => erro(500)]);
     abrir();
     expect(await screen.findByText("1 produto encontrado")).toBeInTheDocument();
@@ -341,8 +363,9 @@ describe("atualização periódica do catálogo aberto (RF-COM-04)", () => {
     passar(INTERVALO_ATUALIZACAO_CATALOGO_MS);
     const alerta = await screen.findByRole("alert");
     expect(alerta).toHaveTextContent(/disponibilidade/);
+    expect(alerta).toHaveTextContent(/pode estar desatualizada/);
     expect(screen.queryByText("Nenhum produto encontrado")).not.toBeInTheDocument();
-    expect(screen.queryByText("1 produto encontrado")).not.toBeInTheDocument();
+    expect(screen.getByText("1 produto encontrado")).toBeInTheDocument();
   });
 
   it("aba oculta não consulta; ao voltar, relê uma vez", async () => {

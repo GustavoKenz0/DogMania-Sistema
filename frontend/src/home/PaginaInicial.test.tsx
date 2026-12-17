@@ -122,10 +122,22 @@ describe("página inicial (F01)", () => {
     await waitFor(() => expect(within(secaoDestaques()).getAllByRole("article")).toHaveLength(2));
     expect(api.contar("GET /api/destaques")).toBe(2);
   });
+
+  it("falha ao reler os destaques mantém os atuais com aviso de que podem estar desatualizados", async () => {
+    abrir([() => json(200, [produto(1)]), () => erro(500), () => json(200, [produto(2), produto(1)])]);
+    await within(secaoDestaques()).findByRole("article");
+    act(() => avisarMudancaCatalogo("produtos"));
+    const alerta = await within(secaoDestaques()).findByRole("alert");
+    expect(alerta).toHaveTextContent(/podem estar desatualizados/);
+    expect(within(secaoDestaques()).getAllByRole("article")).toHaveLength(1);
+    await userEvent.click(within(alerta).getByRole("button", { name: "Tentar novamente" }));
+    await waitFor(() => expect(within(secaoDestaques()).getAllByRole("article")).toHaveLength(2));
+    expect(within(secaoDestaques()).queryByRole("alert")).not.toBeInTheDocument();
+  });
 });
 
 describe("faixa de promoções (RN-13a, ADR-007)", () => {
-  function abrirComPromocoes(promocoes: Tratador) {
+  function abrirComPromocoes(promocoes: Tratador | Tratador[]) {
     const api = simularApi({
       "GET /api/destaques": () => json(200, [produto(1)]),
       "GET /api/loja": () => json(200, LOJA),
@@ -151,6 +163,17 @@ describe("faixa de promoções (RN-13a, ADR-007)", () => {
       "/catalogo?promocao=1",
     );
     expect(api.chamadas.some((c) => c.startsWith("GET /api/produtos?promocao=true&tamanho=4"))).toBe(true);
+  });
+
+  it("falha ao reler as promoções tira a faixa (não mostra promoção sem confirmar)", async () => {
+    const itens = [produto(11, { selo: "Promoção" })];
+    abrirComPromocoes([
+      () => json(200, { itens, total: 1, pagina: 1, tamanho: 4, total_paginas: 1 }),
+      () => erro(503),
+    ]);
+    await screen.findByRole("region", { name: "Promoções" });
+    act(() => avisarMudancaCatalogo("produtos"));
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Promoções" })).not.toBeInTheDocument());
   });
 
   it("sem promoções ou com falha, a faixa não aparece e a home continua", async () => {

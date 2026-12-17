@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import type { EstadoRecurso } from "../../hooks/useRecurso";
-import { Carregando, Falha, Indisponivel, Vazio } from "./EstadosDaTela";
+import { Carregando, Desatualizado, Falha, Indisponivel, Vazio } from "./EstadosDaTela";
 
 interface Props<T> {
   estado: EstadoRecurso<T>;
   recarregar: () => void;
+  /** Nova tentativa que mantém os dados na tela (`useRecurso.atualizar`). Sem ela, usa `recarregar`. */
+  atualizar?: () => void;
   rotuloCarregando?: string;
   tituloVazio: string;
   descricaoVazio?: string;
@@ -13,6 +15,8 @@ interface Props<T> {
   /** Texto próprio do "indisponível" (ex.: painel, sem citar o WhatsApp). Padrão: site público. */
   mensagemIndisponivel?: string;
   descricaoIndisponivel?: string;
+  /** Texto do aviso de dados possivelmente desatualizados (releitura que falhou). */
+  mensagemDesatualizado?: string;
   children: (dados: T) => ReactNode;
 }
 
@@ -20,12 +24,14 @@ interface Props<T> {
 export function TelaComRecurso<T>({
   estado,
   recarregar,
+  atualizar,
   rotuloCarregando,
   tituloVazio,
   descricaoVazio,
   acoesFalha,
   mensagemIndisponivel,
   descricaoIndisponivel,
+  mensagemDesatualizado,
   children,
 }: Props<T>) {
   switch (estado.tipo) {
@@ -45,6 +51,17 @@ export function TelaComRecurso<T>({
         />
       );
     case "sucesso":
-      return <>{children(estado.dados)}</>;
+      return (
+        <>
+          {estado.desatualizado ? (
+            <Desatualizado
+              mensagem={mensagemDesatualizado}
+              onTentarNovamente={atualizar ?? recarregar}
+              acoes={acoesFalha}
+            />
+          ) : null}
+          {children(estado.dados)}
+        </>
+      );
   }
 }
