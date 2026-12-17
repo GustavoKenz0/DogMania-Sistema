@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { CategoriasDesatualizadas } from "../componentes/estado/EstadosDaTela";
 import { TelaComRecurso } from "../componentes/estado/TelaComRecurso";
 import { LIMITE_BUSCA, lerFiltros, validarFiltros } from "../componentes/navegacao/filtrosCatalogo";
 import type { FiltrosCatalogo } from "../componentes/navegacao/filtrosCatalogo";
@@ -120,6 +121,11 @@ export function PaginaCatalogo() {
         <FiltrosDoCatalogo
           filtros={filtros}
           categorias={categorias}
+          desatualizadas={
+            taxonomia.estado.tipo === "sucesso" && Boolean(taxonomia.estado.desatualizado)
+          }
+          relendo={taxonomia.pendente}
+          tentarDeNovo={taxonomia.atualizar}
           aoMudar={(novos) => irPara(novos, ordem)}
         />
         <SeletorOrdem ordem={ordem} aoMudar={(nova) => irPara(filtros, nova)} />
@@ -159,11 +165,22 @@ export function PaginaCatalogo() {
 interface PropsFiltros {
   filtros: FiltrosCatalogo;
   categorias: CategoriaMenu[] | null;
+  /** Releitura das categorias falhou: os filtros seguem com a lista anterior, com aviso (§2.8). */
+  desatualizadas: boolean;
+  relendo: boolean;
+  tentarDeNovo: () => void;
   aoMudar: (filtros: FiltrosCatalogo) => void;
 }
 
 /** Busca + categoria + subcategoria (RN-23 a RN-26). Trocar qualquer um volta à página 1. */
-function FiltrosDoCatalogo({ filtros, categorias, aoMudar }: PropsFiltros) {
+function FiltrosDoCatalogo({
+  filtros,
+  categorias,
+  desatualizadas,
+  relendo,
+  tentarDeNovo,
+  aoMudar,
+}: PropsFiltros) {
   const atual = useMemo(
     () => categorias?.find((c) => c.id === filtros.categoria) ?? null,
     [categorias, filtros.categoria],
@@ -217,6 +234,13 @@ function FiltrosDoCatalogo({ filtros, categorias, aoMudar }: PropsFiltros) {
             </label>
           ) : null}
         </div>
+      ) : null}
+      {desatualizadas ? (
+        <CategoriasDesatualizadas
+          consequencia="As opções podem estar desatualizadas."
+          onTentarNovamente={tentarDeNovo}
+          relendo={relendo}
+        />
       ) : null}
       <label className="catalogo__promocao">
         <input

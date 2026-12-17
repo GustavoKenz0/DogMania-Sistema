@@ -113,3 +113,39 @@ export function Desatualizado({
     </div>
   );
 }
+
+interface PropsCategoriasDesatualizadas {
+  /** O que pode estar velho, com a concordância certa (ex.: "As opções podem estar desatualizadas."). */
+  consequencia: string;
+  onTentarNovamente: () => void;
+  /** Releitura em andamento: o botão fica (com o foco), mas não aceita outro clique. */
+  relendo: boolean;
+}
+
+/**
+ * Releitura de categorias que falhou com dados na tela (ADR-006 §2.8). Discreto: `role=status`
+ * (polite), anunciado uma vez ao aparecer. Enquanto a falha continuar, o mesmo elemento fica
+ * no lugar e não é anunciado de novo; some quando uma releitura dá certo.
+ */
+export function CategoriasDesatualizadas({
+  consequencia,
+  onTentarNovamente,
+  relendo,
+}: PropsCategoriasDesatualizadas) {
+  return (
+    <div className="aviso estado__categorias-desatualizadas" role="status">
+      <p>{`Não foi possível atualizar as categorias. ${consequencia}`}</p>
+      <button
+        type="button"
+        className="botao botao--secundario"
+        aria-label="Tentar atualizar as categorias de novo"
+        aria-disabled={relendo || undefined}
+        onClick={() => {
+          if (!relendo) onTentarNovamente();
+        }}
+      >
+        Tentar de novo
+      </button>
+    </div>
+  );
+}

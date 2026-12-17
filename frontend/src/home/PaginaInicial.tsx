@@ -7,6 +7,7 @@ import { useRecursoLoja } from "../componentes/layout/ProvedorLoja";
 import { listarCategorias } from "../componentes/navegacao/navegacaoApi";
 import { CAMINHO_CATALOGO, urlCatalogo } from "../componentes/navegacao/filtrosCatalogo";
 import type { CategoriaMenu } from "../componentes/navegacao/tipos";
+import { CategoriasDesatualizadas } from "../componentes/estado/EstadosDaTela";
 import { TelaComRecurso } from "../componentes/estado/TelaComRecurso";
 import { useRecurso } from "../hooks/useRecurso";
 import { useMudancasCatalogo } from "../sincronizacao/useMudancasCatalogo";
@@ -198,6 +199,13 @@ export function PaginaInicial() {
           <h2 id="titulo-rotinas" className="home__titulo-secao">
             Um cuidado para cada rotina.
           </h2>
+          {categorias.estado.tipo === "sucesso" && categorias.estado.desatualizado ? (
+            <CategoriasDesatualizadas
+              consequencia="Os atalhos podem estar desatualizados."
+              onTentarNovamente={categorias.atualizar}
+              relendo={categorias.pendente}
+            />
+          ) : null}
           <ul className="rotinas">
             {rotinas.map(({ categoria, desenho, texto, fundo }) => (
               <li key={categoria.id}>

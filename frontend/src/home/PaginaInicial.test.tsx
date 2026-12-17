@@ -185,3 +185,63 @@ describe("faixa de promoções (RN-13a, ADR-007)", () => {
     expect(screen.queryByRole("region", { name: "Promoções" })).not.toBeInTheDocument();
   });
 });
+
+describe("atalhos de categoria desatualizados (ADR-006 §2.8)", () => {
+  const AVISO = "Não foi possível atualizar as categorias. Os atalhos podem estar desatualizados.";
+  const CATEGORIAS_ROTINA = [
+    { id: "c-racoes", nome: "Rações", subcategorias: [] },
+    { id: "c-brinquedos", nome: "Brinquedos", subcategorias: [] },
+  ];
+  const secaoRotinas = () => screen.getByRole("region", { name: "Um cuidado para cada rotina." });
+
+  function abrirComCategorias(categorias: Tratador | Tratador[]) {
+    const api = simularApi({
+      "GET /api/destaques": () => json(200, [produto(1)]),
+      "GET /api/loja": () => json(200, LOJA),
+      "GET /api/categorias": categorias,
+    });
+    render(
+      <MemoryRouter>
+        <PaginaInicial />
+      </MemoryRouter>,
+      { wrapper: ProvedorLoja },
+    );
+    return api;
+  }
+
+  it("carga inicial sem dados não mostra atalhos nem aviso", async () => {
+    abrirComCategorias(() => erro(503));
+    await within(secaoDestaques()).findByRole("article");
+    expect(screen.queryByRole("region", { name: "Um cuidado para cada rotina." })).not.toBeInTheDocument();
+    expect(screen.queryByText(AVISO)).not.toBeInTheDocument();
+  });
+
+  it("enquanto relê, mantém os atalhos sem aviso", async () => {
+    abrirComCategorias([() => json(200, CATEGORIAS_ROTINA), () => new Promise<Response>(() => {})]);
+    await screen.findByRole("region", { name: "Um cuidado para cada rotina." });
+    expect(within(secaoRotinas()).getByRole("link", { name: /Rações/ })).toBeInTheDocument();
+    act(() => avisarMudancaCatalogo("categorias"));
+    expect(within(secaoRotinas()).getByRole("link", { name: /Brinquedos/ })).toBeInTheDocument();
+    expect(screen.queryByText(AVISO)).not.toBeInTheDocument();
+  });
+
+  it("falha com dados anteriores avisa; os atalhos continuam; nova tentativa com sucesso limpa", async () => {
+    const api = abrirComCategorias([
+      () => json(200, CATEGORIAS_ROTINA),
+      () => erro(500),
+      () => json(200, CATEGORIAS_ROTINA),
+    ]);
+    await screen.findByRole("region", { name: "Um cuidado para cada rotina." });
+    act(() => avisarMudancaCatalogo("categorias"));
+    const texto = await within(secaoRotinas()).findByText(AVISO);
+    expect(texto.closest("[role=status]")).not.toBeNull();
+    expect(within(secaoRotinas()).getByRole("link", { name: /Rações/ })).toHaveAttribute(
+      "href",
+      "/catalogo?categoria=c-racoes",
+    );
+    await userEvent.click(within(secaoRotinas()).getByRole("button", { name: "Tentar atualizar as categorias de novo" }));
+    await waitFor(() => expect(screen.queryByText(AVISO)).not.toBeInTheDocument());
+    expect(api.contar("GET /api/categorias")).toBe(3);
+    expect(within(secaoRotinas()).getByRole("link", { name: /Rações/ })).toBeInTheDocument();
+  });
+});

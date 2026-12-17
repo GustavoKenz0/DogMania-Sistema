@@ -41,7 +41,10 @@ function abrir(caminho = "/catalogo") {
   );
 }
 
-function api(produtos: Tratador | Tratador[], categorias: Tratador = () => json(200, CATEGORIAS)) {
+function api(
+  produtos: Tratador | Tratador[],
+  categorias: Tratador | Tratador[] = () => json(200, CATEGORIAS),
+) {
   return simularApi({
     "GET /api/produtos": produtos,
     "GET /api/categorias": categorias,
@@ -303,6 +306,72 @@ describe("aviso de mudança de outra aba (RF-COM-04, S7)", () => {
     act(() => avisarMudancaCatalogo("categorias"));
     await waitFor(() => expect(simulada.contar("GET /api/categorias")).toBe(2));
     expect(pedidosDeProdutos(simulada.chamadas)).toHaveLength(1);
+  });
+});
+
+describe("categorias desatualizadas nos filtros (ADR-006 §2.8)", () => {
+  const AVISO = "Não foi possível atualizar as categorias. As opções podem estar desatualizadas.";
+  const seletorCategoria = () => screen.getByRole("combobox", { name: "Categoria" });
+
+  async function abrirComCategorias(categorias: Tratador[]) {
+    const simulada = api(() => json(200, pagina([produto(1)])), categorias);
+    abrir();
+    expect(await screen.findByRole("option", { name: "Cães" })).toBeInTheDocument();
+    return simulada;
+  }
+
+  it("carga inicial sem dados não mostra o aviso de desatualizado", async () => {
+    api(() => json(200, pagina([produto(1)])), () => erro(503));
+    abrir();
+    expect(await screen.findByText("1 produto encontrado")).toBeInTheDocument();
+    expect(screen.queryByText(AVISO)).not.toBeInTheDocument();
+  });
+
+  it("enquanto relê, mantém as categorias e não mostra aviso", async () => {
+    let liberar: (resposta: Response) => void = () => undefined;
+    await abrirComCategorias([
+      () => json(200, CATEGORIAS),
+      () => new Promise<Response>((resolver) => (liberar = resolver)),
+    ]);
+    act(() => avisarMudancaCatalogo("categorias"));
+    expect(seletorCategoria()).toBeEnabled();
+    expect(screen.getByRole("option", { name: "Cães" })).toBeInTheDocument();
+    expect(screen.queryByText(AVISO)).not.toBeInTheDocument();
+    liberar(json(200, CATEGORIAS));
+  });
+
+  it("falha com dados anteriores avisa sem travar os filtros", async () => {
+    await abrirComCategorias([() => json(200, CATEGORIAS), () => erro(503)]);
+    act(() => avisarMudancaCatalogo("categorias"));
+    expect(await screen.findByText(AVISO)).toBeInTheDocument();
+    expect(screen.getByText(AVISO).closest("[role=status]")).not.toBeNull();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await userEvent.setup().selectOptions(seletorCategoria(), "Gatos");
+    await waitFor(() => expect(endereco()).toBe(`/catalogo?categoria=${GATOS}`));
+  });
+
+  it("nova tentativa com sucesso limpa o aviso; falha repetida não recria o aviso", async () => {
+    const simulada = await abrirComCategorias([
+      () => json(200, CATEGORIAS),
+      () => erro(500),
+      () => erro(500),
+      () => json(200, CATEGORIAS),
+    ]);
+    act(() => avisarMudancaCatalogo("categorias"));
+    const texto = await screen.findByText(AVISO);
+    const usuario = userEvent.setup();
+    const tentar = screen.getByRole("button", { name: "Tentar atualizar as categorias de novo" });
+
+    await usuario.click(tentar);
+    await waitFor(() => expect(simulada.contar("GET /api/categorias")).toBe(3));
+    // Mesma falha: o mesmo elemento continua (não é anunciado de novo).
+    await waitFor(() => expect(tentar).not.toHaveAttribute("aria-disabled"));
+    expect(screen.getByText(AVISO)).toBe(texto);
+
+    await usuario.click(tentar);
+    await waitFor(() => expect(screen.queryByText(AVISO)).not.toBeInTheDocument());
+    expect(simulada.contar("GET /api/categorias")).toBe(4);
+    expect(seletorCategoria()).toBeEnabled();
   });
 });
 
