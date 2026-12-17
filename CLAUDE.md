@@ -12,6 +12,31 @@ Leia antes de qualquer trabalho neste repositório:
 
 História com BDD em 4 dimensões → DoR (`tech-lead` + `appsec-security`) → testes falhando (`qa-sdet`) → implementação (dev do lote) → revisão (`code-reviewer`) → auditoria de DoD (`quality-auditor`) → commit e push na `main`.
 
+## Skills de processo (plugin `agent-skills`)
+
+Os papéis da squad (`.agents/skills/`) dizem **quem** atua e **quais regras do projeto** valem. As skills do plugin `agent-skills` dizem **como** executar cada etapa, com verificação. Use as duas juntas. Em conflito, valem este arquivo, `.agents/rules/` e `docs/regras-de-negocio.md`.
+
+O agente principal orquestra o lote sozinho: ao receber "implementa o Fxx" (ou um bug, uma revisão), ele segue o fluxo abaixo, carrega as skills de cada etapa e dispara os subagentes, sem que o Kenzo precise chamar cada um. Ele pausa só para o Kenzo aprovar o plano do lote, decidir algo fora das regras de negócio ou autorizar deploy.
+
+| Etapa do lote | Papel da squad | Skills / agentes do `agent-skills` |
+|---|---|---|
+| História BDD | `product-owner`, `requirements-engineering`, `technical-writing` | `interview-me` (se o requisito estiver vago), `spec-driven-development` |
+| DoR | `tech-lead`, `appsec-security` | `api-and-interface-design` (contrato OpenAPI), `documentation-and-adrs`, `security-and-hardening`, `planning-and-task-breakdown` |
+| Testes falhando | `qa-sdet` | `test-driven-development` (pytest no backend; vitest e Playwright no frontend) |
+| Implementação | dev do lote | `incremental-implementation`, `source-driven-development` (FastAPI, SQLAlchemy, React); no frontend, `frontend-ui-engineering` |
+| Bug ou teste quebrado | dev do lote + `qa-sdet` | `debugging-and-error-recovery` (todo bug ganha teste que o reproduz) |
+| Revisão | `code-reviewer` | subagente `agent-skills:code-reviewer` com o checklist de POO/SOLID/hexagonal do papel; `code-simplification` se houver complexidade |
+| Auditoria de DoD | `quality-auditor` | subagentes `code-reviewer`, `security-auditor` e `test-engineer` em paralelo (padrão do `/agent-skills:ship`); o `quality-auditor` confere a rastreabilidade e emite o laudo |
+| Telas do site | `product-design` | `accessibility-auditor` (`/agent-skills:a11y`), `web-performance-auditor` (`/agent-skills:webperf`) quando a mudança toca UI |
+| Commit e push | dev do lote | `git-workflow-and-versioning` (commits atômicos direto na `main`) |
+| CI, deploy, monitoramento | `devops-sre` | `ci-cd-and-automation`, `observability-and-instrumentation`, `shipping-and-launch` |
+
+Regras do uso das skills:
+- Os nomes `/ship` e `/review` colidem com comandos nativos: use `/agent-skills:ship` e `/agent-skills:review`.
+- O `/agent-skills:ship` só produz go/no-go. Deploy em produção continua dependendo do ok explícito do Kenzo.
+- Subagentes não chamam subagentes: quem dispara e junta os relatórios é o agente principal.
+- Os exemplos das skills são em TypeScript ou genéricos. Aplique-os com a stack e a arquitetura hexagonal do projeto (ADR-001).
+
 ## Branches e publicação
 
 - Trabalhe direto na `main` e faça push nela (decisão do Kenzo, 15/12/2026). Não crie branches nem PRs, a menos que o Kenzo peça. Esta regra prevalece sobre a de `feature/*` em `.agents/rules/agent_orchestration.md`.
