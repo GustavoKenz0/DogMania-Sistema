@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ErroApi } from "../api/cliente";
+import { Icone } from "../componentes/icones/Icone";
 import { Campo } from "./Campo";
 import { emailValido, entrar } from "./sessaoApi";
 import type { SessaoAdmin } from "./sessaoApi";
@@ -59,55 +60,95 @@ export function TelaLogin({ aviso, aoEntrar }: Props) {
   }
 
   return (
-    <section className="cartao-acesso" aria-labelledby="titulo-login">
-      <h1 id="titulo-login">Entrar no painel</h1>
-      {aviso ? (
-        <p className="aviso" role="status">
-          {aviso}
+    <div className="acesso">
+      {/* Lado azul do login do site anterior; texto de apoio, sem ações. */}
+      <div className="acesso__lado">
+        <p className="acesso__marca">
+          Dogmania<span>.</span> <small>Pet Shop</small>
         </p>
-      ) : null}
-      <form className="formulario" onSubmit={enviar} noValidate>
-        <Campo
-          rotulo="E-mail"
-          type="email"
-          name="email"
-          autoComplete="username"
-          inputMode="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          erro={erros.email}
-        />
-        <Campo
-          rotulo="Senha"
-          type={mostrarSenha ? "text" : "password"}
-          name="senha"
-          autoComplete="current-password"
-          value={senha}
-          onChange={(e) => setSenha(e.target.value)}
-          erro={erros.senha}
-          acessorio={
-            <button
-              type="button"
-              className="botao botao--secundario"
-              aria-pressed={mostrarSenha}
-              onClick={() => setMostrarSenha((v) => !v)}
-            >
-              Mostrar senha
-            </button>
-          }
-        />
-        {falha ? (
-          <p className="mensagem-erro" role="alert">
-            {falha}
+        <div>
+          <p className="acesso__chamada">
+            Sua loja organizada.
+            <br />
+            Seu catálogo atualizado.
+          </p>
+          <p className="acesso__texto">
+            Um espaço para cadastrar produtos, ajustar preços e cuidar do que
+            aparece para seus clientes.
+          </p>
+        </div>
+        <p className="acesso__rodape">
+          Acesso exclusivo para a equipe Dogmania
+        </p>
+      </div>
+      <section
+        className="cartao-acesso cartao-acesso--login"
+        aria-labelledby="titulo-login"
+      >
+        <span className="cartao-acesso__icone">
+          <Icone nome="escudo" tamanho={28} />
+        </span>
+        <p className="sobretitulo">Painel da loja</p>
+        <h1 id="titulo-login">Entrar no painel</h1>
+        <p className="cartao-acesso__apoio">
+          Entre com o e-mail e a senha fornecidos pela administração.
+        </p>
+        {aviso ? (
+          <p className="aviso" role="status">
+            {aviso}
           </p>
         ) : null}
-        <button type="submit" className="botao" disabled={enviando}>
-          {enviando ? "Entrando…" : "Entrar"}
-        </button>
-      </form>
-      <p>
-        <Link to="/dogmania-painel/recuperar-senha">Esqueci minha senha</Link>
-      </p>
-    </section>
+        <form className="formulario" onSubmit={enviar} noValidate>
+          <Campo
+            rotulo="E-mail"
+            type="email"
+            name="email"
+            autoComplete="username"
+            inputMode="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            erro={erros.email}
+          />
+          <Campo
+            rotulo="Senha"
+            type={mostrarSenha ? "text" : "password"}
+            name="senha"
+            autoComplete="current-password"
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+            erro={erros.senha}
+            acessorio={
+              <button
+                type="button"
+                className="botao botao--secundario campo__mostrar"
+                aria-pressed={mostrarSenha}
+                onClick={() => setMostrarSenha((v) => !v)}
+              >
+                Mostrar senha
+              </button>
+            }
+          />
+          {falha ? (
+            <p className="mensagem-erro" role="alert">
+              {falha}
+            </p>
+          ) : null}
+          <button
+            type="submit"
+            className="botao cartao-acesso__entrar"
+            disabled={enviando}
+          >
+            {enviando ? "Entrando…" : "Entrar"}
+          </button>
+        </form>
+        <p>
+          <Link to="/dogmania-painel/recuperar-senha">Esqueci minha senha</Link>
+        </p>
+        <Link to="/" className="cartao-acesso__voltar">
+          <Icone nome="anterior" tamanho={16} />
+          Voltar para a loja
+        </Link>
+      </section>
+    </div>
   );
 }

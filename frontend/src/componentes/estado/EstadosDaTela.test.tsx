@@ -40,4 +40,18 @@ describe("estados de tela (F17)", () => {
     render(<Indisponivel onTentarNovamente={vi.fn()} acoes={contato} />);
     expect(screen.getByRole("link", { name: "Falar com a loja" })).toBeInTheDocument();
   });
+
+  it("indisponível aceita mensagem própria (painel), sem o texto do site público", () => {
+    render(
+      <Indisponivel
+        onTentarNovamente={vi.fn()}
+        mensagem="O servidor do painel não respondeu agora."
+        descricao="Tente de novo em instantes."
+      />,
+    );
+    const alerta = screen.getByRole("alert");
+    expect(alerta).toHaveTextContent("O servidor do painel não respondeu agora.");
+    expect(alerta).toHaveTextContent("Tente de novo em instantes.");
+    expect(alerta).not.toHaveTextContent(/WhatsApp|fora do ar/);
+  });
 });

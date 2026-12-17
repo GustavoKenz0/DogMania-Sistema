@@ -1,0 +1,117 @@
+import { describe, expect, it } from "vitest";
+import {
+  TAMANHO_MAXIMO_IMAGEM,
+  formatarTamanho,
+  lerComoDataUrl,
+  urlSeguraParaPrevia,
+  verificarArquivoImagem,
+} from "./imagem";
+
+/** F13 — filtro da tela antes do envio. O servidor revalida pelo conteúdo (ADR-001). */
+const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d];
+const JPEG = [0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46, 0, 1];
+const WEBP = [0x52, 0x49, 0x46, 0x46, 0x24, 0, 0, 0, 0x57, 0x45, 0x42, 0x50];
+const GIF = [0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 1, 0, 1, 0, 0, 0];
+const HTML = [...new TextEncoder().encode("<html><script>")];
+
+function arquivo(nome: string, tipo: string, inicio: number[], tamanho = inicio.length): File {
+  const bytes = new Uint8Array(tamanho);
+  bytes.set(inicio.slice(0, tamanho));
+  return new File([bytes], nome, { type: tipo });
+}
+
+describe("verificarArquivoImagem (RN-14)", () => {
+  it("o limite é 5 MB (5 × 1024 × 1024 bytes)", () => {
+    expect(TAMANHO_MAXIMO_IMAGEM).toBe(5 * 1024 * 1024);
+  });
+
+  it.each([
+    ["racao.png", "image/png", PNG],
+    ["racao.jpg", "image/jpeg", JPEG],
+    ["racao.JPEG", "image/jpeg", JPEG],
+    ["racao.webp", "image/webp", WEBP],
+    ["sem-tipo.png", "", PNG],
+    ["sem-tipo.jpg", "", JPEG],
+    ["foto.jpg", "image/jpg", JPEG],
+    ["foto.jpg", "image/pjpeg", JPEG],
+  ])("aceita %s", async (nome, tipo, inicio) => {
+    expect(await verificarArquivoImagem(arquivo(nome, tipo, inicio))).toBeUndefined();
+  });
+
+  it("aceita exatamente 5 MB", async () => {
+    const f = arquivo("grande.png", "image/png", PNG, TAMANHO_MAXIMO_IMAGEM);
+    expect(await verificarArquivoImagem(f)).toBeUndefined();
+  });
+
+  it("recusa 5 MB + 1 byte", async () => {
+    const f = arquivo("grande.png", "image/png", PNG, TAMANHO_MAXIMO_IMAGEM + 1);
+    expect(await verificarArquivoImagem(f)).toBe("O arquivo passa de 5 MB. Escolha uma imagem menor.");
+  });
+
+  it("recusa arquivo vazio", async () => {
+    const f = new File([], "vazio.png", { type: "image/png" });
+    expect(await verificarArquivoImagem(f)).toBe("O arquivo está vazio.");
+  });
+
+  it.each([
+    ["anima.gif", "image/gif", GIF],
+    ["vetor.svg", "image/svg+xml", [...new TextEncoder().encode("<svg onload=")]],
+    ["doc.pdf", "application/pdf", [0x25, 0x50, 0x44, 0x46]],
+    ["trocado.gif", "image/png", PNG],
+    ["sem-tipo.gif", "", GIF],
+    ["tipo-png-ext-jpg.jpg", "image/png", PNG],
+  ])("recusa tipo ou extensão fora da lista: %s", async (nome, tipo, inicio) => {
+    expect(await verificarArquivoImagem(arquivo(nome, tipo, inicio))).toBe(
+      "Use uma imagem JPG, PNG ou WebP.",
+    );
+  });
+
+  it.each([
+    ["pagina.png", "image/png", HTML],
+    ["sem-tipo-html.png", "", HTML],
+    ["gif.png", "image/png", GIF],
+    ["png-como-jpg.jpg", "image/jpeg", PNG],
+    ["riff-nao-webp.webp", "image/webp", [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x41, 0x56, 0x49, 0x20]],
+  ])("recusa conteúdo que não bate com o tipo: %s", async (nome, tipo, inicio) => {
+    expect(await verificarArquivoImagem(arquivo(nome, tipo, inicio))).toBe(
+      "O conteúdo do arquivo não é uma imagem JPG, PNG ou WebP válida.",
+    );
+  });
+});
+
+describe("urlSeguraParaPrevia (só https: ou caminho da própria loja vira src)", () => {
+  it.each([
+    ["https://cdn.exemplo.com/a.jpg", "https://cdn.exemplo.com/a.jpg"],
+    ["/imagens/produtos/abc.webp", "/imagens/produtos/abc.webp"],
+  ])("aceita %s", (url, esperado) => {
+    expect(urlSeguraParaPrevia(url)).toBe(esperado);
+  });
+
+  it.each([
+    "http://cdn.exemplo.com/a.jpg",
+    "javascript:alert(1)",
+    "data:image/svg+xml,<svg onload=alert(1)>",
+    "//evil.example/a.jpg",
+    "/\\evil.example/a.jpg",
+    "imagens/a.webp",
+    "",
+    "https://",
+    "https://usuario:senha@cdn.exemplo.com/a.jpg",
+    "https://cdn.exemplo.com\\a.jpg",
+  ])("recusa %j", (url) => {
+    expect(urlSeguraParaPrevia(url)).toBeNull();
+  });
+});
+
+describe("prévia local", () => {
+  it("lê o arquivo como data: do tipo validado (CSP img-src permite data:, não blob:)", async () => {
+    const url = await lerComoDataUrl(arquivo("racao.png", "image/png", PNG));
+    expect(url.startsWith("data:image/png;base64,")).toBe(true);
+  });
+
+  it("formata o tamanho para a tela", () => {
+    expect(formatarTamanho(512)).toBe("512 bytes");
+    expect(formatarTamanho(300 * 1024)).toBe("300 KB");
+    expect(formatarTamanho(Math.round(1.5 * 1024 * 1024))).toBe("1,5 MB");
+  });
+});

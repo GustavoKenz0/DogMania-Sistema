@@ -131,23 +131,23 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 
 ## F08 — Painel e lista administrativa
 
-**Na referência:** Implementada. **Nova construção:** pendente.
+**Na referência:** Implementada. **Nova construção:** frontend pronto; backend pendente (16/12/2026).
 
 **Prompt:** Lista ativa e inativa com imagem, nome, categoria, preço, estado e contagens. Buscar nome/categoria, filtrar Todos/À venda/Sem estoque, sem gravar mudanças. Ações claras para editar, estado e excluir. Informar carregando, vazio, erro e nova tentativa; só mostrar atualização confirmada.
 
 **Testes exigidos:** Unitário: contagens e filtros. Caixa preta: busca, estados, vazio e erro. Caixa branca: combinações e falhas de consulta. Integração: reflexo das operações CRUD. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
 
 **Checklist da reconstrução**
-- [ ] Implementar e revisar
-- [ ] Testar unitariamente
-- [ ] Testar em caixa preta
+- [ ] Implementar e revisar (frontend implementado e autorrevisado; backend pendente)
+- [ ] Testar unitariamente (frontend verificado com Vitest; backend pendente)
+- [ ] Testar em caixa preta (frontend: E2E com API simulada; falta contra o backend)
 - [ ] Testar em caixa branca
 - [ ] Executar integração e regressão
 - [ ] Confirmar critérios e registrar resultado
 
 ## F09 — Cadastro e validação de produto
 
-**Na referência:** Implementada; limites de texto mudam. **Nova construção:** pendente.
+**Na referência:** Implementada; limites de texto mudam. **Nova construção:** frontend pronto; backend pendente (16/12/2026). Tela `/dogmania-painel/produtos/novo` ([US-F09](backlog/user-stories/US-F09.md)) feita contra o contrato `POST /api/admin/produtos` com respostas simuladas: validação igual à do servidor, erro 422 no campo, `Idempotency-Key` única por tentativa e reaproveitada em reenvio, botão travado durante o envio (Vitest e E2E `produto-formulario.spec.ts`). Falta a rota no servidor (hoje 501), com idempotência e auditoria.
 
 **Prompt:** Cadastro exige nome, descrição, preço positivo até 2 casas, categoria e imagem; subcategoria/selo opcionais; disponibilidade default À venda. Validar antes de gravar, mostrar erro por campo, limpar espaços de borda e evitar duplo envio. Falha conserva formulário; sucesso só após confirmação. Limites únicos na tela e no serviço: preço até R$ 500.000,00, descrição até 5.000 caracteres e selo até 30 (RN-07, RN-08, RN-13).
 
@@ -163,7 +163,7 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 
 ## F10 — Edição de produto
 
-**Na referência:** Implementada. **Nova construção:** pendente.
+**Na referência:** Implementada. **Nova construção:** frontend pronto; backend pendente (16/12/2026). Tela `/dogmania-painel/produtos/:id/editar` ([US-F10](backlog/user-stories/US-F10.md)) contra `GET`/`PUT /api/admin/produtos/{id}` simulados: envia o produto inteiro (disponibilidade e selo atuais incluídos), mostra e preserva a subcategoria legada, 404 → "Produto não encontrado". Lacuna de contrato: não há como pedir a remoção da subcategoria legada sem escolher outra (precisa de ADR).
 
 **Prompt:** Abrir com dados atuais, validar como cadastro e permitir alteração. Cancelar descarta somente não salvos; valor legado de subcategoria é preservado. Omissão de campo opcional não apaga dado por acidente. Erro conserva cadastro anterior e formulário; sucesso atualiza lista/catálogo.
 
@@ -179,39 +179,39 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 
 ## F11 — Disponibilidade e estoque
 
-**Na referência:** Implementada, somente binário. **Nova construção:** pendente.
+**Na referência:** Implementada, somente binário. **Nova construção:** frontend pronto; backend pendente (16/12/2026).
 
 **Prompt:** Permitir À venda/Sem estoque sem apagar. Sem estoque mantém cadastro admin, mas some de todo o site público: home, busca, relacionados e detalhe, que mostra "produto não encontrado" (RN-19). Reativar permite voltar ao catálogo. Só confirmar estado após sucesso; não inventar quantidade/reserva/reposição.
 
 **Testes exigidos:** Unitário: transições de estado. Caixa preta: desativar/reativar no painel e páginas públicas. Caixa branca: item ausente, falha e repetição. Integração: todas as consultas. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
 
 **Checklist da reconstrução**
-- [ ] Implementar e revisar
-- [ ] Testar unitariamente
-- [ ] Testar em caixa preta
+- [ ] Implementar e revisar (frontend implementado e autorrevisado; backend pendente)
+- [ ] Testar unitariamente (frontend verificado com Vitest; backend pendente)
+- [ ] Testar em caixa preta (frontend: E2E com API simulada; falta contra o backend)
 - [ ] Testar em caixa branca
 - [ ] Executar integração e regressão
 - [ ] Confirmar critérios e registrar resultado
 
 ## F12 — Exclusão
 
-**Na referência:** Implementada, definitiva (decisão mantida). **Nova construção:** pendente.
+**Na referência:** Implementada, definitiva (decisão mantida). **Nova construção:** frontend pronto; backend pendente (16/12/2026).
 
 **Prompt:** Exigir confirmação identificando produto. Cancelar não altera; confirmar remove item selecionado após sucesso. Distinguir de Sem estoque. Falha não pode parecer sucesso; verificar estado antes de repetir operação ambígua. A exclusão é definitiva, sem arquivamento nem restauração (RN-17).
 
 **Testes exigidos:** Unitário: confirmação e seleção do item. Caixa preta: confirmar, cancelar, ausente e falha. Caixa branca: ramos de decisão, erro e repetição. Integração: catálogo e auditoria. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
 
 **Checklist da reconstrução**
-- [ ] Implementar e revisar
-- [ ] Testar unitariamente
-- [ ] Testar em caixa preta
+- [ ] Implementar e revisar (frontend implementado e autorrevisado; backend pendente)
+- [ ] Testar unitariamente (frontend verificado com Vitest; backend pendente)
+- [ ] Testar em caixa preta (frontend: E2E com API simulada; falta contra o backend)
 - [ ] Testar em caixa branca
 - [ ] Executar integração e regressão
 - [ ] Confirmar critérios e registrar resultado
 
 ## F13 — Imagem e prévia
 
-**Na referência:** Prévia implementada; envio condicional. **Nova construção:** pendente.
+**Na referência:** Prévia implementada; envio condicional. **Nova construção:** frontend pronto; backend pendente (16/12/2026). Envio JPG/PNG/WebP até 5 MB com prévia local (`data:`, por causa da CSP) e progresso, e endereço HTTPS com prévia sem Referer ([US-F13](backlog/user-stories/US-F13.md)), contra `POST /api/admin/imagens` simulado. Falta o servidor: verificação pelo conteúdo, regravação em WebP, 413/422.
 
 **Prompt:** Permitir indicar/enviar imagem aprovada e pré-visualizar. Validar tipo e tamanho conforme política aprovada; só associar envio confirmado. Falha avisa sem perder os demais campos. Imagem indisponível não deve tornar o cartão incompreensível.
 
@@ -227,7 +227,7 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 
 ## F14 — Auditoria
 
-**Na referência:** Registro existe; consulta no painel ausente e passa a ser exigida. **Nova construção:** pendente.
+**Na referência:** Registro existe; consulta no painel ausente e passa a ser exigida. **Nova construção:** frontend pronto; backend pendente. A tela de Histórico (`/dogmania-painel/historico`, [US-F14](backlog/user-stories/US-F14.md)) foi feita contra o contrato `GET /api/admin/auditoria` com respostas simuladas (Vitest e E2E); falta a rota no servidor (hoje 501), o registro das mutações do Lote 2 e o expurgo de 14 dias no `worker`.
 
 **Prompt:** Registrar cadastro, edição, estado e exclusão confirmados de produtos e categorias com ação, item, data/hora, conta responsável e valores antes/depois; nunca credenciais. Falha não cria sucesso falso. Só admins consultam, por uma tela de Histórico com filtro por período, ação e item. Registros ficam 14 dias e são apagados automaticamente; não podem ser editados pelo painel (RN-38).
 
@@ -243,7 +243,7 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 
 ## F15 — Alertas operacionais
 
-**Na referência:** Condicional. **Nova construção:** pendente.
+**Na referência:** Condicional. **Nova construção:** frontend pronto; backend pendente. A tela de Alertas (`/dogmania-painel/alertas`, [US-F15](backlog/user-stories/US-F15.md)) foi feita contra o contrato `GET /api/admin/alertas` com respostas simuladas (Vitest e E2E); faltam a rota no servidor (hoje 501), o monitor externo, o envio de e-mail sem repetição e a configuração na VPS (Lote 3).
 
 **Prompt:** Admin consulta estado, hora e eventos recentes de falha/recuperação. Distinguir normal, falha, repouso, desconhecido, não configurado e indisponível. Atualizar sem tratar resposta ambígua como normal/recuperada. Falhas e recuperações aparecem na tela de Alertas e geram e-mail para o responsável; o endereço é configuração, não código. Não repetir e-mail do mesmo problema aberto; avisar quando resolver (RN-40). Monitor periódico não cobre cada acesso.
 

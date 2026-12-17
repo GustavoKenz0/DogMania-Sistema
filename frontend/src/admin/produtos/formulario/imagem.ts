@@ -1,0 +1,113 @@
+/**
+ * Imagem do produto na tela (F13, RN-14). Este filtro é só conveniência: o servidor verifica o
+ * conteúdo de novo e regrava em WebP (ADR-001). Nada aqui torna um arquivo confiável.
+ */
+
+/** 5 MB (RN-14). O servidor responde 413 acima disso. */
+export const TAMANHO_MAXIMO_IMAGEM = 5 * 1024 * 1024;
+
+/** Tipos aceitos, com as extensões e a assinatura (bytes iniciais) de cada um. */
+const FORMATOS = [
+  {
+    tipo: "image/jpeg",
+    // Nomes antigos que alguns sistemas ainda declaram para JPEG.
+    apelidos: ["image/jpg", "image/pjpeg"],
+    extensoes: ["jpg", "jpeg"],
+    confere: (b: Uint8Array) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+  {
+    tipo: "image/png",
+    apelidos: [],
+    extensoes: ["png"],
+    confere: (b: Uint8Array) =>
+      [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((byte, i) => b[i] === byte),
+  },
+  {
+    tipo: "image/webp",
+    apelidos: [],
+    extensoes: ["webp"],
+    // "RIFF" .... "WEBP"
+    confere: (b: Uint8Array) =>
+      [0x52, 0x49, 0x46, 0x46].every((byte, i) => b[i] === byte) &&
+      [0x57, 0x45, 0x42, 0x50].every((byte, i) => b[i + 8] === byte),
+  },
+] as const;
+
+/** Para o atributo `accept` do campo de arquivo. */
+export const TIPOS_ACEITOS = [
+  ...FORMATOS.flatMap((f) => [f.tipo, ...f.apelidos]),
+  ...FORMATOS.flatMap((f) => f.extensoes.map((e) => `.${e}`)),
+].join(",");
+
+const ERRO_TIPO = "Use uma imagem JPG, PNG ou WebP.";
+const ERRO_CONTEUDO = "O conteúdo do arquivo não é uma imagem JPG, PNG ou WebP válida.";
+export const ERRO_TAMANHO = "O arquivo passa de 5 MB. Escolha uma imagem menor.";
+
+function extensao(nome: string): string {
+  const ponto = nome.lastIndexOf(".");
+  return ponto < 0 ? "" : nome.slice(ponto + 1).toLowerCase();
+}
+
+function lerInicio(arquivo: File, bytes: number): Promise<Uint8Array> {
+  return new Promise((resolver, rejeitar) => {
+    const leitor = new FileReader();
+    leitor.onload = () => resolver(new Uint8Array(leitor.result as ArrayBuffer));
+    leitor.onerror = () => rejeitar(leitor.error ?? new Error("leitura falhou"));
+    leitor.readAsArrayBuffer(arquivo.slice(0, bytes));
+  });
+}
+
+/**
+ * Devolve a mensagem de erro, ou `undefined` se o arquivo pode ser enviado. O formato sai da
+ * extensão; o tipo declarado, quando existe, tem de concordar (vazio é comum em alguns
+ * aparelhos). Em todo caso, a assinatura do conteúdo decide.
+ */
+export async function verificarArquivoImagem(arquivo: File): Promise<string | undefined> {
+  const formato = FORMATOS.find((f) => (f.extensoes as readonly string[]).includes(extensao(arquivo.name)));
+  const tipoConfere =
+    arquivo.type === "" || arquivo.type === formato?.tipo || (formato?.apelidos as readonly string[] | undefined)?.includes(arquivo.type);
+  if (!formato || !tipoConfere) return ERRO_TIPO;
+  if (arquivo.size === 0) return "O arquivo está vazio.";
+  if (arquivo.size > TAMANHO_MAXIMO_IMAGEM) return ERRO_TAMANHO;
+  try {
+    return formato.confere(await lerInicio(arquivo, 12)) ? undefined : ERRO_CONTEUDO;
+  } catch {
+    return "Não foi possível ler o arquivo. Escolha-o de novo.";
+  }
+}
+
+/**
+ * Prévia local como `data:` do arquivo já validado. A CSP do Caddy permite `img-src data:` e
+ * não permite `blob:`, por isso não se usa `URL.createObjectURL` aqui.
+ */
+export function lerComoDataUrl(arquivo: File): Promise<string> {
+  return new Promise((resolver, rejeitar) => {
+    const leitor = new FileReader();
+    leitor.onload = () => resolver(String(leitor.result));
+    leitor.onerror = () => rejeitar(leitor.error ?? new Error("leitura falhou"));
+    leitor.readAsDataURL(arquivo);
+  });
+}
+
+/**
+ * Só `https:` absoluto ou caminho da própria loja ("/imagens/...") vira `src` de prévia.
+ * Qualquer outra coisa (http:, data:, javascript:, "//outro-site") é recusada.
+ */
+export function urlSeguraParaPrevia(url: string): string | null {
+  const texto = url.trim();
+  if (/^\/(?![/\\])/.test(texto)) return texto;
+  if (!/^https:\/\//i.test(texto) || texto.includes("\\")) return null;
+  try {
+    const endereco = new URL(texto);
+    const seguro = endereco.protocol === "https:" && endereco.hostname && !endereco.username && !endereco.password;
+    return seguro ? texto : null;
+  } catch {
+    return null;
+  }
+}
+
+export function formatarTamanho(bytes: number): string {
+  if (bytes < 1024) return `${bytes} bytes`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  const mb = Math.round((bytes / (1024 * 1024)) * 10) / 10;
+  return `${mb.toLocaleString("pt-BR")} MB`;
+}

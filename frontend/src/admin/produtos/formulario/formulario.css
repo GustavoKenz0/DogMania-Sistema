@@ -1,0 +1,127 @@
+/* Formulário de produto (F09, F10, F13). Só tokens de tokens.css; celular primeiro (RN-41). */
+
+.produto-form__campos {
+  max-width: 40rem;
+}
+
+.produto-form__descricao {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.produto-form__preco {
+  max-width: 14rem;
+}
+
+.produto-form__estado,
+.produto-form__imagem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+}
+
+.produto-form__opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-6);
+}
+
+.produto-form__opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--alvo-toque-minimo);
+  cursor: pointer;
+}
+
+.produto-form__opcao input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--cor-primaria);
+}
+
+.produto-form__arquivo {
+  min-height: var(--alvo-toque-minimo);
+  max-width: 100%;
+  font: inherit;
+}
+
+.produto-form__arquivo:focus-visible,
+.produto-form__opcao input:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.produto-form__previa {
+  display: block;
+  width: 100%;
+  max-width: 20rem;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-superficie);
+}
+
+.produto-form__quadro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 20rem;
+  aspect-ratio: 1;
+  padding: var(--espaco-2);
+  border: 1px dashed var(--cor-borda);
+  border-radius: var(--raio-medio);
+  text-align: center;
+}
+
+.produto-form__quadro .produto-form__previa {
+  border: 0;
+}
+
+.produto-form__progresso {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.produto-form__progresso progress {
+  flex: 1;
+  max-width: 20rem;
+  height: var(--espaco-3);
+  accent-color: var(--cor-primaria);
+}
+
+.produto-form__botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.produto-form__mensagem:focus,
+.produto-form .aviso:focus {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.produto-form__mensagem .mensagem-erro p {
+  margin: 0 0 var(--espaco-2);
+}
+
+.produto-form__confirmacao {
+  margin-block: var(--espaco-4);
+  padding: var(--espaco-4);
+  border: 2px solid var(--cor-primaria);
+  border-radius: var(--raio-medio);
+  background: var(--cor-aviso-fundo);
+}
+
+.produto-form__confirmacao h2 {
+  margin-top: 0;
+  font-size: var(--tamanho-medio);
+}

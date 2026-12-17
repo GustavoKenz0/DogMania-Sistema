@@ -57,15 +57,22 @@ export function Falha({
 interface PropsIndisponivel {
   onTentarNovamente: () => void;
   acoes?: ReactNode;
+  /**
+   * Título próprio (ex.: painel administrativo). Sem ele, vale o texto do site público. Com ele,
+   * a descrição padrão (que cita o WhatsApp) não aparece: use `descricao` se precisar.
+   */
+  mensagem?: string;
+  descricao?: string;
 }
 
-export function Indisponivel({ onTentarNovamente, acoes }: PropsIndisponivel) {
+export function Indisponivel({ onTentarNovamente, acoes, mensagem, descricao }: PropsIndisponivel) {
+  const textoDescricao = mensagem
+    ? descricao
+    : (descricao ?? "Tente de novo em um minuto. Se preferir, fale com a loja pelo WhatsApp.");
   return (
     <div className="estado estado--indisponivel" role="alert">
-      <p className="estado__titulo">O site está fora do ar por alguns instantes.</p>
-      <p className="estado__descricao">
-        Tente de novo em um minuto. Se preferir, fale com a loja pelo WhatsApp.
-      </p>
+      <p className="estado__titulo">{mensagem ?? "O site está fora do ar por alguns instantes."}</p>
+      {textoDescricao ? <p className="estado__descricao">{textoDescricao}</p> : null}
       <div className="estado__acoes">
         <button type="button" className="botao" onClick={onTentarNovamente}>
           Tentar novamente

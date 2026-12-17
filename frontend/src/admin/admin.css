@@ -1,0 +1,356 @@
+/*
+ * Moldura e telas do painel (/dogmania-painel). Visual copiado do painel do site anterior
+ * (Dogmania-Catalogo): fundo cinza-claro, cabeçalho branco com a marca, títulos grandes com
+ * sobretítulo, conteúdo em cartões brancos arredondados e login dividido com o lado azul.
+ * Celular primeiro; só variáveis de estilos/tokens.css (e o cinza do fundo do painel antigo).
+ */
+
+.admin {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #f5f6fa;
+}
+
+.admin-cabecalho {
+  border-bottom: 1px solid var(--cor-borda);
+  background: var(--cor-fundo);
+}
+
+.admin-cabecalho__conteudo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: 72px;
+}
+
+.admin-cabecalho__logo {
+  width: auto;
+  height: 52px;
+}
+
+.admin-cabecalho__titulo {
+  margin: 0;
+  padding-left: var(--espaco-3);
+  border-left: 1px solid var(--cor-borda);
+  color: var(--cor-texto-suave);
+  font-size: var(--tamanho-pequeno);
+  font-weight: 700;
+}
+
+.admin__conteudo {
+  flex: 1;
+  width: 100%;
+  padding-block: var(--espaco-6) var(--espaco-12);
+}
+
+@media (min-width: 640px) {
+  .admin__conteudo {
+    padding-block: 40px 64px;
+  }
+}
+
+/* Títulos de cada tela */
+.admin h1 {
+  margin: var(--espaco-1) 0 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 640px) {
+  .admin h1 {
+    font-size: 1.875rem;
+  }
+}
+
+.admin .painel__topo {
+  align-items: center;
+  margin-bottom: var(--espaco-6);
+}
+
+.painel__apoio {
+  margin: var(--espaco-2) 0 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--tamanho-pequeno);
+}
+
+.admin .painel__conta {
+  margin: var(--espaco-2) 0 0;
+  font-size: 0.8125rem;
+}
+
+.admin .painel__acoes {
+  flex-wrap: wrap;
+}
+
+.admin .botao {
+  border-radius: var(--raio-medio);
+}
+
+.painel__sair {
+  border-color: transparent;
+  background: transparent;
+  color: var(--cor-texto-suave);
+}
+
+.painel__sair:hover {
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+}
+
+/* Atalhos do painel: abas em pílula, como as seções do painel antigo. */
+.painel__secoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-6);
+  padding: 0;
+  list-style: none;
+}
+
+.painel__secoes .botao {
+  min-height: 44px;
+  padding-inline: var(--espaco-4);
+  font-size: var(--tamanho-pequeno);
+}
+
+.painel__secoes .botao--secundario {
+  border-color: var(--cor-borda);
+  color: var(--cor-texto);
+}
+
+/* Cartões brancos das telas internas */
+.admin .lista-produtos,
+.admin .categorias__cartao,
+.admin .produto-form form,
+.admin .historico__lista,
+.admin .alertas__eventos {
+  border: 1px solid var(--cor-borda);
+  border-radius: 1rem;
+  background: var(--cor-fundo);
+  box-shadow: 0 1px 2px rgb(2 24 63 / 5%);
+}
+
+.admin .produto-form form,
+.admin .alertas__eventos {
+  padding: var(--espaco-6);
+}
+
+.admin .historico__lista {
+  padding: var(--espaco-4);
+}
+
+.admin .alertas__situacao,
+.admin .historico__filtros {
+  border-radius: 1rem;
+  background: var(--cor-fundo);
+}
+
+.admin .campo__entrada {
+  min-height: 48px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-fundo);
+  font-size: 16px;
+}
+
+.admin .campo__entrada:focus {
+  border-color: var(--cor-primaria);
+  box-shadow: 0 0 0 3px rgb(9 50 143 / 15%);
+}
+
+.admin .campo__entrada[aria-invalid="true"] {
+  border-color: var(--cor-erro);
+}
+
+.admin .campo__rotulo {
+  font-size: var(--tamanho-pequeno);
+  font-weight: 700;
+}
+
+.admin .mensagem-erro,
+.admin .aviso {
+  border-radius: var(--raio-medio);
+  font-size: var(--tamanho-pequeno);
+}
+
+.admin .aviso--sucesso {
+  border: 1px solid rgb(3 161 74 / 25%);
+  font-weight: 600;
+}
+
+/* Acesso: recuperar e redefinir senha num cartão branco centralizado */
+.cartao-acesso {
+  width: 100%;
+  padding: var(--espaco-6);
+  border: 1px solid var(--cor-borda);
+  border-radius: 1rem;
+  background: var(--cor-fundo);
+  box-shadow: 0 1px 2px rgb(2 24 63 / 5%);
+}
+
+@media (min-width: 640px) {
+  .cartao-acesso {
+    padding: var(--espaco-8);
+  }
+}
+
+.cartao-acesso__icone {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--espaco-6);
+  border-radius: var(--raio-grande);
+  background: var(--cor-primaria-suave);
+  color: var(--cor-primaria);
+}
+
+.cartao-acesso__apoio {
+  margin: var(--espaco-3) 0 var(--espaco-6);
+  color: var(--cor-texto-suave);
+  font-size: var(--tamanho-pequeno);
+  line-height: 1.6;
+}
+
+.cartao-acesso__entrar {
+  min-height: 52px;
+  font-size: var(--tamanho-base);
+}
+
+.campo__mostrar {
+  min-width: 0;
+  padding-inline: var(--espaco-3);
+  border-color: var(--cor-borda);
+  font-size: 0.8125rem;
+}
+
+.campo__mostrar[aria-pressed="true"] {
+  background: var(--cor-primaria-suave);
+}
+
+.cartao-acesso a {
+  font-size: var(--tamanho-pequeno);
+  font-weight: 600;
+}
+
+.cartao-acesso__voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-2);
+  color: var(--cor-texto-suave);
+  text-decoration: none;
+}
+
+.cartao-acesso__voltar:hover {
+  color: var(--cor-primaria);
+}
+
+/* Login dividido: lado azul (só no computador) e formulário */
+.acesso {
+  display: grid;
+  max-width: 64rem;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-grande);
+  background: var(--cor-fundo);
+  box-shadow: var(--sombra-elevada);
+}
+
+.acesso .cartao-acesso {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.acesso__lado {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .acesso {
+    grid-template-columns: 1fr 1fr;
+    min-height: 36rem;
+  }
+
+  .acesso .cartao-acesso {
+    align-self: center;
+    max-width: 26rem;
+    margin-inline: auto;
+    padding: var(--espaco-12) var(--espaco-8);
+  }
+
+  .acesso__lado {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: var(--espaco-12);
+    overflow: hidden;
+    background: var(--cor-primaria);
+    color: var(--cor-texto-invertido);
+  }
+
+  /* Anel decorativo do canto, como no painel antigo. */
+  .acesso__lado::before {
+    content: "";
+    position: absolute;
+    top: -6rem;
+    right: -6rem;
+    width: 24rem;
+    height: 24rem;
+    border: 60px solid rgb(255 255 255 / 5%);
+    border-radius: 50%;
+  }
+}
+
+.acesso__marca {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.acesso__marca span {
+  color: var(--cor-destaque);
+}
+
+.acesso__marca small {
+  color: rgb(255 255 255 / 70%);
+  font-family: var(--fonte-base);
+  font-size: var(--tamanho-pequeno);
+  font-weight: 400;
+}
+
+.acesso__chamada {
+  position: relative;
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.acesso__texto {
+  position: relative;
+  max-width: 26rem;
+  margin: var(--espaco-4) 0 0;
+  color: rgb(255 255 255 / 80%);
+  line-height: 1.6;
+}
+
+.acesso__rodape {
+  margin: 0;
+  color: rgb(255 255 255 / 70%);
+  font-size: var(--tamanho-pequeno);
+}
+
+/* Recuperar e redefinir: cartão estreito no centro */
+.admin__conteudo > .cartao-acesso {
+  max-width: 28rem;
+  margin-inline: auto;
+}

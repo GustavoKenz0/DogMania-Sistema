@@ -10,6 +10,9 @@ interface Props<T> {
   descricaoVazio?: string;
   /** Ações extras na falha e no indisponível (ex.: contato com a loja). Nunca no vazio. */
   acoesFalha?: ReactNode;
+  /** Texto próprio do "indisponível" (ex.: painel, sem citar o WhatsApp). Padrão: site público. */
+  mensagemIndisponivel?: string;
+  descricaoIndisponivel?: string;
   children: (dados: T) => ReactNode;
 }
 
@@ -21,6 +24,8 @@ export function TelaComRecurso<T>({
   tituloVazio,
   descricaoVazio,
   acoesFalha,
+  mensagemIndisponivel,
+  descricaoIndisponivel,
   children,
 }: Props<T>) {
   switch (estado.tipo) {
@@ -31,7 +36,14 @@ export function TelaComRecurso<T>({
     case "falha":
       return <Falha mensagem={estado.mensagem} onTentarNovamente={recarregar} acoes={acoesFalha} />;
     case "indisponivel":
-      return <Indisponivel onTentarNovamente={recarregar} acoes={acoesFalha} />;
+      return (
+        <Indisponivel
+          onTentarNovamente={recarregar}
+          acoes={acoesFalha}
+          mensagem={mensagemIndisponivel}
+          descricao={descricaoIndisponivel}
+        />
+      );
     case "sucesso":
       return <>{children(estado.dados)}</>;
   }

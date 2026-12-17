@@ -1,0 +1,165 @@
+/*
+ * Alertas operacionais (F15). Só tokens de tokens.css; celular primeiro (RN-41).
+ * Cada estado tem texto e ícone próprios; a cor só reforça (WCAG 1.4.1). Sem animação:
+ * a atualização periódica troca o conteúdo sem piscar (RNF-30).
+ */
+
+.alertas__explicacao {
+  color: var(--cor-texto-suave);
+}
+
+.alertas__oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.alertas__rotulo-secao {
+  margin: 0 0 var(--espaco-3);
+  font-size: var(--tamanho-medio);
+}
+
+.alertas__situacao {
+  display: grid;
+  gap: var(--espaco-4);
+  justify-items: start;
+  margin-block: var(--espaco-4);
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-left-width: 6px;
+  border-radius: var(--raio-medio);
+  background: var(--cor-fundo);
+  box-shadow: var(--sombra-cartao);
+}
+
+.alertas__situacao-corpo {
+  display: flex;
+  gap: var(--espaco-4);
+  align-items: flex-start;
+}
+
+.alertas__situacao-titulo {
+  margin: 0 0 var(--espaco-1);
+  font-size: var(--tamanho-grande);
+}
+
+.alertas__situacao-descricao,
+.alertas__verificacao,
+.alertas__consulta {
+  margin: 0 0 var(--espaco-2);
+}
+
+.alertas__verificacao {
+  font-weight: var(--peso-forte);
+}
+
+.alertas__consulta {
+  color: var(--cor-texto-suave);
+  font-size: var(--tamanho-pequeno);
+}
+
+.alertas__icone {
+  flex: none;
+}
+
+/* Normal: verde (texto 6,4:1 sobre branco). */
+.alertas__situacao--normal {
+  border-left-color: var(--cor-sucesso);
+}
+
+.alertas__situacao--normal .alertas__icone {
+  color: var(--cor-sucesso);
+}
+
+/* Falha: vermelho, fundo de erro e borda inteira mais grossa. */
+.alertas__situacao--falha {
+  border: 3px solid var(--cor-erro);
+  border-left-width: 6px;
+  background: var(--cor-erro-fundo);
+}
+
+.alertas__situacao--falha .alertas__icone,
+.alertas__situacao--falha .alertas__situacao-titulo {
+  color: var(--cor-erro);
+}
+
+/* Situações que pedem atenção, sem ser falha confirmada. */
+.alertas__situacao--desconhecido,
+.alertas__situacao--nao_configurado,
+.alertas__situacao--indisponivel {
+  border-left-color: var(--cor-texto);
+  background: var(--cor-aviso-fundo);
+}
+
+.alertas__situacao--repouso {
+  border-left-color: var(--cor-primaria);
+  background: var(--cor-primaria-suave);
+}
+
+.alertas__situacao--repouso .alertas__icone {
+  color: var(--cor-primaria);
+}
+
+.alertas__aviso-atualizacao {
+  margin-block: var(--espaco-4);
+}
+
+.alertas__eventos {
+  margin-top: var(--espaco-6);
+}
+
+.alertas__sem-eventos {
+  color: var(--cor-texto-suave);
+}
+
+.alertas__lista {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alertas__evento {
+  display: flex;
+  gap: var(--espaco-3);
+  align-items: flex-start;
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-left-width: 4px;
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-fundo);
+}
+
+.alertas__evento p {
+  margin: 0 0 var(--espaco-1);
+  overflow-wrap: anywhere;
+}
+
+.alertas__evento--falha {
+  border-left-color: var(--cor-erro);
+}
+
+.alertas__evento--falha .alertas__icone {
+  color: var(--cor-erro);
+}
+
+.alertas__evento--recuperacao {
+  border-left-color: var(--cor-sucesso);
+}
+
+.alertas__evento--recuperacao .alertas__icone {
+  color: var(--cor-sucesso);
+}
+
+.alertas__evento-quando,
+.alertas__evento-email {
+  color: var(--cor-texto-suave);
+  font-size: var(--tamanho-pequeno);
+}

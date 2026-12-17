@@ -1,0 +1,363 @@
+/* Lista administrativa de produtos (F08, F11, F12). Só tokens de tokens.css; celular primeiro (RN-41). */
+
+/* Cartão branco único com busca, filtro e linhas, como "Gerenciar produtos" no painel antigo. */
+.lista-produtos {
+  padding: var(--espaco-4);
+}
+
+@media (min-width: 640px) {
+  .lista-produtos {
+    padding: var(--espaco-6);
+  }
+}
+
+.lista-produtos h2 {
+  margin: 0 0 var(--espaco-4);
+  font-size: var(--tamanho-grande);
+  font-weight: 800;
+}
+
+.lista-produtos__busca {
+  display: grid;
+  gap: var(--espaco-1);
+  max-width: 36rem;
+}
+
+.lista-produtos__busca .campo__linha {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+.lista-produtos__busca .campo__entrada {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Filtro em abas segmentadas (painel antigo): fundo cinza, aba escolhida em branco. */
+.lista-produtos__filtro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1);
+  width: fit-content;
+  max-width: 100%;
+  margin-block: var(--espaco-4);
+  padding: var(--espaco-1);
+  border-radius: var(--raio-medio);
+  background: var(--cor-superficie);
+}
+
+.lista-produtos__filtro .botao {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding-inline: var(--espaco-3);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font-size: var(--tamanho-pequeno);
+}
+
+.lista-produtos__filtro .botao:hover {
+  background: rgb(255 255 255 / 60%);
+  color: var(--cor-texto);
+}
+
+/* Filtro escolhido: fundo branco, cor e sublinhado amarelo, não só a cor (WCAG 1.4.1). */
+.lista-produtos__filtro .botao[aria-pressed="true"] {
+  background: var(--cor-fundo);
+  color: var(--cor-primaria);
+  box-shadow:
+    0 1px 3px rgb(2 24 63 / 12%),
+    inset 0 -3px 0 var(--cor-marca-amarelo);
+}
+
+.lista-produtos__total {
+  margin: 0 0 var(--espaco-2);
+  color: var(--cor-texto-suave);
+  font-size: var(--tamanho-pequeno);
+}
+
+.lista-produtos__lista {
+  display: grid;
+  list-style: none;
+  margin: 0 calc(-1 * var(--espaco-4));
+  padding: 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+@media (min-width: 640px) {
+  .lista-produtos__lista {
+    margin-inline: calc(-1 * var(--espaco-6));
+  }
+}
+
+/* Linhas separadas por borda, com leve destaque ao passar o ponteiro. */
+.lista-produtos__item {
+  display: grid;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  border-bottom: 1px solid var(--cor-borda);
+  transition: background var(--transicao);
+}
+
+.lista-produtos__item:hover {
+  background: #fafbfe;
+}
+
+@media (min-width: 640px) {
+  .lista-produtos__item {
+    padding-inline: var(--espaco-6);
+  }
+}
+
+.lista-produtos__resumo {
+  display: flex;
+  gap: var(--espaco-3);
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.lista-produtos__imagem {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-superficie);
+}
+
+.lista-produtos__dados {
+  min-width: 0;
+}
+
+.lista-produtos__nome {
+  margin: 0;
+  font-family: var(--fonte-base);
+  font-size: var(--tamanho-base);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.lista-produtos__classificacao {
+  margin: var(--espaco-1) 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--tamanho-pequeno);
+}
+
+.lista-produtos__linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.lista-produtos__preco {
+  color: var(--cor-primaria);
+  font-weight: 800;
+}
+
+/* Estado e selo em pílulas, como no painel antigo. */
+.lista-produtos__estado,
+.lista-produtos__selo {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.lista-produtos__estado--a_venda {
+  background: var(--cor-sucesso-fundo);
+  color: var(--cor-sucesso);
+}
+
+.lista-produtos__estado--sem_estoque {
+  background: var(--cor-erro-fundo);
+  color: var(--cor-erro);
+}
+
+.lista-produtos__selo {
+  background: var(--cor-destaque);
+  color: var(--cor-texto);
+}
+
+.lista-produtos__botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.lista-produtos__botoes .botao {
+  min-height: 40px;
+  padding-inline: var(--espaco-3);
+  border-color: var(--cor-borda);
+  font-size: 0.8125rem;
+}
+
+.lista-produtos__botoes .lista-produtos__excluir {
+  border-color: rgb(185 28 28 / 30%);
+  color: var(--cor-erro);
+}
+
+.lista-produtos__botoes .lista-produtos__excluir:hover {
+  background: var(--cor-erro-fundo);
+}
+
+.lista-produtos__perigo {
+  background: var(--cor-erro);
+}
+
+.lista-produtos__perigo:hover {
+  background: var(--cor-erro);
+  filter: brightness(0.9);
+}
+
+.lista-produtos__confirmacao {
+  display: grid;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4);
+  border: 2px solid var(--cor-erro);
+  border-radius: var(--raio-medio);
+  background: var(--cor-erro-fundo);
+}
+
+.lista-produtos__confirmacao h4 {
+  margin: 0;
+  font-size: var(--tamanho-medio);
+  overflow-wrap: anywhere;
+}
+
+.lista-produtos__confirmacao h4:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.lista-produtos__confirmacao p {
+  margin: 0;
+}
+
+.lista-produtos__identificacao {
+  display: grid;
+  gap: var(--espaco-1);
+  margin: 0;
+}
+
+.lista-produtos__identificacao div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.lista-produtos__identificacao dt {
+  font-weight: var(--peso-forte);
+}
+
+.lista-produtos__identificacao dt::after {
+  content: ":";
+}
+
+.lista-produtos__identificacao dd {
+  margin: 0;
+}
+
+.lista-produtos__vazio {
+  display: grid;
+  justify-items: start;
+  gap: var(--espaco-3);
+}
+
+.lista-produtos__paginas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-6);
+}
+
+/* Tablet e computador: dados à esquerda, ações à direita. */
+@media (min-width: 768px) {
+  .lista-produtos__item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .lista-produtos__confirmacao {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Chave de estoque (ADR-007): ligada = À venda (azul), desligada = Sem estoque (cinza). */
+.chave-estoque {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 40px;
+  padding: 0 var(--espaco-3) 0 var(--espaco-2);
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chave-estoque:hover:not(:disabled) {
+  border-color: var(--cor-primaria);
+}
+
+.chave-estoque:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.chave-estoque:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.chave-estoque__trilho {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  border: 2px solid #8a94a6;
+  border-radius: 999px;
+  background: #e3e7ef;
+  transition:
+    background var(--transicao),
+    border-color var(--transicao);
+}
+
+.chave-estoque__bolinha {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #5b6577;
+  transition:
+    transform var(--transicao),
+    background var(--transicao);
+}
+
+.chave-estoque[aria-checked="true"] .chave-estoque__trilho {
+  border-color: var(--cor-primaria);
+  background: var(--cor-primaria);
+}
+
+.chave-estoque[aria-checked="true"] .chave-estoque__bolinha {
+  background: var(--cor-fundo);
+  transform: translateX(16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chave-estoque__trilho,
+  .chave-estoque__bolinha {
+    transition: none;
+  }
+}

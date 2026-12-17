@@ -25,6 +25,16 @@ function sessao(papel: "ADMIN" | "SUPER_ADMIN" = "ADMIN", expiraEmMs = 2 * 60 * 
   };
 }
 
+const listaVazia = () =>
+  json(200, {
+    itens: [],
+    total: 0,
+    pagina: 1,
+    tamanho: 24,
+    total_paginas: 0,
+    contagem: { todos: 0, a_venda: 0, sem_estoque: 0 },
+  });
+
 /** Simula a API por "MÉTODO caminho"; cada rota pode ter uma fila de respostas. */
 function simularApi(rotas: Record<string, Tratador | Tratador[]>) {
   const chamadas: { chave: string; corpo: unknown; cabecalhos: Headers }[] = [];
@@ -34,7 +44,8 @@ function simularApi(rotas: Record<string, Tratador | Tratador[]>) {
     const corpo = init?.body ? JSON.parse(String(init.body)) : undefined;
     const cabecalhos = new Headers(init?.headers);
     chamadas.push({ chave, corpo, cabecalhos });
-    const tratador = rotas[chave];
+    // O painel principal lista os produtos (F08, Lote 2A): sem rota própria, a lista vem vazia.
+    const tratador = rotas[chave] ?? (chave === "GET /api/admin/produtos" ? listaVazia : undefined);
     if (!tratador) throw new Error(`rota não simulada: ${chave}`);
     // Fila: consome as respostas em ordem e repete a última.
     const proximo = Array.isArray(tratador)
