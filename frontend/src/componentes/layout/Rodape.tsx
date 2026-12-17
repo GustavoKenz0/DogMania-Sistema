@@ -40,7 +40,10 @@ export function Rodape() {
   );
 }
 
-function ContatosDaLoja({ estado, recarregar }: ReturnType<typeof useRecursoLoja>) {
+function ContatosDaLoja({
+  estado,
+  recarregar,
+}: Pick<ReturnType<typeof useRecursoLoja>, "estado" | "recarregar">) {
   if (estado.tipo === "sucesso") return <DadosDaLoja loja={estado.dados} />;
   if (estado.tipo === "carregando") {
     return <p className="container rodape__aviso">Carregando os contatos da loja…</p>;

@@ -125,8 +125,8 @@ Regressão E2E completa em Chrome, Edge e Brave, celular e tablet primeiro; audi
 
 ## Débitos técnicos registrados
 
-- `#debito-tecnico` RF-COM-04 (3º critério), atualização periódica do catálogo aberto: o catálogo público não se relê sozinho. Origem: laudo de DoD do Lote 1 (16/12/2026); ADR-006 §2.6. Dono: Lote 4.
-- `#debito-tecnico` S7 do Lote 1D: ao receber o aviso de outra aba, manter os dados na tela enquanto relê (stale-while-revalidate). Dono: Lote 4.
+- ~~`#debito-tecnico` RF-COM-04 (3º critério), atualização periódica do catálogo aberto~~ — resolvido em 17/12/2026: o catálogo relê os produtos a cada 60 s com a aba visível (ADR-006 §2.7).
+- `#debito-tecnico` S7 do Lote 1D: ao receber o aviso de outra aba, manter os dados na tela enquanto relê (stale-while-revalidate). O `useRecurso.atualizar` já faz isso (ADR-006 §2.7); falta usá-lo nos ouvintes de `useMudancasCatalogo`. Dono: Lote 4.
 - `#debito-tecnico` S9/11a dos Lotes 1B e 1D: `GET /api/loja` pedido até três vezes por página; centralizar num provedor ou cache. Dono: Lote 4.
 - `#debito-tecnico` Imagens em `/imagens/<chave>` seguem servidas e em cache depois de Sem estoque (ADR-004 §4, risco aceito). Dono: Lote 2B.
 - `#debito-tecnico` Lista admin de categorias faz uma contagem por item (cerca de 81 consultas); medir no Lote 4 (ADR-005).

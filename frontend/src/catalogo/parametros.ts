@@ -5,6 +5,12 @@
 import { urlCatalogo } from "../componentes/navegacao/filtrosCatalogo";
 import type { FiltrosCatalogo } from "../componentes/navegacao/filtrosCatalogo";
 
+/**
+ * RF-COM-04 (3º critério): de quanto em quanto tempo o catálogo aberto relê os produtos.
+ * Os requisitos não fixam o intervalo; 60 s é a escolha do projeto (ADR-006 §2.6).
+ */
+export const INTERVALO_ATUALIZACAO_CATALOGO_MS = 60_000;
+
 /** Limite de sanidade: acima disso o número não é uma página real e volta ao padrão. */
 const PAGINA_MAXIMA = 10_000;
 

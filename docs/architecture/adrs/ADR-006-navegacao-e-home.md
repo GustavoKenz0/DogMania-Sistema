@@ -53,9 +53,15 @@ O Lote 1D é só frontend e trabalha contra o contrato v0 congelado ([ADR-002](A
 - Transporte: `BroadcastChannel("dogmania:catalogo")`; sem ele, evento `storage` do `localStorage`; sem nenhum, só a própria aba é avisada. Ouvintes da própria aba são avisados diretamente (painel atualiza sem recarregar).
 - O aviso leva só `{id, tipo, em}`. Ids já vistos são ignorados (no máximo 50 lembrados), e mensagens de tipo desconhecido são descartadas. Quem recebe sempre relê do servidor. Repetir uma recarga nunca repete a ação.
 - **Pendências registradas (revisão de 15/12/2026, não implementadas):**
-  - S7: ao receber o aviso de outra aba, a tela volta a "carregando" enquanto relê; o ideal é manter os dados atuais até a resposta chegar (mudança no `useRecurso`).
+  - S7: ao receber o aviso de outra aba, a tela volta a "carregando" enquanto relê; o ideal é manter os dados atuais até a resposta chegar (mudança no `useRecurso`). Em 17/12/2026 o `useRecurso` ganhou `atualizar` (§2.7); falta trocar `recarregar` por `atualizar` nos ouvintes.
   - S9: `GET /api/loja` é pedido mais de uma vez por página (cabeçalho, home e rodapé do 1B). Cache ou contexto compartilhado: decisão do Lote 4.
 - **Fora deste lote:** a atualização periódica do catálogo aberto (RF-COM-04, 3º critério) fica com a página do catálogo (Lote 1B) ou com o Lote 4; o utilitário não faz consultas sozinho.
+
+### 2.7 Atualização periódica do catálogo aberto (RF-COM-04, 3º critério — 17/12/2026)
+- `useRecurso` ganha `atualizar` e `pendente`. `atualizar` relê com as mesmas dependências e mantém o resultado atual na tela até a resposta chegar (base do S7). A resposta substitui o estado. Uma falha vira "falha" ou "indisponivel", nunca vazio nem a lista antiga como se fosse nova. Dependências novas (outro filtro) voltam a "carregando". `recarregar` continua visível ("Tentar novamente").
+- `hooks/useAtualizacaoPeriodica(atualizar, ocupado, intervaloMs)`: um relógio por vez, agendado só sem pedido em andamento; o intervalo conta do fim do pedido anterior, então nunca há duas consultas periódicas ao mesmo tempo. Aba oculta (`visibilitychange`): nenhum relógio. Ao voltar, relê na hora se o intervalo já passou, ou espera o que falta. Desmontar limpa relógio e ouvinte.
+- `PaginaCatalogo` liga os dois com `INTERVALO_ATUALIZACAO_CATALOGO_MS = 60_000` (`catalogo/parametros.ts`). Os requisitos não fixam o intervalo; 60 s é escolha do projeto. A consulta usa os mesmos filtros, ordem e página; o endereço não muda. Se a página atual deixar de existir, vale a regra de sempre (volta à página 1, RN-48).
+- S7 fica a um passo: as telas que ouvem `useMudancasCatalogo` podem passar `atualizar` em vez de `recarregar` (Lote 4).
 
 ## 3. STRIDE resumido (`appsec-security`)
 

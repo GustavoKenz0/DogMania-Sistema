@@ -1,7 +1,8 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { INTERVALO_ATUALIZACAO_CATALOGO_MS } from "./parametros";
 import {
   AREIA_GATOS,
   CAES,
@@ -249,5 +250,95 @@ describe("filtros do catálogo (RN-24 a RN-26)", () => {
     expect(await screen.findByText("1 produto encontrado")).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Categoria" })).not.toBeInTheDocument();
     expect(endereco()).toBe(`/catalogo?categoria=${CAES}`);
+  });
+});
+
+describe("atualização periódica do catálogo aberto (RF-COM-04)", () => {
+  const passar = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+  /** Os efeitos que agendam o relógio rodam depois da pintura: espera por eles antes de avançar o tempo. */
+  const assentar = () => act(async () => {});
+  const parametrosDe = (chamada: string | undefined) =>
+    new URL((chamada ?? "").slice(4), "http://x").searchParams.toString();
+
+  function definirAbaOculta(oculta: boolean) {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => oculta });
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    delete (document as { hidden?: boolean }).hidden;
+  });
+
+  it("produtos mudados aparecem sozinhos após o intervalo, com os mesmos filtros, ordem, página e endereço", async () => {
+    const simulada = api([
+      () => json(200, pagina([produto(13)], 13, 2)),
+      () => json(200, pagina([produto(13), produto(14)], 14, 2)),
+    ]);
+    abrir(`/catalogo?busca=racao&categoria=${CAES}&ordem=menor_preco&pagina=2`);
+    expect(await screen.findByText("13 produtos encontrados")).toBeInTheDocument();
+    await assentar();
+    const enderecoAntes = endereco();
+    const primeiro = pedidosDeProdutos(simulada.chamadas).at(-1);
+
+    passar(INTERVALO_ATUALIZACAO_CATALOGO_MS - 1_000);
+    expect(pedidosDeProdutos(simulada.chamadas)).toHaveLength(1);
+
+    passar(1_000);
+    // Durante a releitura a lista continua na tela (sem voltar a "carregando").
+    expect(screen.queryByText("Carregando produtos…")).not.toBeInTheDocument();
+    expect(screen.getByText("13 produtos encontrados")).toBeInTheDocument();
+
+    expect(await screen.findByText("14 produtos encontrados")).toBeInTheDocument();
+    const pedidos = pedidosDeProdutos(simulada.chamadas);
+    expect(pedidos).toHaveLength(2);
+    expect(parametrosDe(pedidos[1])).toBe(parametrosDe(primeiro));
+    expect(endereco()).toBe(enderecoAntes);
+    expect(within(screen.getByRole("navigation", { name: "Paginação" })).getByText("Página 2 de 2")).toBeInTheDocument();
+  });
+
+  it("falha ao atualizar avisa sobre a disponibilidade: nem lista vazia, nem lista antiga como atualizada", async () => {
+    api([() => json(200, pagina([produto(1)])), () => erro(500)]);
+    abrir();
+    expect(await screen.findByText("1 produto encontrado")).toBeInTheDocument();
+    await assentar();
+
+    passar(INTERVALO_ATUALIZACAO_CATALOGO_MS);
+    const alerta = await screen.findByRole("alert");
+    expect(alerta).toHaveTextContent(/disponibilidade/);
+    expect(screen.queryByText("Nenhum produto encontrado")).not.toBeInTheDocument();
+    expect(screen.queryByText("1 produto encontrado")).not.toBeInTheDocument();
+  });
+
+  it("aba oculta não consulta; ao voltar, relê uma vez", async () => {
+    const simulada = api(() => json(200, pagina([produto(1)])));
+    abrir();
+    expect(await screen.findByText("1 produto encontrado")).toBeInTheDocument();
+    await assentar();
+
+    definirAbaOculta(true);
+    passar(INTERVALO_ATUALIZACAO_CATALOGO_MS * 5);
+    expect(pedidosDeProdutos(simulada.chamadas)).toHaveLength(1);
+
+    definirAbaOculta(false);
+    passar(0);
+    await waitFor(() => expect(pedidosDeProdutos(simulada.chamadas)).toHaveLength(2));
+    expect(screen.getByText("1 produto encontrado")).toBeInTheDocument();
+  });
+
+  it("sair da página encerra a atualização", async () => {
+    const simulada = api(() => json(200, pagina([produto(1)])));
+    const { unmount } = abrir();
+    expect(await screen.findByText("1 produto encontrado")).toBeInTheDocument();
+    await assentar();
+    unmount();
+    passar(INTERVALO_ATUALIZACAO_CATALOGO_MS * 3);
+    expect(pedidosDeProdutos(simulada.chamadas)).toHaveLength(1);
   });
 });

@@ -34,19 +34,32 @@ interface Resultado<T> {
   estado: EstadoRecurso<T>;
 }
 
+interface Pedido {
+  tentativa: number;
+  /** Releitura dos mesmos dados: o resultado anterior fica na tela até a resposta chegar. */
+  manterDados: boolean;
+}
+
 /**
  * Carrega um recurso e expõe o estado da tela. `carregar` deve ser estável (useCallback)
  * ou depender só das `dependencias` informadas. Enquanto o resultado da chave atual
  * (tentativa + dependências) não chega, o estado é "carregando".
+ *
+ * - `recarregar`: nova tentativa visível (volta a "carregando"), ex.: "Tentar novamente".
+ * - `atualizar`: relê os mesmos dados mantendo o resultado atual na tela (S7, RF-COM-04).
+ *   A resposta substitui o estado; uma falha vira "falha"/"indisponivel", nunca vazio nem
+ *   os dados antigos como se fossem novos. Dependências novas voltam a "carregando".
+ * - `pendente`: o resultado da chave atual ainda não chegou.
  */
 export function useRecurso<T>(
   carregar: (sinal: AbortSignal) => Promise<T>,
   opcoes: OpcoesRecurso<T> = {},
   dependencias: readonly unknown[] = [],
 ) {
-  const [tentativa, setTentativa] = useState(0);
+  const [pedido, setPedido] = useState<Pedido>({ tentativa: 0, manterDados: false });
   const [resultado, setResultado] = useState<Resultado<T> | null>(null);
   const { vazio = vazioPadrao } = opcoes;
+  const { tentativa } = pedido;
   const chave = [tentativa, ...dependencias];
 
   useEffect(() => {
@@ -70,10 +83,21 @@ export function useRecurso<T>(
     // eslint-disable-next-line react-hooks/exhaustive-deps -- o chamador controla as dependências
   }, [tentativa, ...dependencias]);
 
-  const recarregar = useCallback(() => setTentativa((n) => n + 1), []);
+  const recarregar = useCallback(
+    () => setPedido((p) => ({ tentativa: p.tentativa + 1, manterDados: false })),
+    [],
+  );
+  const atualizar = useCallback(
+    () => setPedido((p) => ({ tentativa: p.tentativa + 1, manterDados: true })),
+    [],
+  );
+  const pronto = resultado !== null && mesmasDependencias(resultado.chave, chave);
+  const mantido =
+    !pronto &&
+    pedido.manterDados &&
+    resultado !== null &&
+    mesmasDependencias(resultado.chave.slice(1), dependencias);
   const estado: EstadoRecurso<T> =
-    resultado && mesmasDependencias(resultado.chave, chave)
-      ? resultado.estado
-      : { tipo: "carregando" };
-  return { estado, recarregar };
+    resultado && (pronto || mantido) ? resultado.estado : { tipo: "carregando" };
+  return { estado, recarregar, atualizar, pendente: !pronto };
 }

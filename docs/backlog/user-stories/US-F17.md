@@ -33,6 +33,14 @@ Cenário: Mudança confirmada chega às outras abas (RF-COM-04)
   Dado duas abas abertas
   Quando uma tela avisa "categorias" mudou depois da confirmação do servidor
   Então a outra aba recarrega as categorias do cabeçalho uma única vez
+
+Cenário: Catálogo aberto se atualiza sozinho (RF-COM-04, 3º critério — 17/12/2026)
+  Dado o catálogo aberto com filtros, ordem e página no endereço e a aba visível
+  Quando passam 60 segundos desde a última resposta
+  Então os produtos são relidos com os mesmos parâmetros, o endereço não muda
+  E a lista atual continua na tela até a resposta chegar
+  E uma falha mostra o aviso de disponibilidade, nunca lista vazia nem a lista antiga como atualizada
+  E com a aba oculta não há consulta; ao voltar, relê uma vez se o intervalo já passou
 ```
 
 ### Alternativo
@@ -103,7 +111,7 @@ Cenário: Aviso malformado de outra origem do mesmo site
 | Revisão (`code-reviewer`) | Autorrevisão; 3 apontamentos corrigidos: foco vindo de clique prendia a pausa do carrossel; botão de ação do banner perdia a cor para `.botao` (ordem do CSS); dados de loja repetidos no atalho do mapa |
 | Revisão independente (15/12/2026) | 1 bloqueante (B1: foco caía no `<body>` ao trocar de banner pelas setas ou deslize) e sugestões S1–S6, S8, S10 e S12 corrigidos com teste antes (10 testes novos ou alterados vermelhos antes do código, mais 10 testes antigos do carrossel vermelhos só pela troca do seletor para "slide"; todos verdes depois). Sobre a S12: pela fórmula WCAG 2.x, #f6b40e sobre #13297a dá 7,04:1; o comentário agora diz 7,04:1 com a fórmula |
 | Pendências da revisão | S7 (manter os dados enquanto relê após aviso de outra aba) e S9 (pedido repetido de `/api/loja`, decisão do Lote 4), registradas no ADR-006, seção 2.6 |
-| Pendente | E2E e regressão (`fundacao.spec.ts`, `acesso-admin.spec.ts`) pelo orquestrador; atualização periódica do catálogo (RF-COM-04, 3º critério) fica com a página do catálogo |
+| Pendente | E2E e regressão (`fundacao.spec.ts`, `acesso-admin.spec.ts`) pelo orquestrador; atualização periódica do catálogo (RF-COM-04, 3º critério) fica com a página do catálogo — feita em 17/12/2026 (ADR-006 §2.7) |
 
 ## Laudo (`quality-auditor`, Lote 1D — F01, F02, F17, 16/12/2026): aprovado (falta só o CI do commit)
 

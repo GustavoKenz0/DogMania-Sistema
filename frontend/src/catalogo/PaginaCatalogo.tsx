@@ -7,13 +7,20 @@ import type { FiltrosCatalogo } from "../componentes/navegacao/filtrosCatalogo";
 import { listarCategorias } from "../componentes/navegacao/navegacaoApi";
 import type { CategoriaMenu } from "../componentes/navegacao/tipos";
 import { Icone } from "../componentes/icones/Icone";
+import { useAtualizacaoPeriodica } from "../hooks/useAtualizacaoPeriodica";
 import { useRecurso } from "../hooks/useRecurso";
 import { buscarProdutos } from "./catalogoApi";
 import type { PaginaProdutos } from "./catalogoApi";
 import { ListaProdutos } from "./CartaoProduto";
 import { ContatoLoja } from "./ContatoLoja";
 import { comMensagemDeDisponibilidade } from "./disponibilidade";
-import { ORDENS, enderecoCatalogo, lerOrdem, lerPagina } from "./parametros";
+import {
+  INTERVALO_ATUALIZACAO_CATALOGO_MS,
+  ORDENS,
+  enderecoCatalogo,
+  lerOrdem,
+  lerPagina,
+} from "./parametros";
 import type { OrdemCatalogo } from "./parametros";
 import { useDadosLoja } from "./useDadosLoja";
 import "./catalogo.css";
@@ -79,6 +86,8 @@ export function PaginaCatalogo() {
     pagina,
     ordem,
   ]);
+  // RF-COM-04: relê sozinho com os mesmos parâmetros, mantendo a lista na tela enquanto isso.
+  useAtualizacaoPeriodica(produtos.atualizar, produtos.pendente, INTERVALO_ATUALIZACAO_CATALOGO_MS);
 
   // Página além do fim (ex.: link antigo) volta para a primeira, preservando os filtros;
   // também quando não há nenhum resultado (vazio com pagina > 1).
