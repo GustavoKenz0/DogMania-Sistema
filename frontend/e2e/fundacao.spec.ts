@@ -20,6 +20,9 @@ test.describe("fundação: layout, rotas diretas e acessibilidade", () => {
   test("atalho de teclado leva ao conteúdo", async ({ page, isMobile }) => {
     test.skip(isMobile, "atalho de teclado não se aplica a toque");
     await page.goto("/");
+    // O React desenha a página depois do evento load: em ~5% das cargas o Tab chegava com
+    // #raiz ainda vazio. Espera a página aparecer, como faria quem está usando o teclado.
+    await expect(page.getByRole("banner")).toBeVisible();
     await page.keyboard.press("Tab");
     const atalho = page.getByRole("link", { name: "Pular para o conteúdo" });
     await expect(atalho).toBeFocused();

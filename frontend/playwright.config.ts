@@ -1,11 +1,26 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * E2E e regressão (qa-sdet). Celular e tablet primeiro (RN-41). Chrome, Edge e Brave usam o
- * mesmo motor Chromium; o Lote 4 acrescenta o canal "msedge" na regressão final.
+ * E2E e regressão (qa-sdet). Celular e tablet primeiro (RN-41). Edge, Chrome e Brave rodam com o
+ * executável instalado (PLAYWRIGHT_NAVEGADOR), nunca com o Chromium do Playwright no lugar deles.
  * Fora do CI, PLAYWRIGHT_CHROMIUM_PATH aponta para um Chromium já instalado, se preciso.
  */
-const executavel = process.env.PLAYWRIGHT_CHROMIUM_PATH;
+/**
+ * Navegador real da regressão: PLAYWRIGHT_NAVEGADOR=edge|chrome|brave usa o executável instalado
+ * (nunca o Chromium do Playwright no lugar dele). e2e/navegador.spec.ts confere qual abriu.
+ * Caminhos padrão do Windows; PLAYWRIGHT_CHROMIUM_PATH tem prioridade.
+ */
+export const EXECUTAVEIS = {
+  edge: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  chrome: "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  brave: "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+} as const;
+const navegador = process.env.PLAYWRIGHT_NAVEGADOR as keyof typeof EXECUTAVEIS | undefined;
+if (navegador && !(navegador in EXECUTAVEIS)) {
+  throw new Error(`PLAYWRIGHT_NAVEGADOR inválido: ${navegador} (use edge, chrome ou brave)`);
+}
+const executavel =
+  process.env.PLAYWRIGHT_CHROMIUM_PATH ?? (navegador ? EXECUTAVEIS[navegador] : undefined);
 const chromium = {
   browserName: "chromium" as const,
   launchOptions: executavel ? { executablePath: executavel } : {},
