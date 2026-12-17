@@ -1,6 +1,21 @@
 # Squad do DogMania no Habblaud
 
-Cada papel de `.agents/skills/` vira um avatar fixo na sala do DogMania no [Habblaud](https://github.com/marmottajr/habblaud). O avatar fica no escritório mesmo sem trabalhar e começa a trabalhar quando o agente principal atua naquele papel.
+Cada papel de `.agents/skills/` vira um avatar fixo no [Habblaud](https://github.com/marmottajr/habblaud), na sala da sua área do DogMania. O avatar fica no escritório mesmo sem trabalhar e começa a trabalhar quando o agente principal atua naquele papel.
+
+## Salas
+
+O Habblaud monta uma sala por pasta. Cada área usa a pasta `areas/<Área>` (que não precisa existir), e a sala leva o nome da área. As sessões do Claude Code continuam na sala `DogMania-Sistema`.
+
+| Sala | Papéis |
+|---|---|
+| Produto | product-owner, requirements-engineering, technical-writing, product-data-analytics, legal-counsel |
+| Gestão | tech-lead, engineering-management, scrum-master |
+| Backend | senior-development, mid-development, junior-development, software-engineering |
+| Frontend | product-design |
+| Qualidade | qa-sdet, code-reviewer, quality-auditor |
+| Infra | devops-sre, appsec-security |
+
+Para mudar, edite `AREAS` em `scripts/habblaud/cliente.mjs`. Papel novo sem área vai para Gestão. Depois de mudar, tire a squad (`--sair`), espere uns segundos para os avatares saírem e suba de novo: um agente externo não troca de sala.
 
 Nada aqui muda o Habblaud: tudo passa pela rota de agentes externos (`POST /api/external/events`).
 
@@ -36,7 +51,7 @@ O hook nunca bloqueia nem falha: com o Habblaud fora do ar, ele sai em silêncio
 
 - O nome do personagem é sorteado pelo Habblaud. O papel aparece no título dele. Renomeie no editor do Habblaud: o nome fica salvo.
 - O subagente também aparece como avatar próprio, além do avatar do papel.
-- A sala é uma só, a do DogMania.
+- O avatar não muda de sala conforme o arquivo editado: cada papel fica na sala da sua área.
 
 ## Testes
 

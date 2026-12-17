@@ -76,3 +76,12 @@ test('subagente em segundo plano só fica ocioso no SubagentStop', () => {
   const fim = decidir({ hook_event_name: 'SubagentStop', session_id: 's1', agent_type: 'agent-skills:test-engineer' }, LISTA, post.estado);
   assert.deepEqual(fim.eventos, [{ papel: 'qa-sdet', evento: 'idle' }]);
 });
+
+test('cada papel da squad tem uma área, e a sala é <raiz>/areas/<Área>', async () => {
+  const { AREAS, areaDe, salaDe } = await import('./cliente.mjs');
+  const semArea = papeis().filter((p) => !Object.values(AREAS).flat().includes(p));
+  assert.deepEqual(semArea, []);
+  assert.equal(areaDe('qa-sdet'), 'Qualidade');
+  assert.equal(areaDe('papel-novo'), 'Gestão');
+  assert.match(salaDe('devops-sre', '/r'), /^[\\/]r[\\/]areas[\\/]Infra$/);
+});

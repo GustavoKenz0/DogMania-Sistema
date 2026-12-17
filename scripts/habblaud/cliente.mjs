@@ -5,12 +5,36 @@ import { readdirSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** Raiz do repositório (a sala do escritório é esta pasta, a mesma das sessões do Claude Code aqui). */
+/** Raiz do repositório; as salas das áreas ficam em <raiz>/areas/<Área>. */
 export const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const FERRAMENTA = 'dogmania-squad';
 export const ROTULO = 'Squad DogMania';
 const PORTA_PADRAO = 4747;
 const PRAZO_MS = 1_500;
+
+/**
+ * Área do DogMania de cada papel. O Habblaud monta uma sala por pasta (`cwd`) e dá a ela o nome da última parte do
+ * caminho: cada área vira uma sala `<raiz>/areas/<Área>`. A pasta não precisa existir. Papel fora da lista vai para
+ * AREA_PADRAO.
+ */
+export const AREAS = {
+  Produto: ['product-owner', 'requirements-engineering', 'technical-writing', 'product-data-analytics', 'legal-counsel'],
+  'Gestão': ['tech-lead', 'engineering-management', 'scrum-master'],
+  Backend: ['senior-development', 'mid-development', 'junior-development', 'software-engineering'],
+  Frontend: ['product-design'],
+  Qualidade: ['qa-sdet', 'code-reviewer', 'quality-auditor'],
+  Infra: ['devops-sre', 'appsec-security'],
+};
+export const AREA_PADRAO = 'Gestão';
+
+export function areaDe(papel) {
+  return Object.keys(AREAS).find((a) => AREAS[a].includes(papel)) ?? AREA_PADRAO;
+}
+
+/** Pasta da sala do papel (com a barra do sistema, como as sessões do Claude Code gravam). */
+export function salaDe(papel, raiz = RAIZ) {
+  return join(raiz, 'areas', areaDe(papel));
+}
 
 /** Papéis da squad: as pastas de .agents/skills/ que têm SKILL.md. */
 export function papeis(raiz = RAIZ) {
@@ -45,7 +69,7 @@ export async function enviar(papel, evento, extra = {}) {
     toolLabel: ROTULO,
     session: papel,
     event: evento,
-    cwd: RAIZ,
+    cwd: salaDe(papel),
     title: titulo(papel),
     ...extra,
   };
