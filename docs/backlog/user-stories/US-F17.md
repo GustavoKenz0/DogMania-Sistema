@@ -33,6 +33,7 @@ Cenário: Mudança confirmada chega às outras abas (RF-COM-04)
   Dado duas abas abertas
   Quando uma tela avisa "categorias" mudou depois da confirmação do servidor
   Então a outra aba recarrega as categorias do cabeçalho uma única vez
+  E enquanto relê, o menu, os destaques e a lista do catálogo atuais continuam na tela (S7)
 
 Cenário: Catálogo aberto se atualiza sozinho (RF-COM-04, 3º critério — 17/12/2026)
   Dado o catálogo aberto com filtros, ordem e página no endereço e a aba visível

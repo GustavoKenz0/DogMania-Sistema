@@ -2,6 +2,7 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { avisarMudancaCatalogo } from "../sincronizacao/canalCatalogo";
 import { INTERVALO_ATUALIZACAO_CATALOGO_MS } from "./parametros";
 import {
   AREIA_GATOS,
@@ -250,6 +251,34 @@ describe("filtros do catálogo (RN-24 a RN-26)", () => {
     expect(await screen.findByText("1 produto encontrado")).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Categoria" })).not.toBeInTheDocument();
     expect(endereco()).toBe(`/catalogo?categoria=${CAES}`);
+  });
+});
+
+describe("aviso de mudança de outra aba (RF-COM-04, S7)", () => {
+  it("aviso de produtos relê a lista mantendo a atual na tela e os parâmetros", async () => {
+    const simulada = api([
+      () => json(200, pagina([produto(1)])),
+      () => json(200, pagina([produto(1), produto(2)])),
+    ]);
+    abrir(`/catalogo?categoria=${CAES}`);
+    expect(await screen.findByText("1 produto encontrado")).toBeInTheDocument();
+    act(() => avisarMudancaCatalogo("produtos"));
+    expect(screen.queryByText("Carregando produtos…")).not.toBeInTheDocument();
+    expect(screen.getByText("1 produto encontrado")).toBeInTheDocument();
+    expect(await screen.findByText("2 produtos encontrados")).toBeInTheDocument();
+    const pedidos = pedidosDeProdutos(simulada.chamadas);
+    expect(pedidos).toHaveLength(2);
+    expect(pedidos[1]).toBe(pedidos[0]);
+    expect(endereco()).toBe(`/catalogo?categoria=${CAES}`);
+  });
+
+  it("aviso de categorias não relê os produtos", async () => {
+    const simulada = api(() => json(200, pagina([produto(1)])));
+    abrir();
+    expect(await screen.findByText("1 produto encontrado")).toBeInTheDocument();
+    act(() => avisarMudancaCatalogo("categorias"));
+    await waitFor(() => expect(simulada.contar("GET /api/categorias")).toBe(2));
+    expect(pedidosDeProdutos(simulada.chamadas)).toHaveLength(1);
   });
 });
 

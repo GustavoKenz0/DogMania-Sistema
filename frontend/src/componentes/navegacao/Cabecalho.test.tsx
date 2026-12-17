@@ -350,6 +350,8 @@ describe("cabeçalho: estados e atualização (F17)", () => {
     await esperarCategorias();
     const antes = api.contar("GET /api/categorias");
     act(() => avisarMudancaCatalogo("categorias"));
+    // S7: o menu atual continua na tela enquanto relê.
+    expect(within(navegacao()).getByRole("link", { name: "Cães" })).toBeInTheDocument();
     await waitFor(() => expect(api.contar("GET /api/categorias")).toBe(antes + 1));
     act(() => avisarMudancaCatalogo("produtos"));
     expect(api.contar("GET /api/categorias")).toBe(antes + 1);

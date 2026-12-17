@@ -117,6 +117,8 @@ describe("página inicial (F01)", () => {
     const api = abrir([() => json(200, [produto(1)]), () => json(200, [produto(2), produto(1)])]);
     await within(secaoDestaques()).findByRole("article");
     act(() => avisarMudancaCatalogo("produtos"));
+    // S7: enquanto relê, os destaques atuais continuam na tela (sem voltar a "carregando").
+    expect(within(secaoDestaques()).getAllByRole("article")).toHaveLength(1);
     await waitFor(() => expect(within(secaoDestaques()).getAllByRole("article")).toHaveLength(2));
     expect(api.contar("GET /api/destaques")).toBe(2);
   });

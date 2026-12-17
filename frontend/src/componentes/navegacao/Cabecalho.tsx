@@ -20,7 +20,8 @@ export function Cabecalho() {
   const local = useLocation();
   const categorias = useRecurso(listarCategorias);
   const loja = useRecurso(obterLoja, { vazio: nuncaVazio });
-  useMudancasCatalogo("categorias", categorias.recarregar);
+  // RF-COM-04 (S7): relê o menu mantendo o atual na tela.
+  useMudancasCatalogo("categorias", categorias.atualizar);
 
   // Validados uma vez só, contra o cadastro quando ele já chegou; busca e menu usam o mesmo objeto (S8).
   const lidos = local.pathname === CAMINHO_CATALOGO ? lerFiltros(new URLSearchParams(local.search)) : null;

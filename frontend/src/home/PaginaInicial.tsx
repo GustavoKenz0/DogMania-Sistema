@@ -39,9 +39,10 @@ export function PaginaInicial() {
   const categorias = useRecurso(listarCategorias);
   // Faixa opcional (ADR-007): sem promoções ou com falha na leitura, simplesmente não aparece.
   const promocoes = useRecurso(listarPromocoes);
-  useMudancasCatalogo("produtos", destaques.recarregar);
-  useMudancasCatalogo("produtos", promocoes.recarregar);
-  useMudancasCatalogo("categorias", categorias.recarregar);
+  // RF-COM-04 (S7): o aviso de outra aba relê mantendo os dados atuais na tela.
+  useMudancasCatalogo("produtos", destaques.atualizar);
+  useMudancasCatalogo("produtos", promocoes.atualizar);
+  useMudancasCatalogo("categorias", categorias.atualizar);
 
   const dadosLoja = loja.estado.tipo === "sucesso" ? loja.estado.dados : null;
   const whatsapp = dadosLoja ? linkWhatsapp(dadosLoja) : null;
