@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useRecurso } from "../../hooks/useRecurso";
 import { useMudancasCatalogo } from "../../sincronizacao/useMudancasCatalogo";
+import { Icone } from "../icones/Icone";
 import { BuscaCabecalho } from "./BuscaCabecalho";
 import { CAMINHO_CATALOGO, lerFiltros, validarFiltros } from "./filtrosCatalogo";
 import { linkWhatsapp } from "./linksDaLoja";
@@ -11,7 +12,10 @@ import "./navegacao.css";
 export const CAMINHO_LOGO = "/marca/logo-dogmania.png";
 const nuncaVazio = () => false;
 
-/** Cabeçalho público (F02): logo oficial (RN-46), busca, contato e menu de categorias do cadastro. */
+/**
+ * Cabeçalho público (F02): logo oficial (RN-46), busca, contato e menu de categorias do cadastro.
+ * Visual copiado do site anterior: logo, busca larga, atalho para o início e "Fale com a loja".
+ */
 export function Cabecalho() {
   const local = useLocation();
   const categorias = useRecurso(listarCategorias);
@@ -37,22 +41,27 @@ export function Cabecalho() {
           />
         </Link>
         <BuscaCabecalho key={local.search} filtros={filtrosCatalogo ?? {}} />
-        {whatsapp ? (
-          <a className="cabecalho__contato" href={whatsapp} target="_blank" rel="noopener noreferrer">
-            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20">
-              <path
-                d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span>
-              WhatsApp<span className="visualmente-oculto"> da loja (abre em nova aba)</span>
-            </span>
-          </a>
-        ) : null}
+        <div className="cabecalho__acoes">
+          <Link to="/" className="cabecalho__inicio">
+            <Icone nome="casa" tamanho={21} />
+            <span className="visualmente-oculto">Ir para o início</span>
+          </Link>
+          {whatsapp ? (
+            <a className="cabecalho__contato" href={whatsapp} target="_blank" rel="noopener noreferrer">
+              <span className="cabecalho__contato-icone">
+                <Icone nome="conversa" tamanho={22} />
+              </span>
+              <span>
+                <span className="cabecalho__contato-chamada">Precisa de ajuda?</span>
+                <span className="cabecalho__contato-rotulo">
+                  Fale com a loja
+                  <span className="visualmente-oculto"> pelo WhatsApp (abre em nova aba)</span>
+                  <Icone nome="setaDiagonal" tamanho={14} />
+                </span>
+              </span>
+            </a>
+          ) : null}
+        </div>
       </div>
       <MenuCategorias
         estado={categorias.estado}

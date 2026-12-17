@@ -13,16 +13,22 @@ interface PropsIlustracao {
 
 export interface Banner {
   id: string;
+  /** Selo acima do título, como no site anterior. */
+  sobretitulo: string;
   titulo: string;
+  /** Linha em azul logo abaixo do título. */
+  destaque: string;
   texto: string;
+  /** Cor do fundo da arte e do selo (classes em home.css). */
+  tema: "azul" | "amarelo" | "claro";
   descricao: string;
   destino: { rotulo: string; para: string };
   Ilustracao: (props: PropsIlustracao) => JSX.Element;
 }
 
 // Mesmos valores de --cor-marca-azul e --cor-marca-amarelo (tokens.css); var() não vale em atributo SVG.
-const AZUL = "#13297a";
-const AMARELO = "#f6b40e";
+const AZUL = "#09328f";
+const AMARELO = "#f5be2b";
 const BRANCO = "#ffffff";
 
 function Pegada({ x, y, escala = 1, cor }: { x: number; y: number; escala?: number; cor: string }) {
@@ -100,8 +106,11 @@ function BolaECorda({ descricao }: PropsIlustracao) {
 export const BANNERS: readonly Banner[] = [
   {
     id: "loja",
-    titulo: "Tudo para o seu pet em Maringá",
+    sobretitulo: "Dogmania Pet Shop",
+    titulo: "Tudo para o seu pet",
+    destaque: "Atendimento em Maringá",
     texto: "Produtos para cães, gatos, pássaros, peixes e outros pets. Escolha no site e combine pelo WhatsApp.",
+    tema: "azul",
     descricao:
       "Logo da Dogmania Pet Shop, com a cabeça de cachorro em traço azul, num cartão branco sobre um círculo amarelo, com pegadas de patinhas ao redor.",
     destino: { rotulo: "Ver o catálogo", para: urlCatalogo({}) },
@@ -109,8 +118,11 @@ export const BANNERS: readonly Banner[] = [
   },
   {
     id: "racao",
-    titulo: "Ração e petiscos",
+    sobretitulo: "Rações e petiscos",
+    titulo: "Nutrição completa",
+    destaque: "Para cães e gatos",
     texto: "Alimentação para o dia a dia do seu companheiro.",
+    tema: "amarelo",
     descricao:
       "Ilustração de um pote azul-marinho cheio de ração, com uma pegada amarela e um osso branco ao lado, sobre um círculo amarelo.",
     destino: { rotulo: "Ver rações", para: urlCatalogo({ busca: "ração" }) },
@@ -118,8 +130,11 @@ export const BANNERS: readonly Banner[] = [
   },
   {
     id: "brinquedos",
-    titulo: "Brinquedos para gastar energia",
-    texto: "Bolas, cordas e outras diversões para brincar junto.",
+    sobretitulo: "Brinquedos",
+    titulo: "Hora de brincar",
+    destaque: "Bolas, cordas e mais",
+    texto: "Diversão para gastar energia e brincar junto.",
+    tema: "claro",
     descricao:
       "Ilustração de uma bola amarela com listras azul-marinho e um brinquedo de corda azul-marinho, com pegadas de patinhas ao redor.",
     destino: { rotulo: "Ver brinquedos", para: urlCatalogo({ busca: "brinquedo" }) },

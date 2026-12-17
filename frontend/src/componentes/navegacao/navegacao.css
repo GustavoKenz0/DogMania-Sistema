@@ -1,4 +1,8 @@
-/* Cabeçalho, busca e menu de categorias (F02, Lote 1D). Celular primeiro; tablet ≥ 768px. */
+/*
+ * Cabeçalho, busca e menu de categorias (F02, Lote 1D). Celular primeiro; computador ≥ 1024px.
+ * Visual copiado do site anterior (Dogmania-Catalogo): fundo branco, busca larga e arredondada,
+ * categorias com bichinhos. Só variáveis de estilos/tokens.css nas cores da marca.
+ */
 
 .visualmente-oculto {
   position: absolute;
@@ -14,106 +18,312 @@
 
 /* Busca */
 .busca {
-  order: 3;
-  flex: 1 1 100%;
+  grid-column: 1 / -1;
+  grid-row: 2;
   display: flex;
+  align-items: center;
+  gap: 10px;
   min-width: 0;
+  height: 54px;
+  padding: 4px 6px 4px 15px;
+  border: 1px solid #dce1e9;
+  border-radius: 15px;
+  background: #fafbfe;
+  transition:
+    border-color var(--transicao),
+    box-shadow var(--transicao),
+    background var(--transicao);
+}
+
+.busca:focus-within {
+  border-color: var(--cor-primaria);
+  background: var(--cor-fundo);
+  box-shadow: 0 0 0 3px rgb(9 50 143 / 10%);
+}
+
+.busca__lupa {
+  flex: none;
+  color: #7a8496;
 }
 
 .busca__campo {
   flex: 1;
   min-width: 0;
-  min-height: var(--alvo-toque-minimo);
-  padding: var(--espaco-2) var(--espaco-3);
-  border: 2px solid var(--cor-marca-azul);
-  border-right: 0;
-  border-radius: var(--raio-medio) 0 0 var(--raio-medio);
+  width: 100%;
+  border: 0;
+  background: transparent;
   font: inherit;
+  font-size: 16px;
   color: var(--cor-texto);
-  background: var(--cor-fundo);
+  outline: none;
 }
 
 .busca__campo::placeholder {
-  color: var(--cor-texto-suave);
+  color: #6f7988;
   opacity: 1;
 }
 
-.busca__botao {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--alvo-toque-minimo);
-  min-height: var(--alvo-toque-minimo);
-  border: 2px solid var(--cor-marca-azul);
-  border-radius: 0 var(--raio-medio) var(--raio-medio) 0;
-  background: var(--cor-marca-azul);
-  color: var(--cor-texto-invertido);
+.busca__campo::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.busca__botao,
+.busca__limpar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--alvo-toque-minimo);
+  height: var(--alvo-toque-minimo);
+  border: 0;
+  border-radius: 10px;
   cursor: pointer;
+  transition: background var(--transicao);
+}
+
+.busca__botao {
+  background: var(--cor-primaria);
+  color: var(--cor-texto-invertido);
 }
 
 .busca__botao:hover {
   background: var(--cor-primaria-escura);
 }
 
-/* Contato */
-.cabecalho__contato {
-  display: inline-flex;
+.busca__limpar {
+  background: transparent;
+  color: var(--cor-texto-suave);
+}
+
+.busca__limpar:hover {
+  background: var(--cor-primaria-suave);
+}
+
+/* Ações: início e "Fale com a loja" */
+.cabecalho__acoes {
+  display: flex;
   align-items: center;
-  gap: var(--espaco-2);
-  margin-left: auto;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.cabecalho__inicio {
+  display: none;
+}
+
+.cabecalho__contato {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   min-height: var(--alvo-toque-minimo);
-  padding: var(--espaco-2) var(--espaco-4);
-  border-radius: var(--raio-medio);
-  background: var(--cor-marca-amarelo);
-  color: var(--cor-marca-azul);
-  font-weight: var(--peso-forte);
+  border-radius: 10px;
+  color: var(--cor-primaria);
   text-decoration: none;
 }
 
-.cabecalho__contato:hover {
-  text-decoration: underline;
+.cabecalho__contato-icone {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #f3f6fc;
+  transition: background var(--transicao);
 }
 
-@media (min-width: 768px) {
+.cabecalho__contato:hover .cabecalho__contato-icone {
+  background: #fff1cc;
+}
+
+.cabecalho__contato-chamada {
+  display: none;
+}
+
+.cabecalho__contato-rotulo {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
   .busca {
-    order: 0;
-    flex: 1 1 18rem;
-    max-width: 34rem;
-    margin-inline: auto;
+    height: 56px;
+    padding-left: 18px;
   }
 
-  .cabecalho__contato {
-    margin-left: 0;
+  .cabecalho__acoes {
+    gap: 18px;
+  }
+
+  .cabecalho__inicio {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    color: var(--cor-primaria);
+  }
+
+  .cabecalho__inicio:hover {
+    background: var(--cor-primaria-suave);
+  }
+
+  .cabecalho__contato-chamada {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11px;
+    color: var(--cor-texto-suave);
+  }
+
+  .cabecalho__contato-rotulo {
+    gap: 4px;
+    font-size: 14px;
+  }
+
+  .cabecalho__contato-icone {
+    width: 43px;
+    height: 43px;
   }
 }
 
-/* Menu de categorias */
+@media (min-width: 1024px) {
+  .busca {
+    grid-column: auto;
+    grid-row: auto;
+    height: 58px;
+    border-radius: 17px;
+  }
+
+  .cabecalho__acoes {
+    gap: 16px;
+  }
+}
+
+/*
+ * Menu de categorias. Abaixo de 1024px: fila de "chips" que desliza para o lado, como no site
+ * anterior; o painel de subcategorias se ancora na barra (fora da fila), para não ser cortado.
+ * O botão "Categorias" só existe para leitores de tela e testes; a fila fica sempre à vista.
+ */
 .navegacao {
-  background: var(--cor-marca-azul);
-  color: var(--cor-texto-invertido);
-}
-
-.navegacao :focus-visible {
-  outline-color: var(--cor-marca-amarelo);
+  border-top: 1px solid #edf0f5;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
 }
 
 .navegacao__barra {
   position: relative;
 }
 
-.navegacao__alternar,
-.navegacao__abrir,
-.navegacao__tentar {
+.navegacao__alternar {
+  display: none;
+}
+
+.navegacao__dica {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 11px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cor-texto-suave);
+}
+
+.navegacao__dica > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 400;
+}
+
+.navegacao__lista,
+.navegacao__lista--aberta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 calc(-1 * var(--espaco-4));
+  padding: 10px var(--espaco-4) 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--espaco-4);
+  scrollbar-width: thin;
+  scrollbar-color: #d9dfec transparent;
+  list-style: none;
+}
+
+.navegacao__item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  scroll-snap-align: start;
+  border: 1px solid #e6eaf1;
+  border-radius: 12px;
+  background: var(--cor-fundo);
+  transition:
+    border-color var(--transicao),
+    background var(--transicao);
+}
+
+.navegacao__item:has(.navegacao__link[aria-current="page"]) {
+  background: #f0f4ff;
+  border-color: #c4d2f0;
+}
+
+.navegacao__item:hover,
+.navegacao__item--aberto {
+  background: #f5f7fd;
+  border-color: #bac9e8;
+}
+
+.navegacao__link {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--espaco-2);
-  min-height: var(--alvo-toque-minimo);
-  min-width: var(--alvo-toque-minimo);
-  padding: var(--espaco-2) var(--espaco-3);
-  border: 0;
-  background: transparent;
+  gap: 7px;
+  min-height: 46px;
+  padding: 5px 13px 5px 8px;
   color: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.navegacao__link[aria-current="page"],
+.navegacao__link:hover {
+  color: var(--cor-primaria);
+}
+
+.navegacao__pet {
+  display: block;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  color: var(--cor-primaria);
+}
+
+.navegacao__pet-movimento,
+.desenho-pet {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.navegacao__abrir,
+.navegacao__tentar {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--alvo-toque-minimo);
+  min-height: var(--alvo-toque-minimo);
+  margin-left: -8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--cor-primaria);
   font: inherit;
   font-weight: var(--peso-forte);
   cursor: pointer;
@@ -123,62 +333,47 @@
   transition: transform var(--transicao);
 }
 
+.navegacao__abrir[aria-expanded="true"] {
+  background: #eaf0fc;
+}
+
 .navegacao__abrir[aria-expanded="true"] svg {
   transform: rotate(180deg);
 }
 
 .navegacao__tentar {
+  margin-left: 0;
+  padding-inline: var(--espaco-3);
   text-decoration: underline;
-}
-
-.navegacao__lista {
-  display: none;
-  margin: 0;
-  padding: 0 0 var(--espaco-2);
-  list-style: none;
-}
-
-.navegacao__lista--aberta {
-  display: flex;
-  flex-direction: column;
-}
-
-.navegacao__item {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.navegacao__link {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--alvo-toque-minimo);
-  padding: var(--espaco-2) var(--espaco-3);
-  color: inherit;
-  font-weight: var(--peso-forte);
-  text-decoration: none;
-}
-
-.navegacao__link:hover,
-.navegacao__link[aria-current="page"] {
-  text-decoration: underline;
-  text-decoration-color: var(--cor-marca-amarelo);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 6px;
+  white-space: nowrap;
 }
 
 .navegacao__aviso {
   padding: var(--espaco-2) var(--espaco-3);
+  color: var(--cor-texto-suave);
+  font-size: 13px;
+  white-space: nowrap;
 }
 
-/* Painel de subcategorias: em tela estreita abre dentro da lista (sanfona). */
+/* Painel de subcategorias */
 .navegacao__painel {
-  flex-basis: 100%;
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: min(70vh, 32rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 0 12px;
+  border: 1px solid #e7ebf2;
+  border-top: 2px solid var(--cor-marca-dourado-linha);
+  border-radius: 0 0 14px 14px;
   background: var(--cor-fundo);
   color: var(--cor-texto);
-  border-radius: var(--raio-medio);
+  box-shadow: 0 14px 36px -12px #17335f40;
+  scrollbar-width: thin;
+  scrollbar-color: #d9dfec transparent;
 }
 
 .navegacao__painel[hidden] {
@@ -187,66 +382,323 @@
 
 .navegacao__subcategorias {
   margin: 0;
-  padding: var(--espaco-2) 0;
+  padding: 0;
   list-style: none;
 }
 
 .navegacao__sublink {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   min-height: var(--alvo-toque-minimo);
-  padding: var(--espaco-2) var(--espaco-4);
+  padding: 10px 22px;
   color: var(--cor-texto);
+  font-size: 14px;
+  line-height: 1.45;
   text-decoration: none;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.navegacao__sublink > svg {
+  flex: none;
+  color: #bdc6d4;
+  transition: transform 180ms ease;
 }
 
 .navegacao__sublink:hover,
-.navegacao__sublink:focus-visible {
-  background: var(--cor-marca-amarelo-suave);
-  outline-color: var(--cor-marca-azul);
-  outline-offset: -3px;
+.navegacao__sublink:focus-visible,
+.navegacao__sublink[aria-current="page"] {
+  background: #f2f6fe;
+  color: var(--cor-primaria);
 }
 
 .navegacao__sublink[aria-current="page"] {
   font-weight: var(--peso-forte);
-  text-decoration: underline;
 }
 
-@media (min-width: 768px) {
-  .navegacao__alternar {
+.navegacao__sublink:hover > svg,
+.navegacao__sublink:focus-visible > svg {
+  transform: translateX(3px);
+  color: #b07a20;
+}
+
+.navegacao__sublink:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: -3px;
+}
+
+/* Computador: categorias dividem a largura, sem caixa; o painel abre embaixo da categoria. */
+@media (min-width: 1024px) {
+  .navegacao__dica {
     display: none;
   }
 
   .navegacao__lista,
   .navegacao__lista--aberta {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    padding: 0;
+    gap: 4px;
+    margin: 0;
+    padding: 3px 0 5px;
+    overflow: visible;
   }
 
   .navegacao__item {
-    flex-wrap: nowrap;
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .navegacao__item,
+  .navegacao__item:hover,
+  .navegacao__item--aberto,
+  .navegacao__item:has(.navegacao__link[aria-current="page"]) {
+    background: transparent;
   }
 
   .navegacao__link {
-    padding-right: var(--espaco-1);
+    justify-content: center;
+    min-height: 64px;
+    padding: 0 3px;
+    font-size: 14px;
   }
 
   .navegacao__abrir {
-    min-width: 2rem;
-    padding-inline: var(--espaco-1);
+    min-width: 28px;
+    margin-left: 0;
+    color: #9aa6b8;
+  }
+
+  /* Com mouse, a passagem já abre o painel: a seta só aparece no foco ou na passagem (teclado continua usando). */
+  @media (hover: hover) and (pointer: fine) {
+    .navegacao__abrir {
+      position: absolute;
+      right: -6px;
+      opacity: 0;
+      transition: opacity var(--transicao);
+    }
+
+    .navegacao__item:is(:hover, :focus-within, .navegacao__item--aberto) .navegacao__abrir {
+      opacity: 1;
+    }
   }
 
   .navegacao__painel {
-    position: absolute;
-    top: 100%;
     left: 0;
-    min-width: 16rem;
-    max-height: min(70vh, 32rem);
-    overflow-y: auto;
-    border-radius: 0 0 var(--raio-medio) var(--raio-medio);
-    box-shadow: 0 8px 24px rgb(28 36 48 / 25%);
+    right: auto;
+    width: min(360px, calc(100vw - 24px));
+  }
+
+  /* Painéis das últimas categorias abrem para a esquerda, sem sair da tela. */
+  .navegacao__item:nth-last-child(-n + 3) .navegacao__painel {
+    left: auto;
+    right: 0;
+  }
+}
+
+@media (min-width: 1280px) {
+  .navegacao__link {
+    font-size: 16px;
+  }
+}
+
+/* Linha amarela que cresce e bichinho que aparece ao passar o mouse (site anterior). */
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  .navegacao__link {
+    --tamanho-pet: 40px;
+    gap: 0;
+  }
+
+  .navegacao__item:is(:hover, :focus-within, .navegacao__item--aberto) .navegacao__link {
+    color: var(--cor-marca-dourado);
+  }
+
+  .navegacao__link::after {
+    content: "";
+    position: absolute;
+    bottom: 1px;
+    left: 10px;
+    right: 10px;
+    height: 2px;
+    background: var(--cor-marca-dourado-linha);
+    opacity: 0;
+    transform: scaleX(0.15);
+    transition:
+      opacity 200ms ease,
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .navegacao__link[aria-current="page"]::after {
+    background: var(--cor-primaria);
+    opacity: 0.65;
+    transform: scaleX(0.35);
+  }
+
+  .navegacao__item:is(:hover, :focus-within, .navegacao__item--aberto) .navegacao__link::after {
+    background: var(--cor-marca-dourado-linha);
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  .navegacao__pet {
+    flex: 0 0 auto;
+    width: 0;
+    height: var(--tamanho-pet);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(8px) scale(0.25) rotate(-14deg);
+    transition:
+      width 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      margin-right 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 180ms ease,
+      transform 520ms cubic-bezier(0.18, 1.22, 0.36, 1);
+  }
+
+  .navegacao__pet-movimento,
+  .navegacao__pet .desenho-pet {
+    width: var(--tamanho-pet);
+    height: var(--tamanho-pet);
+  }
+
+  .navegacao__item:is(:hover, :focus-within, .navegacao__item--aberto) .navegacao__pet {
+    width: var(--tamanho-pet);
+    margin-right: 6px;
+    opacity: 1;
+    transform: none;
+  }
+
+  .navegacao__item:is(:hover, :focus-within, .navegacao__item--aberto) .navegacao__pet-movimento {
+    animation: pet-pulo 600ms cubic-bezier(0.22, 0.61, 0.36, 1) 280ms 1 both;
+  }
+
+  .navegacao__item:is(:hover, :focus-within, .navegacao__item--aberto) .pet-orelha {
+    animation: pet-balanco 820ms ease-in-out 120ms 1;
+  }
+
+  .navegacao__item:is(:hover, :focus-within, .navegacao__item--aberto) .pet-olhos {
+    animation: pet-piscar 1.4s ease-in-out 1;
+  }
+
+  .navegacao__item:is(:hover, :focus-within, .navegacao__item--aberto) .pet-asa {
+    animation: pet-bater-asa 440ms ease-in-out 120ms 2;
+  }
+
+  .navegacao__item:is(:hover, :focus-within, .navegacao__item--aberto) .pet-cauda-peixe {
+    animation: pet-nadar 480ms ease-in-out 120ms 2;
+  }
+
+  .navegacao__item:is(:hover, :focus-within, .navegacao__item--aberto) .pet-bola {
+    animation: pet-quicar 650ms ease-in-out 180ms 1;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) and (hover: hover) and (pointer: fine) {
+  .navegacao__link {
+    --tamanho-pet: 32px;
+  }
+}
+
+.pet-orelha,
+.pet-olhos,
+.pet-asa,
+.pet-cauda-peixe,
+.pet-bola {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pet-orelha {
+  transform-origin: center bottom;
+}
+
+.pet-asa {
+  transform-origin: left center;
+}
+
+.pet-cauda-peixe {
+  transform-origin: right center;
+}
+
+@keyframes pet-pulo {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-10px);
+  }
+  55% {
+    transform: translateY(1px);
+  }
+  75% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes pet-balanco {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  35% {
+    transform: rotate(-12deg);
+  }
+  70% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes pet-piscar {
+  0%,
+  43%,
+  51%,
+  100% {
+    transform: scaleY(1);
+  }
+  47% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes pet-bater-asa {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(-25deg);
+  }
+}
+
+@keyframes pet-nadar {
+  0%,
+  100% {
+    transform: scaleX(1) rotate(-5deg);
+  }
+  50% {
+    transform: scaleX(0.7) rotate(9deg);
+  }
+}
+
+@keyframes pet-quicar {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navegacao *,
+  .navegacao *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
@@ -259,22 +711,14 @@
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity var(--transicao-fundo),
-    visibility 0s linear var(--transicao-fundo);
+    opacity 480ms cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s linear 480ms;
 }
 
 .navegacao__fundo--visivel {
   opacity: 1;
   visibility: visible;
   transition:
-    opacity var(--transicao-fundo),
+    opacity 520ms cubic-bezier(0.4, 0, 0.2, 1),
     visibility 0s;
-}
-
-@media (min-width: 768px) {
-  /* Painéis das últimas categorias abrem para a esquerda, sem sair da tela. */
-  .navegacao__item:nth-last-child(-n + 3) .navegacao__painel {
-    left: auto;
-    right: 0;
-  }
 }

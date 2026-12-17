@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Icone } from "../componentes/icones/Icone";
 import type { DadosLojaLinks } from "../componentes/navegacao/linksDaLoja";
 import type { ProdutoResumo } from "./catalogoApi";
 import { formatarPreco } from "./formatos";
@@ -12,7 +13,10 @@ interface Props {
   loja: DadosLojaLinks | null;
 }
 
-/** Cartão reconhecível por imagem, nome, categoria e preço; selo opcional (RN-27, RN-32). */
+/**
+ * Cartão reconhecível por imagem, nome, categoria e preço; selo opcional (RN-27, RN-32).
+ * Visual do site anterior: foto sem margem, selo sobre a foto, categoria acima do nome e botão amarelo.
+ */
 export function CartaoProduto({ produto, loja }: Props) {
   const conversa = linkConversa(loja, mensagemDoCartao(produto));
   return (
@@ -26,13 +30,14 @@ export function CartaoProduto({ produto, loja }: Props) {
       <p className="cartao-produto__preco">{formatarPreco(produto.preco)}</p>
       {conversa ? (
         <a
-          className="botao botao--whatsapp cartao-produto__contato"
+          className="botao botao--destaque botao--whatsapp cartao-produto__contato"
           href={conversa}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Conversar no WhatsApp sobre ${produto.nome}`}
         >
-          WhatsApp
+          <Icone nome="conversa" tamanho={16} />
+          Comprar via WhatsApp
+          <span className="visualmente-oculto">: {produto.nome} (abre em nova aba)</span>
         </a>
       ) : null}
     </article>

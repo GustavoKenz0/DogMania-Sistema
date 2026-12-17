@@ -18,6 +18,8 @@
     "gerar:tipos": "openapi-typescript ../docs/api/openapi-v0.json -o src/api/esquema.d.ts"
   },
   "dependencies": {
+    "@fontsource/nunito": "5.3.1",
+    "@fontsource/poppins": "5.3.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router-dom": "7.18.7"

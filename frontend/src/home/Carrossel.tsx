@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { flushSync } from "react-dom";
 import type { FocusEvent, KeyboardEvent, PointerEvent } from "react";
 import { Link } from "react-router-dom";
+import { Icone } from "../componentes/icones/Icone";
 import { useMenosMovimento } from "../hooks/useMenosMovimento";
 import type { Banner } from "./banners";
 import { useCarrossel } from "./useCarrossel";
@@ -123,26 +124,28 @@ export function Carrossel({ banners }: Props) {
             role="group"
             aria-roledescription="slide"
             aria-label={`${i + 1} de ${total}`}
-            className="carrossel__banner"
+            className={`carrossel__banner carrossel__banner--${banner.tema}`}
             hidden={i !== c.indice}
             tabIndex={-1}
           >
-            <div className="carrossel__texto">
+            <div className="carrossel__arte">
+              <banner.Ilustracao descricao={banner.descricao} />
+            </div>
+            <div className="carrossel__cartao">
+              <p className="carrossel__selo">{banner.sobretitulo}</p>
               <p className="carrossel__titulo">{banner.titulo}</p>
+              <p className="carrossel__destaque">{banner.destaque}</p>
               <p className="carrossel__descricao">{banner.texto}</p>
               <Link to={banner.destino.para} className="botao carrossel__acao">
                 {banner.destino.rotulo}
               </Link>
             </div>
-            <banner.Ilustracao descricao={banner.descricao} />
           </div>
         ))}
       </div>
       <div className="carrossel__controles">
-        <button type="button" className="carrossel__botao" onClick={c.anterior}>
-          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18">
-            <path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-          </svg>
+        <button type="button" className="carrossel__botao carrossel__seta carrossel__seta--anterior" onClick={c.anterior}>
+          <Icone nome="anterior" />
           <span className="visualmente-oculto">Banner anterior</span>
         </button>
         <div className="carrossel__indicadores">
@@ -158,10 +161,8 @@ export function Carrossel({ banners }: Props) {
             </button>
           ))}
         </div>
-        <button type="button" className="carrossel__botao" onClick={c.proximo}>
-          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18">
-            <path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-          </svg>
+        <button type="button" className="carrossel__botao carrossel__seta carrossel__seta--proxima" onClick={c.proximo}>
+          <Icone nome="proximo" />
           <span className="visualmente-oculto">Próximo banner</span>
         </button>
       </div>

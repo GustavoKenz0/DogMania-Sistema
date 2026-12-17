@@ -1,7 +1,11 @@
 import { Link } from "react-router-dom";
+import { DesenhoPet, desenhoDaCategoria } from "../componentes/icones/DesenhoPet";
+import type { TipoDesenho } from "../componentes/icones/DesenhoPet";
+import { Icone } from "../componentes/icones/Icone";
 import { linkMapa, linkWhatsapp } from "../componentes/navegacao/linksDaLoja";
-import { obterLoja } from "../componentes/navegacao/navegacaoApi";
-import { CAMINHO_CATALOGO } from "../componentes/navegacao/filtrosCatalogo";
+import { listarCategorias, obterLoja } from "../componentes/navegacao/navegacaoApi";
+import { CAMINHO_CATALOGO, urlCatalogo } from "../componentes/navegacao/filtrosCatalogo";
+import type { CategoriaMenu } from "../componentes/navegacao/tipos";
 import { TelaComRecurso } from "../componentes/estado/TelaComRecurso";
 import { useRecurso } from "../hooks/useRecurso";
 import { useMudancasCatalogo } from "../sincronizacao/useMudancasCatalogo";
@@ -12,69 +16,127 @@ import { listarDestaques } from "./homeApi";
 import "./home.css";
 
 const nuncaVazio = () => false;
+const EXTERNO = { target: "_blank", rel: "noopener noreferrer" } as const;
 
-/** Página inicial (F01): marca, banners, até 4 destaques automáticos (RN-30) e atalhos. */
+/** Cartões de "Um cuidado para cada rotina" (site anterior). Só aparecem se a categoria existir no cadastro. */
+const ROTINAS: { desenho: TipoDesenho; texto: string; fundo: string }[] = [
+  { desenho: "pote", texto: "Boas escolhas para a hora de comer.", fundo: "rotina--amarela" },
+  { desenho: "banho", texto: "Carinho também nos pequenos cuidados.", fundo: "rotina--azul" },
+  { desenho: "brinquedo", texto: "Mais diversão para os melhores momentos.", fundo: "rotina--lilas" },
+];
+
+function rotinasDoCadastro(categorias: CategoriaMenu[]) {
+  return ROTINAS.flatMap((rotina) => {
+    const categoria = categorias.find((c) => desenhoDaCategoria(c.nome) === rotina.desenho);
+    return categoria ? [{ ...rotina, categoria }] : [];
+  });
+}
+
+/** Página inicial (F01): marca, banners, até 4 destaques automáticos (RN-30) e atalhos. Visual do site anterior. */
 export function PaginaInicial() {
   const destaques = useRecurso(listarDestaques);
   const loja = useRecurso(obterLoja, { vazio: nuncaVazio });
+  const categorias = useRecurso(listarCategorias);
   useMudancasCatalogo("produtos", destaques.recarregar);
+  useMudancasCatalogo("categorias", categorias.recarregar);
 
   const dadosLoja = loja.estado.tipo === "sucesso" ? loja.estado.dados : null;
   const whatsapp = dadosLoja ? linkWhatsapp(dadosLoja) : null;
   const mapa = dadosLoja ? linkMapa(dadosLoja) : null;
+  const rotinas = categorias.estado.tipo === "sucesso" ? rotinasDoCadastro(categorias.estado.dados) : [];
 
   const contatoNaFalha = whatsapp ? (
-    <a className="botao botao--secundario" href={whatsapp} target="_blank" rel="noopener noreferrer">
+    <a className="botao botao--secundario" href={whatsapp} {...EXTERNO}>
       Falar com a loja pelo WhatsApp<span className="visualmente-oculto"> (abre em nova aba)</span>
     </a>
   ) : null;
 
   return (
     <div className="home">
-      <div className="home__apresentacao">
-        <h1 id="titulo-pagina" className="home__titulo">
-          Dogmania Pet Shop
-        </h1>
-        <p className="home__slogan">Pet shop em Maringá/PR. Escolha no site e combine a compra pelo WhatsApp.</p>
-      </div>
+      <section className="faixa home__apresentacao" aria-labelledby="titulo-pagina">
+        <div className="home__apresentacao-texto">
+          <p className="sobretitulo">Dogmania · pertinho de você e do seu pet</p>
+          <h1 id="titulo-pagina" className="visualmente-oculto">
+            Dogmania Pet Shop
+          </h1>
+          <p className="home__chamada" aria-hidden="true">
+            Carinho em cada escolha.
+          </p>
+          <p className="home__slogan">Tudo para deixar a vida do seu melhor amigo mais feliz.</p>
+        </div>
+        {dadosLoja ? (
+          <p className="home__cidade">
+            <Icone nome="local" tamanho={17} />
+            {`${dadosLoja.cidade}, ${dadosLoja.uf}`}
+          </p>
+        ) : null}
+      </section>
 
       <Carrossel banners={BANNERS} />
 
       <nav aria-label="Atalhos" className="home__atalhos">
         <ul className="atalhos">
-          <li>
-            <Link to={CAMINHO_CATALOGO} className="atalho">
-              <span className="atalho__titulo">Ver todos os produtos</span>
-              <span className="atalho__texto">Busque e filtre por categoria</span>
-            </Link>
-          </li>
           {whatsapp ? (
             <li>
-              <a href={whatsapp} className="atalho" target="_blank" rel="noopener noreferrer">
-                <span className="atalho__titulo">Falar no WhatsApp</span>
-                <span className="atalho__texto">
-                  Tire dúvidas e combine a compra<span className="visualmente-oculto"> (abre em nova aba)</span>
+              <a href={whatsapp} className="atalho" {...EXTERNO}>
+                <span className="atalho__icone">
+                  <Icone nome="conversa" tamanho={22} />
                 </span>
+                <span className="atalho__textos">
+                  <span className="atalho__titulo">Peça pelo WhatsApp</span>
+                  <span className="atalho__texto">
+                    Converse com a nossa equipe<span className="visualmente-oculto"> (abre em nova aba)</span>
+                  </span>
+                </span>
+                <Icone nome="setaDiagonal" tamanho={16} className="atalho__seta" />
               </a>
             </li>
           ) : null}
           {mapa ? (
             <li>
-              <a href={mapa} className="atalho" target="_blank" rel="noopener noreferrer">
-                <span className="atalho__titulo">Ver a loja no mapa</span>
-                <span className="atalho__texto">
-                  {dadosLoja?.endereco}
-                  <span className="visualmente-oculto"> (abre em nova aba)</span>
+              <a href={mapa} className="atalho" {...EXTERNO}>
+                <span className="atalho__icone">
+                  <Icone nome="local" tamanho={22} />
                 </span>
+                <span className="atalho__textos">
+                  <span className="atalho__titulo">Visite a nossa loja</span>
+                  <span className="atalho__texto">
+                    {dadosLoja?.endereco}
+                    <span className="visualmente-oculto"> — ver no mapa (abre em nova aba)</span>
+                  </span>
+                </span>
+                <Icone nome="setaDiagonal" tamanho={16} className="atalho__seta" />
               </a>
             </li>
           ) : null}
+          <li>
+            <Link to={CAMINHO_CATALOGO} className="atalho">
+              <span className="atalho__icone">
+                <Icone nome="coracao" tamanho={22} />
+              </span>
+              <span className="atalho__textos">
+                <span className="atalho__titulo">Cuidado para cada pet</span>
+                <span className="atalho__texto">Ver todos os produtos</span>
+              </span>
+              <Icone nome="setaDireita" tamanho={16} className="atalho__seta" />
+            </Link>
+          </li>
         </ul>
       </nav>
 
       <section className="home__destaques" aria-labelledby="titulo-destaques">
-        <h2 id="titulo-destaques">Novidades da loja</h2>
-        <p className="home__subtitulo">Os produtos que chegaram por último.</p>
+        <div className="home__cabeca-secao">
+          <div>
+            <p className="sobretitulo">Boas escolhas, todos os dias</p>
+            <h2 id="titulo-destaques" className="home__titulo-secao">
+              Novidades da loja
+            </h2>
+            <p className="home__subtitulo">Encontre o próximo favorito do seu pet.</p>
+          </div>
+          <Link to={CAMINHO_CATALOGO} className="botao botao--secundario home__explorar">
+            Explorar catálogo <Icone nome="setaDireita" tamanho={17} />
+          </Link>
+        </div>
         <TelaComRecurso
           estado={destaques.estado}
           recarregar={destaques.recarregar}
@@ -94,6 +156,62 @@ export function PaginaInicial() {
           )}
         </TelaComRecurso>
       </section>
+
+      {rotinas.length > 0 ? (
+        <section className="faixa home__rotinas" aria-labelledby="titulo-rotinas">
+          <p className="sobretitulo">Para todos os momentos</p>
+          <h2 id="titulo-rotinas" className="home__titulo-secao">
+            Um cuidado para cada rotina.
+          </h2>
+          <ul className="rotinas">
+            {rotinas.map(({ categoria, desenho, texto, fundo }) => (
+              <li key={categoria.id}>
+                <Link to={urlCatalogo({ categoria: categoria.id })} className={`rotina ${fundo}`}>
+                  <span className="rotina__pet">
+                    <DesenhoPet tipo={desenho} />
+                  </span>
+                  <span className="rotina__textos">
+                    <span className="rotina__nome">{categoria.nome}</span>
+                    <span className="rotina__texto">{texto}</span>
+                  </span>
+                  <span className="rotina__seta">
+                    <Icone nome="setaDireita" tamanho={19} />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {whatsapp ? (
+        <section className="home__ajuda" aria-labelledby="titulo-ajuda">
+          <div className="home__ajuda-texto">
+            <p className="sobretitulo">Pode chamar a Dogmania</p>
+            <h2 id="titulo-ajuda" className="home__titulo-secao">
+              Uma ajudinha para escolher?
+            </h2>
+            <p>
+              Conte o que seu pet precisa. Nossa equipe ajuda você a encontrar os produtos da loja e combinar a
+              compra pelo WhatsApp.
+            </p>
+            <a href={whatsapp} className="botao" {...EXTERNO}>
+              <Icone nome="conversa" tamanho={19} />
+              Conversar com a loja
+              <span className="visualmente-oculto"> pelo WhatsApp (abre em nova aba)</span>
+              <Icone nome="setaDiagonal" tamanho={17} />
+            </a>
+          </div>
+          <div className="home__ajuda-pets" aria-hidden="true">
+            <span>
+              <DesenhoPet tipo="cao" />
+            </span>
+            <span>
+              <DesenhoPet tipo="gato" />
+            </span>
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

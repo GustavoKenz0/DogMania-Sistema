@@ -24,12 +24,12 @@ export function CartaoDestaque({ produto }: Props) {
       />
       <div className="cartao-destaque__corpo">
         {produto.selo ? <p className="cartao-destaque__selo">{produto.selo}</p> : null}
+        <p className="cartao-destaque__categoria">{produto.categoria.nome}</p>
         <h3 className="cartao-destaque__nome">
           <Link to={`/produto/${encodeURIComponent(produto.id)}`} className="cartao-destaque__link">
             {produto.nome}
           </Link>
         </h3>
-        <p className="cartao-destaque__categoria">{produto.categoria.nome}</p>
         <p className="cartao-destaque__preco">{formatarPreco(produto.preco)}</p>
       </div>
     </article>

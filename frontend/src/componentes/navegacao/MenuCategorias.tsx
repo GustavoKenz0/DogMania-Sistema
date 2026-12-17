@@ -3,6 +3,9 @@ import type { KeyboardEvent, MouseEvent, PointerEvent } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 import type { EstadoRecurso } from "../../hooks/useRecurso";
+import { DesenhoPet, desenhoDaCategoria } from "../icones/DesenhoPet";
+import type { TipoDesenho } from "../icones/DesenhoPet";
+import { Icone } from "../icones/Icone";
 import { estadoInicialMenu, fundoEscurecido, reduzirMenu } from "./estadoMenu";
 import type { AcaoMenu } from "./estadoMenu";
 import { urlCatalogo } from "./filtrosCatalogo";
@@ -22,6 +25,20 @@ const SELETOR_OPCAO = "a[href]";
 const CONSULTA_PASSAGEM = "(hover: hover) and (pointer: fine) and (min-width: 768px)";
 function podeAbrirPorPassagem(): boolean {
   return typeof window.matchMedia === "function" && window.matchMedia(CONSULTA_PASSAGEM).matches;
+}
+
+/** Nome da categoria com o bichinho que aparece ao passar o mouse (site anterior). */
+function RotuloCategoria({ nome, desenho }: { nome: string; desenho: TipoDesenho }) {
+  return (
+    <>
+      <span className="navegacao__pet" aria-hidden="true">
+        <span className="navegacao__pet-movimento">
+          <DesenhoPet tipo={desenho} />
+        </span>
+      </span>
+      <span className="navegacao__rotulo">{nome}</span>
+    </>
+  );
 }
 
 function focarConteudo() {
@@ -143,11 +160,15 @@ export function MenuCategorias({ estado, recarregar, filtros }: Props) {
           aria-controls={idLista}
           onClick={() => despachar({ tipo: "alternarLista" })}
         >
-          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20">
-            <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-          </svg>
+          <Icone nome="menu" />
           Categorias
         </button>
+        <p className="navegacao__dica" aria-hidden="true">
+          <span>Encontre por categoria</span>
+          <span>
+            Deslize <Icone nome="proximo" tamanho={13} />
+          </span>
+        </p>
         <ul id={idLista} className={`navegacao__lista${menu.listaAberta ? " navegacao__lista--aberta" : ""}`}>
           <li className="navegacao__item">
             <Link
@@ -156,7 +177,7 @@ export function MenuCategorias({ estado, recarregar, filtros }: Props) {
               aria-current={todosAtual ? "page" : undefined}
               onClick={aoEscolher}
             >
-              Todos
+              <RotuloCategoria nome="Todos" desenho="pata" />
             </Link>
           </li>
           {categorias.map((categoria) => {
@@ -181,7 +202,7 @@ export function MenuCategorias({ estado, recarregar, filtros }: Props) {
                   aria-current={filtros?.categoria === categoria.id ? "page" : undefined}
                   onClick={aoEscolher}
                 >
-                  {categoria.nome}
+                  <RotuloCategoria nome={categoria.nome} desenho={desenhoDaCategoria(categoria.nome)} />
                 </Link>
                 {temSubcategorias ? (
                   <>
@@ -201,9 +222,7 @@ export function MenuCategorias({ estado, recarregar, filtros }: Props) {
                       onClick={() => aoClicarNoBotao(categoria.id)}
                       onKeyDown={(e) => aoTeclarNoBotao(e, categoria.id)}
                     >
-                      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16">
-                        <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-                      </svg>
+                      <Icone nome="abaixo" tamanho={17} />
                     </button>
                     <div
                       ref={(el) => {
@@ -224,7 +243,8 @@ export function MenuCategorias({ estado, recarregar, filtros }: Props) {
                               aria-current={filtros?.subcategoria === sub.id ? "page" : undefined}
                               onClick={aoEscolher}
                             >
-                              {sub.nome}
+                              <span>{sub.nome}</span>
+                              <Icone nome="proximo" tamanho={17} />
                             </Link>
                           </li>
                         ))}

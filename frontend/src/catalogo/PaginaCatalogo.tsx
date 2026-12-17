@@ -6,6 +6,7 @@ import { LIMITE_BUSCA, lerFiltros, validarFiltros } from "../componentes/navegac
 import type { FiltrosCatalogo } from "../componentes/navegacao/filtrosCatalogo";
 import { listarCategorias } from "../componentes/navegacao/navegacaoApi";
 import type { CategoriaMenu } from "../componentes/navegacao/tipos";
+import { Icone } from "../componentes/icones/Icone";
 import { useRecurso } from "../hooks/useRecurso";
 import { buscarProdutos } from "./catalogoApi";
 import type { PaginaProdutos } from "./catalogoApi";
@@ -89,13 +90,27 @@ export function PaginaCatalogo() {
 
   return (
     <section aria-labelledby="titulo-catalogo" className="catalogo">
-      <h1 id="titulo-catalogo">{busca ? `Resultados para “${busca}”` : "Catálogo"}</h1>
-      <FiltrosDoCatalogo
-        filtros={filtros}
-        categorias={categorias}
-        aoMudar={(novos) => irPara(novos, ordem)}
-      />
-      <SeletorOrdem ordem={ordem} aoMudar={(nova) => irPara(filtros, nova)} />
+      {/* Faixa de abertura do site anterior; o título da página fica acima da lista. */}
+      <div className="faixa catalogo__abertura">
+        <p className="sobretitulo">Cuidado, carinho e boas escolhas</p>
+        <p className="catalogo__chamada" aria-hidden="true">
+          Tudo para o seu melhor amigo.
+        </p>
+        <p className="catalogo__apoio">
+          Escolha a categoria, encontre o que seu pet precisa e conte com a Dogmania pelo WhatsApp.
+        </p>
+      </div>
+      <div className="catalogo__barra">
+        <FiltrosDoCatalogo
+          filtros={filtros}
+          categorias={categorias}
+          aoMudar={(novos) => irPara(novos, ordem)}
+        />
+        <SeletorOrdem ordem={ordem} aoMudar={(nova) => irPara(filtros, nova)} />
+      </div>
+      <h1 id="titulo-catalogo" className="catalogo__titulo">
+        {busca ? `Resultados para “${busca}”` : "Catálogo"}
+      </h1>
       <TelaComRecurso
         estado={comMensagemDeDisponibilidade(produtos.estado, MENSAGEM_FALHA)}
         recarregar={produtos.recarregar}
@@ -206,7 +221,8 @@ function CampoBusca({ inicial, aoBuscar }: { inicial: string; aoBuscar: (busca?:
           maxLength={LIMITE_BUSCA}
           onChange={(e) => setTexto(e.target.value)}
         />
-        <button type="submit" className="botao">
+        <button type="submit" className="botao catalogo__buscar">
+          <Icone nome="busca" tamanho={19} />
           Buscar
         </button>
       </div>

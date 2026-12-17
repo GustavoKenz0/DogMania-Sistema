@@ -37,8 +37,9 @@ describe("rodapé com os dados oficiais (F06, RN-35)", () => {
     const mapa = await screen.findByRole("link", { name: /Av\. Humaitá, 299/ });
     expect(mapa.getAttribute("href")).toMatch(/^https:\/\/www\.google\.com\/maps\/search\//);
     expect(screen.getByText(/87014-200/)).toBeInTheDocument();
-    expect(screen.getByText("Segunda a sexta: 08:30 às 19:00")).toBeInTheDocument();
-    expect(screen.getByText("Sábado: 08:30 às 13:00")).toBeInTheDocument();
+    // Horários em lista de definição (dia | abertura–fechamento), como no rodapé do site anterior.
+    expect(screen.getByText("Segunda a sexta").nextElementSibling).toHaveTextContent("08:30–19:00");
+    expect(screen.getByText("Sábado").nextElementSibling).toHaveTextContent("08:30–13:00");
     expect(screen.getByText("Domingo: fechado.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "(44) 3225-0871" })).toHaveAttribute("href", "tel:+554432250871");
     expect(screen.getByRole("link", { name: "(44) 3031-7871" })).toHaveAttribute("href", "tel:+554430317871");
@@ -50,7 +51,7 @@ describe("rodapé com os dados oficiais (F06, RN-35)", () => {
       expect(externo).toHaveAttribute("target", "_blank");
       expect(externo).toHaveAttribute("rel", "noopener noreferrer");
     }
-    expect(screen.getByRole("heading", { name: "Dogmania Pet Shop" })).toBeInTheDocument();
+    expect(screen.getByText(/© \d{4} Dogmania Pet Shop/)).toBeInTheDocument();
   });
 
   it("Instagram com link de outro domínio não vira link", async () => {
