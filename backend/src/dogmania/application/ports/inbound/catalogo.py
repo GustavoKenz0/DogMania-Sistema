@@ -39,6 +39,7 @@ class ConsultaCatalogo:
     termo: str | None = None
     categoria_id: UUID | None = None
     subcategoria_id: UUID | None = None
+    promocao: bool = False
     ordem: OrdemCatalogo = OrdemCatalogo.RECENTES
     pagina: int = 1
     tamanho: int = TAMANHO_PAGINA_CATALOGO

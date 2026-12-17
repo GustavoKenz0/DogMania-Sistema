@@ -944,3 +944,24 @@
     transition: none !important;
   }
 }
+
+/* Faixa "Promoções" (RN-13a, ADR-007): fundo amarelo-claro da marca, cartões iguais aos das novidades. */
+.home__promocoes {
+  margin-top: var(--espaco-8);
+  padding-block: 36px;
+  border-block: 1px solid #f3dfa6;
+  background: linear-gradient(110deg, var(--cor-marca-amarelo-suave), #fffdf6 60%, #f1f5ff);
+}
+
+.home__promocoes-sobretitulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cor-marca-dourado);
+}
+
+@media (min-width: 640px) {
+  .home__promocoes {
+    padding-block: 48px;
+  }
+}

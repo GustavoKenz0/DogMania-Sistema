@@ -438,6 +438,11 @@ export interface components {
         ContagemProdutos: {
             /** A Venda */
             a_venda: number;
+            /**
+             * Promocao
+             * @description Com selo de promoção (RN-13a), dentro da busca atual.
+             */
+            promocao: number;
             /** Sem Estoque */
             sem_estoque: number;
             /** Todos */
@@ -1532,6 +1537,8 @@ export interface operations {
             query?: {
                 busca?: string | null;
                 disponibilidade?: components["schemas"]["FiltroDisponibilidade"];
+                /** @description true = aba Em promoção: selo com "promo" (RN-13a, ADR-007) */
+                promocao?: boolean;
                 pagina?: number;
                 tamanho?: number;
             };
@@ -2201,6 +2208,8 @@ export interface operations {
                 busca?: string | null;
                 categoria?: string | null;
                 subcategoria?: string | null;
+                /** @description true = só produtos com selo de promoção: o selo contém "promo", sem caixa e sem acento (RN-13a, ADR-007). Usado pela faixa de promoções da home. */
+                promocao?: boolean;
                 pagina?: number;
                 tamanho?: number;
                 /** @description Ordenação (RN-48, ADR-004): recentes (padrão), menor_preco, maior_preco ou nome. Valor desconhecido volta para recentes, sem erro. */

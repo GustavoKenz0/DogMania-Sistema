@@ -64,6 +64,9 @@ Tamanho = Annotated[int, Query(ge=1, le=TAMANHO_PAGINA_MAXIMO)]
 def listar_produtos(
     busca: Annotated[str | None, Query(max_length=100)] = None,
     disponibilidade: FiltroDisponibilidade = FiltroDisponibilidade.TODOS,
+    promocao: Annotated[
+        bool, Query(description='true = aba Em promoção: selo com "promo" (RN-13a, ADR-007)')
+    ] = False,
     pagina: Pagina = 1,
     tamanho: Tamanho = TAMANHO_PAGINA_PADRAO,
 ) -> PaginaProdutosAdmin:

@@ -50,7 +50,7 @@ export function PaginaCatalogo() {
   const taxonomia = useRecurso<CategoriaMenu[]>(carregarCategorias);
   const categorias = taxonomia.estado.tipo === "sucesso" ? taxonomia.estado.dados : null;
   const { filtros, pagina, ordem, atual } = useFiltros(categorias);
-  const { busca, categoria, subcategoria } = filtros;
+  const { busca, categoria, subcategoria, promocao } = filtros;
 
   // Mudar filtro ou ordem volta para a página 1 e preserva o resto (RN-48).
   const irPara = useCallback(
@@ -68,13 +68,14 @@ export function PaginaCatalogo() {
 
   const carregarProdutos = useCallback(
     (sinal: AbortSignal) =>
-      buscarProdutos({ busca, categoria, subcategoria }, pagina, ordem, sinal),
-    [busca, categoria, subcategoria, pagina, ordem],
+      buscarProdutos({ busca, categoria, subcategoria, promocao }, pagina, ordem, sinal),
+    [busca, categoria, subcategoria, promocao, pagina, ordem],
   );
   const produtos = useRecurso<PaginaProdutos>(carregarProdutos, { vazio: semResultados }, [
     busca,
     categoria,
     subcategoria,
+    promocao,
     pagina,
     ordem,
   ]);
@@ -85,8 +86,8 @@ export function PaginaCatalogo() {
     (produtos.estado.tipo === "sucesso" && pagina > produtos.estado.dados.total_paginas) ||
     (produtos.estado.tipo === "vazio" && pagina > 1);
   useEffect(() => {
-    if (alemDoFim) irPara({ busca, categoria, subcategoria }, ordem, 1, true);
-  }, [alemDoFim, busca, categoria, subcategoria, ordem, irPara]);
+    if (alemDoFim) irPara({ busca, categoria, subcategoria, promocao }, ordem, 1, true);
+  }, [alemDoFim, busca, categoria, subcategoria, promocao, ordem, irPara]);
 
   return (
     <section aria-labelledby="titulo-catalogo" className="catalogo">
@@ -109,7 +110,7 @@ export function PaginaCatalogo() {
         <SeletorOrdem ordem={ordem} aoMudar={(nova) => irPara(filtros, nova)} />
       </div>
       <h1 id="titulo-catalogo" className="catalogo__titulo">
-        {busca ? `Resultados para “${busca}”` : "Catálogo"}
+        {busca ? `Resultados para “${busca}”` : promocao ? "Promoções" : "Catálogo"}
       </h1>
       <TelaComRecurso
         estado={comMensagemDeDisponibilidade(produtos.estado, MENSAGEM_FALHA)}
@@ -162,7 +163,9 @@ function FiltrosDoCatalogo({ filtros, categorias, aoMudar }: PropsFiltros) {
             <select
               className="campo__entrada"
               value={filtros.categoria ?? ""}
-              onChange={(e) => aoMudar({ busca: filtros.busca, categoria: e.target.value || undefined })}
+              onChange={(e) =>
+                aoMudar({ busca: filtros.busca, promocao: filtros.promocao, categoria: e.target.value || undefined })
+              }
             >
               <option value="">Todos</option>
               {categorias.map((c) => (
@@ -181,6 +184,7 @@ function FiltrosDoCatalogo({ filtros, categorias, aoMudar }: PropsFiltros) {
                 onChange={(e) =>
                   aoMudar({
                     busca: filtros.busca,
+                    promocao: filtros.promocao,
                     categoria: filtros.categoria,
                     subcategoria: e.target.value || undefined,
                   })
@@ -197,6 +201,14 @@ function FiltrosDoCatalogo({ filtros, categorias, aoMudar }: PropsFiltros) {
           ) : null}
         </div>
       ) : null}
+      <label className="catalogo__promocao">
+        <input
+          type="checkbox"
+          checked={Boolean(filtros.promocao)}
+          onChange={(e) => aoMudar({ ...filtros, promocao: e.target.checked || undefined })}
+        />
+        Só promoções
+      </label>
     </div>
   );
 }

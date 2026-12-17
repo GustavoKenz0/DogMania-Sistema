@@ -31,7 +31,7 @@ from dogmania.application.ports.outbound.consultas import (
 )
 from dogmania.application.ports.outbound.paginacao import Pagina
 from dogmania.domain.produto import Produto
-from dogmania.domain.valores import Disponibilidade
+from dogmania.domain.valores import TRECHO_PROMOCAO, Disponibilidade
 
 _A_VENDA = produtos.c.disponibilidade == Disponibilidade.A_VENDA.value
 # Igual à expressão do índice trigram: nome || ' ' || descricao (literal, não parâmetro).
@@ -77,7 +77,14 @@ def _condicoes(filtro: FiltroCatalogo) -> list[ColumnElement[bool]]:
             if filtro.subcategorias
             else false()
         )
+    if filtro.promocao:
+        condicoes.append(condicao_de_promocao())
     return condicoes
+
+
+def condicao_de_promocao() -> ColumnElement[bool]:
+    """RN-13a: selo com "promo", sem caixa e sem acento (igual a selo_em_promocao)."""
+    return func.dogmania_normalizar(func.coalesce(produtos.c.selo, "")).like(f"%{TRECHO_PROMOCAO}%")
 
 
 def _ordenacao(ordem: OrdemCatalogo) -> tuple[Any, ...]:

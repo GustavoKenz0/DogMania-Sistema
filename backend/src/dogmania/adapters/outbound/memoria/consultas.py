@@ -70,6 +70,8 @@ class CatalogoPublicoEmMemoria(CatalogoPublicoPort):
             or produto.subcategoria_id in filtro.subcategorias_da_categoria
         ):
             return False
+        if filtro.promocao and not (produto.selo and produto.selo.em_promocao):
+            return False
         return filtro.subcategorias is None or produto.subcategoria_id in filtro.subcategorias
 
     def buscar(self, filtro: FiltroCatalogo) -> Pagina[Produto]:
@@ -108,15 +110,20 @@ class ConsultaProdutosAdminEmMemoria(ConsultaProdutosAdminPort):
             p for p in self._banco.produtos.values() if self._combina_termo(p, filtro.termo)
         ]
         a_venda = sum(1 for p in por_termo if p.disponibilidade is Disponibilidade.A_VENDA)
+        promocao = sum(1 for p in por_termo if p.selo and p.selo.em_promocao)
         filtrados = [
             p
             for p in por_termo
-            if filtro.disponibilidade is None or p.disponibilidade is filtro.disponibilidade
+            if (filtro.disponibilidade is None or p.disponibilidade is filtro.disponibilidade)
+            and (not filtro.promocao or (p.selo is not None and p.selo.em_promocao))
         ]
         return ResultadoProdutosAdmin(
             pagina=_paginar(_mais_recentes(filtrados), filtro.pagina),
             contagem=ContagemProdutos(
-                todos=len(por_termo), a_venda=a_venda, sem_estoque=len(por_termo) - a_venda
+                todos=len(por_termo),
+                a_venda=a_venda,
+                sem_estoque=len(por_termo) - a_venda,
+                promocao=promocao,
             ),
         )
 

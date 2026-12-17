@@ -34,12 +34,14 @@ class FiltroCatalogo:
       subcategoria (de outra categoria) ligada a ela.
     - ``subcategorias``: ``None`` = sem filtro; conjunto = só produtos dessas subcategorias
       (a escolhida e as equivalentes). Conjunto vazio = nenhum produto (id inexistente).
+    - ``promocao``: só produtos com selo de promoção (RN-13a, ADR-007).
     """
 
     termo: str | None = None
     categoria_id: UUID | None = None
     subcategorias_da_categoria: frozenset[UUID] = frozenset()
     subcategorias: frozenset[UUID] | None = None
+    promocao: bool = False
     ordem: OrdemCatalogo = OrdemCatalogo.RECENTES
     pagina: PedidoPagina = field(default_factory=_pagina_do_catalogo)
 
@@ -65,10 +67,11 @@ class CatalogoPublicoPort(ABC):
 
 @dataclass(frozen=True, slots=True)
 class FiltroProdutosAdmin:
-    """RN-36: nome ou categoria; Todos (None) / À venda / Sem estoque."""
+    """RN-36: nome ou categoria; Todos (None) / À venda / Sem estoque; aba Em promoção (RN-13a)."""
 
     termo: str | None = None
     disponibilidade: Disponibilidade | None = None
+    promocao: bool = False
     pagina: PedidoPagina = field(default_factory=PedidoPagina)
 
 
@@ -77,6 +80,7 @@ class ContagemProdutos:
     todos: int
     a_venda: int
     sem_estoque: int
+    promocao: int = 0
 
 
 @dataclass(frozen=True, slots=True)

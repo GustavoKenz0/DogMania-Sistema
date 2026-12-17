@@ -568,3 +568,20 @@
     transition: none !important;
   }
 }
+
+/* Filtro "Só promoções" (RN-13a, ADR-007) */
+.catalogo__promocao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--alvo-toque-minimo);
+  font-size: var(--tamanho-pequeno);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.catalogo__promocao input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--cor-primaria);
+}

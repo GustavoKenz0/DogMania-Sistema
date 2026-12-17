@@ -81,6 +81,9 @@ Um produto só aparece numa seção pelas ligações cadastradas. Não se deve i
 ### RN-13 — Selo do produto
 O selo é um texto opcional exibido para destacar uma informação curta, como uma chamada promocional. Ele pode ter **no máximo 30 caracteres**, em todos os pontos de cadastro. O selo não altera o preço e, por si só, não concede desconto.
 
+### RN-13a — Produto em promoção
+Um produto está **em promoção** quando o selo contém "promo", sem diferenciar maiúsculas e sem acento (ex.: "Promoção", "Promo de Natal"). Só produtos À venda aparecem na faixa de promoções da home; o painel tem uma aba com todos os produtos em promoção. Continua valendo a RN-13: o selo não muda o preço (decisão do Kenzo em 17/12/2026, [ADR-007](architecture/adrs/ADR-007-promocoes.md)).
+
 ### RN-14 — Imagem
 Todo produto publicado deve ter uma imagem representativa. Ela pode ser indicada por um endereço HTTPS ou enviada como arquivo JPG, PNG ou WebP de até 5 MB.
 

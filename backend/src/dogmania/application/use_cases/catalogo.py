@@ -129,6 +129,7 @@ def filtro_do_catalogo(consulta: ConsultaCatalogo, categorias: list[Categoria]) 
         categoria_id=categoria_id,
         subcategorias_da_categoria=ligadas,
         subcategorias=subcategorias,
+        promocao=consulta.promocao,
         ordem=consulta.ordem,
         pagina=PedidoPagina(pagina=consulta.pagina, tamanho=consulta.tamanho),
     )

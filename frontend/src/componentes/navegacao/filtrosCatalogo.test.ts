@@ -87,3 +87,17 @@ describe("validarFiltros (categoria excluída ou inválida, RN-26)", () => {
     ).toEqual({});
   });
 });
+
+describe("filtro de promoção (RN-13a, ADR-007)", () => {
+  it("vai e volta pelo endereço como promocao=1", () => {
+    expect(urlCatalogo({ promocao: true })).toBe("/catalogo?promocao=1");
+    expect(lerFiltros(new URLSearchParams("promocao=1"))).toEqual({ promocao: true });
+    expect(lerFiltros(new URLSearchParams("promocao=true"))).toEqual({});
+  });
+
+  it("continua valendo quando a categoria do endereço não existe mais", () => {
+    expect(validarFiltros({ categoria: "00000000-0000-4000-8000-000000000000", promocao: true }, [])).toEqual({
+      promocao: true,
+    });
+  });
+});

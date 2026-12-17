@@ -8,3 +8,14 @@ export type ProdutoDestaque = components["schemas"]["ProdutoResumo"];
 export async function listarDestaques(sinal: AbortSignal): Promise<ProdutoDestaque[]> {
   return escolherDestaques(await pedir<ProdutoDestaque[]>("/api/destaques", { sinal }));
 }
+
+type PaginaProdutosPublicos = components["schemas"]["PaginaProdutosPublicos"];
+
+/** Até 4 produtos À venda com selo de promoção (RN-13a, ADR-007): GET /api/produtos?promocao=true. */
+export async function listarPromocoes(sinal: AbortSignal): Promise<ProdutoDestaque[]> {
+  const pagina = await pedir<PaginaProdutosPublicos>("/api/produtos", {
+    query: { promocao: true, tamanho: 4 },
+    sinal,
+  });
+  return pagina.itens.slice(0, 4);
+}

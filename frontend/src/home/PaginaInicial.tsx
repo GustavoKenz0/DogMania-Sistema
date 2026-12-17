@@ -12,7 +12,7 @@ import { useMudancasCatalogo } from "../sincronizacao/useMudancasCatalogo";
 import { BANNERS } from "./banners";
 import { CartaoDestaque } from "./CartaoDestaque";
 import { Carrossel } from "./Carrossel";
-import { listarDestaques } from "./homeApi";
+import { listarDestaques, listarPromocoes } from "./homeApi";
 import "./home.css";
 
 const nuncaVazio = () => false;
@@ -37,13 +37,17 @@ export function PaginaInicial() {
   const destaques = useRecurso(listarDestaques);
   const loja = useRecurso(obterLoja, { vazio: nuncaVazio });
   const categorias = useRecurso(listarCategorias);
+  // Faixa opcional (ADR-007): sem promoções ou com falha na leitura, simplesmente não aparece.
+  const promocoes = useRecurso(listarPromocoes);
   useMudancasCatalogo("produtos", destaques.recarregar);
+  useMudancasCatalogo("produtos", promocoes.recarregar);
   useMudancasCatalogo("categorias", categorias.recarregar);
 
   const dadosLoja = loja.estado.tipo === "sucesso" ? loja.estado.dados : null;
   const whatsapp = dadosLoja ? linkWhatsapp(dadosLoja) : null;
   const mapa = dadosLoja ? linkMapa(dadosLoja) : null;
   const rotinas = categorias.estado.tipo === "sucesso" ? rotinasDoCadastro(categorias.estado.dados) : [];
+  const itensPromocao = promocoes.estado.tipo === "sucesso" ? promocoes.estado.dados : [];
 
   const contatoNaFalha = whatsapp ? (
     <a className="botao botao--secundario" href={whatsapp} {...EXTERNO}>
@@ -156,6 +160,33 @@ export function PaginaInicial() {
           )}
         </TelaComRecurso>
       </section>
+
+      {itensPromocao.length > 0 ? (
+        <section className="faixa home__promocoes" aria-labelledby="titulo-promocoes">
+          <div className="home__cabeca-secao">
+            <div>
+              <p className="sobretitulo home__promocoes-sobretitulo">
+                <Icone nome="coracao" tamanho={14} />
+                Aproveite enquanto durar
+              </p>
+              <h2 id="titulo-promocoes" className="home__titulo-secao">
+                Promoções
+              </h2>
+              <p className="home__subtitulo">Produtos com preço especial na Dogmania.</p>
+            </div>
+            <Link to={urlCatalogo({ promocao: true })} className="botao botao--destaque home__explorar">
+              Ver todas as promoções <Icone nome="setaDireita" tamanho={17} />
+            </Link>
+          </div>
+          <ul className="destaques">
+            {itensPromocao.map((produto) => (
+              <li key={produto.id}>
+                <CartaoDestaque produto={produto} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {rotinas.length > 0 ? (
         <section className="faixa home__rotinas" aria-labelledby="titulo-rotinas">

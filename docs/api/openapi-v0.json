@@ -143,6 +143,11 @@
             "title": "A Venda",
             "type": "integer"
           },
+          "promocao": {
+            "description": "Com selo de promoção (RN-13a), dentro da busca atual.",
+            "title": "Promocao",
+            "type": "integer"
+          },
           "sem_estoque": {
             "title": "Sem Estoque",
             "type": "integer"
@@ -155,7 +160,8 @@
         "required": [
           "todos",
           "a_venda",
-          "sem_estoque"
+          "sem_estoque",
+          "promocao"
         ],
         "title": "ContagemProdutos",
         "type": "object"
@@ -2303,6 +2309,18 @@
             }
           },
           {
+            "description": "true = aba Em promoção: selo com \"promo\" (RN-13a, ADR-007)",
+            "in": "query",
+            "name": "promocao",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "true = aba Em promoção: selo com \"promo\" (RN-13a, ADR-007)",
+              "title": "Promocao",
+              "type": "boolean"
+            }
+          },
+          {
             "in": "query",
             "name": "pagina",
             "required": false,
@@ -3243,6 +3261,18 @@
                 }
               ],
               "title": "Subcategoria"
+            }
+          },
+          {
+            "description": "true = só produtos com selo de promoção: o selo contém \"promo\", sem caixa e sem acento (RN-13a, ADR-007). Usado pela faixa de promoções da home.",
+            "in": "query",
+            "name": "promocao",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "true = só produtos com selo de promoção: o selo contém \"promo\", sem caixa e sem acento (RN-13a, ADR-007). Usado pela faixa de promoções da home.",
+              "title": "Promocao",
+              "type": "boolean"
             }
           },
           {

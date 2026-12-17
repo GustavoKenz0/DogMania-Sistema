@@ -193,6 +193,7 @@ class ContagemProdutos(Dto):
     todos: int
     a_venda: int
     sem_estoque: int
+    promocao: int = Field(description="Com selo de promoção (RN-13a), dentro da busca atual.")
 
 
 class PaginaProdutosAdmin(Dto):

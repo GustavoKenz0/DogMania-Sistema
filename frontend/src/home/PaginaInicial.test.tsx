@@ -121,3 +121,39 @@ describe("página inicial (F01)", () => {
     expect(api.contar("GET /api/destaques")).toBe(2);
   });
 });
+
+describe("faixa de promoções (RN-13a, ADR-007)", () => {
+  function abrirComPromocoes(promocoes: Tratador) {
+    const api = simularApi({
+      "GET /api/destaques": () => json(200, [produto(1)]),
+      "GET /api/loja": () => json(200, LOJA),
+      "GET /api/produtos": promocoes,
+    });
+    render(
+      <MemoryRouter>
+        <PaginaInicial />
+      </MemoryRouter>,
+    );
+    return api;
+  }
+
+  it("mostra até 4 produtos em promoção com link para o catálogo filtrado", async () => {
+    const itens = [1, 2, 3, 4].map((n) => produto(n + 10, { selo: "Promoção" }));
+    const api = abrirComPromocoes(() =>
+      json(200, { itens, total: 4, pagina: 1, tamanho: 4, total_paginas: 1 }),
+    );
+    const faixa = await screen.findByRole("region", { name: "Promoções" });
+    expect(within(faixa).getAllByRole("listitem")).toHaveLength(4);
+    expect(within(faixa).getByRole("link", { name: /Ver todas as promoções/ })).toHaveAttribute(
+      "href",
+      "/catalogo?promocao=1",
+    );
+    expect(api.chamadas.some((c) => c.startsWith("GET /api/produtos?promocao=true&tamanho=4"))).toBe(true);
+  });
+
+  it("sem promoções ou com falha, a faixa não aparece e a home continua", async () => {
+    abrirComPromocoes(() => erro(503));
+    await within(secaoDestaques()).findByRole("listitem");
+    expect(screen.queryByRole("region", { name: "Promoções" })).not.toBeInTheDocument();
+  });
+});

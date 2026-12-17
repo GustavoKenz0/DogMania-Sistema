@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from enum import StrEnum
@@ -115,6 +116,23 @@ class Selo:
     def opcional(cls, texto: str | None) -> Selo | None:
         aparado = _texto_aparado(texto)
         return cls(aparado) if aparado else None
+
+    @property
+    def em_promocao(self) -> bool:
+        """RN-13a: produto "em promoção" é o que tem selo com "promo" (sem caixa e sem acento)."""
+        return selo_em_promocao(self.valor)
+
+
+TRECHO_PROMOCAO = "promo"
+
+
+def selo_em_promocao(texto: str | None) -> bool:
+    """Mesma regra do filtro SQL (dogmania_normalizar(selo) LIKE '%promo%')."""
+    if not texto:
+        return False
+    decomposto = unicodedata.normalize("NFKD", texto.casefold())
+    sem_acento = "".join(c for c in decomposto if not unicodedata.combining(c))
+    return TRECHO_PROMOCAO in sem_acento
 
 
 @dataclass(frozen=True, slots=True)

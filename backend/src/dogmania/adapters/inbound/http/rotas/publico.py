@@ -100,6 +100,12 @@ def listar_categorias(container: ContainerDep) -> list[CategoriaPublica]:
     ]
 
 
+_DESCRICAO_PROMOCAO = (
+    'true = só produtos com selo de promoção: o selo contém "promo", sem caixa e sem acento '
+    "(RN-13a, ADR-007). Usado pela faixa de promoções da home."
+)
+
+
 @rotas.get(
     "/produtos",
     response_model=PaginaProdutosPublicos,
@@ -110,6 +116,7 @@ def buscar_produtos(
     busca: Annotated[str | None, Query(max_length=100)] = None,
     categoria: UUID | None = None,
     subcategoria: UUID | None = None,
+    promocao: Annotated[bool, Query(description=_DESCRICAO_PROMOCAO)] = False,
     pagina: Annotated[int, Query(ge=1)] = 1,
     tamanho: Annotated[int, Query(ge=1, le=TAMANHO_PAGINA_MAXIMO)] = TAMANHO_PAGINA_CATALOGO,
     ordem: Annotated[str | None, Query(description=_DESCRICAO_ORDEM)] = None,
@@ -119,6 +126,7 @@ def buscar_produtos(
             termo=busca,
             categoria_id=categoria,
             subcategoria_id=subcategoria,
+            promocao=promocao,
             ordem=ordem_do_catalogo(ordem),
             pagina=pagina,
             tamanho=tamanho,
