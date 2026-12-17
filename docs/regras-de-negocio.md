@@ -224,7 +224,7 @@ A hospedagem prevista é uma VPS (servidor virtual privado). A decisão final ai
 ### RN-46 — Identidade visual
 A logo oficial é o arquivo [assets/marca/logo-dogmania.png](assets/marca/logo-dogmania.png): cabeça de cachorro em traço azul, "Dog" em amarelo, "mania" em azul e "Pet Shop" em amarelo. As cores da marca são o **azul-marinho** e o **amarelo** da logo.
 
-Não existem banners prontos. Os banners do carrossel serão **criados para o site** (ilustrações próprias com as cores e a logo da marca), sem usar fotos ou marcas de terceiros sem autorização. Cada banner tem descrição em texto para leitores de tela.
+Os banners do carrossel usam as **fotos do site anterior** (Unsplash, licença Unsplash, que permite uso comercial sem pedir autorização; créditos em `frontend/public/banners/CREDITOS.md`), com textos próprios da Dogmania e sem promoções que a loja não oferece. Não usar fotos ou marcas de terceiros sem licença. Cada foto tem descrição em texto para leitores de tela (decisão do Kenzo em 16/12/2026; antes eram ilustrações próprias).
 
 ### RN-47 — Carrossel da página inicial
 O carrossel avança sozinho a cada 6 segundos. Quando o visitante interage (passa o ponteiro, toca, usa as setas, os indicadores ou o teclado), o avanço automático **pausa e depois retoma**. Quem preferir menos movimento no sistema não vê o avanço automático (RNF-30).
@@ -267,7 +267,7 @@ Lista pré-definida com que o sistema começa. Pode ser alterada pelos administr
 | 10 | Sala dos Agentes | Removida do escopo | — |
 | 11 | Metas e compatibilidade | Metas atuais aceitas; prioridade Chrome, Brave, Edge, celular e tablet | RN-41, RN-42 |
 | 12 | Horários (15/12) | Segunda a sexta 08:30–19:00; sábado 08:30–13:00; domingo fechado | RN-35 |
-| 13 | Identidade visual (15/12) | Logo oficial no repositório; banners criados para o site | RN-46 |
+| 13 | Identidade visual (15/12, revista 16/12) | Logo oficial no repositório; banners com as fotos do site anterior (Unsplash) | RN-46 |
 | 14 | Carrossel (15/12) | Pausa na interação e retoma depois | RN-47 |
 | 15 | Produto fora do catálogo (15/12) | Sem estoque ou excluído nunca aparece no site público; endereço direto mostra "não encontrado" | RN-19, RN-28 |
 | 16 | Ordenação e paginação (15/12) | Delegado à equipe: mais recentes por padrão, 12 por página | RN-48 |

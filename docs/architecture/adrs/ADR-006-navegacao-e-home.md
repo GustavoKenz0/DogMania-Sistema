@@ -33,7 +33,7 @@ O Lote 1D é só frontend e trabalha contra o contrato v0 congelado ([ADR-002](A
 
 ### 2.3 Home (F01, RN-30, RN-46, RN-47)
 - Logo oficial copiada de `docs/assets/marca/` para `frontend/public/marca/logo-dogmania.png`, recortada e reduzida a 480 × 317 (87 KB, contra 424 KB do original). Tokens novos: `--cor-marca-azul` (#13297a) e `--cor-marca-amarelo` (#f6b40e), com contraste conferido (branco/azul 12,9:1; azul/amarelo 7,0:1). A logo fica no cabeçalho; o título da home é texto.
-- Três banners próprios em SVG inline (logo com pegadas, pote de ração, bola e corda), cada um com `role="img"` e descrição. Destinos internos: catálogo e buscas por "ração" e "brinquedo", sem fixar categorias no código.
+- Três banners com as fotos do site anterior (`frontend/public/banners/banner-{1,2,3}.jpg`, Unsplash, créditos em `CREDITOS.md`), servidas pelo próprio site (CSP `img-src 'self'`), cada uma com `alt` descritivo. Até 16/12/2026 eram SVG inline próprios; o Kenzo trocou pelas fotos. Destinos internos: catálogo e buscas por "ração" e "brinquedo", sem fixar categorias no código.
 - Carrossel no padrão "carousel" da APG: botão "Pausar/Retomar banners" (WCAG 2.2.2) no canto do banner e primeiro na ordem de foco, banners com `aria-roledescription="slide"`, setas, indicadores (`aria-current`), Seta para a esquerda/direita, deslizar no toque. Pausa temporária enquanto houver ponteiro, foco de teclado ou dedo na tela; ao terminar, retoma com 6 s completos. Foco vindo de clique não prende a pausa. Se a troca de banner (setas do teclado ou deslize) acontece com o foco dentro do banner que vai sumir, o foco passa para o link do novo banner (WCAG 2.4.3); vindo de toque, esse foco não segura a pausa. Com `prefers-reduced-motion`, começa parado; o visitante pode ligar o avanço pelo botão. `aria-live="off"` enquanto avança sozinho e `polite` quando parado.
 - Destaques: a tela mostra a ordem do servidor, limita a 4 e remove repetidos. A seção chama-se "Novidades da loja", nunca "mais vendidos" (RN-30). Preço formatado sem ponto flutuante. A imagem do cartão tem `alt=""`, porque o nome do produto já é o texto do link.
 - **Mapa:** o contrato não traz link de mapa. O atalho usa `https://www.google.com/maps/search/?api=1&query=<endereço, cidade - UF, CEP>` montado de `GET /api/loja`, sem chave de API e sem mudar o contrato.
@@ -70,4 +70,4 @@ O Lote 1D é só frontend e trabalha contra o contrato v0 congelado ([ADR-002](A
 ## 4. Consequências
 - Lotes 2 ganham `avisarMudancaCatalogo` e `ErroApi.incerto` sem mudar o contrato.
 - `filtrosCatalogo.ts` e `linksDaLoja.ts` passaram a ser API compartilhada com o Lote 1B: mudanças de assinatura exigem avisar o lote.
-- Banners são código; trocar arte ou texto é mudar `frontend/src/home/banners.tsx`.
+- Banners são código; trocar foto ou texto é mudar `frontend/public/banners/` e `frontend/src/home/banners.tsx`.

@@ -128,9 +128,15 @@ export function Carrossel({ banners }: Props) {
             hidden={i !== c.indice}
             tabIndex={-1}
           >
-            <div className="carrossel__arte">
-              <banner.Ilustracao descricao={banner.descricao} />
-            </div>
+            <img
+              className="carrossel__foto"
+              src={banner.imagem}
+              alt={banner.descricao}
+              width={2000}
+              height={1000}
+              loading={i === 0 ? "eager" : "lazy"}
+              decoding="async"
+            />
             <div className="carrossel__cartao">
               <p className="carrossel__selo">{banner.sobretitulo}</p>
               <p className="carrossel__titulo">{banner.titulo}</p>

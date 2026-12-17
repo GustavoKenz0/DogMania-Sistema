@@ -94,26 +94,13 @@
   display: none;
 }
 
-.carrossel__arte {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 16 / 10;
-  padding: var(--espaco-4);
-  background: var(--cor-marca-azul);
-}
-
-.carrossel__banner--amarelo .carrossel__arte {
-  background: linear-gradient(120deg, #fff6df, #ffe9b0);
-}
-
-.carrossel__banner--claro .carrossel__arte {
-  background: linear-gradient(120deg, #eaf3fc, #d7e6fb);
-}
-
-.banner-ilustracao {
+.carrossel__foto {
+  display: block;
   width: 100%;
-  max-width: 22rem;
-  height: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: var(--cor-superficie);
 }
 
 .carrossel__cartao {
@@ -137,7 +124,7 @@
   box-shadow: 0 1px 2px rgb(0 0 0 / 10%);
 }
 
-.carrossel__banner--amarelo .carrossel__selo {
+.carrossel__banner--azul .carrossel__selo {
   background: var(--cor-marca-azul);
   color: var(--cor-texto-invertido);
 }
@@ -287,11 +274,25 @@
     aspect-ratio: 16 / 8;
   }
 
-  .carrossel__arte {
+  .carrossel__foto {
     position: absolute;
     inset: 0;
+    height: 100%;
     aspect-ratio: auto;
-    padding: var(--espaco-6) 50% var(--espaco-6) var(--espaco-8);
+  }
+
+  /* Leve sombra à esquerda, como no site anterior. */
+  .carrossel__banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(to right, rgb(0 0 0 / 20%), transparent 50%);
+    pointer-events: none;
+  }
+
+  .carrossel__cartao {
+    z-index: 1;
   }
 
   .carrossel__cartao {
@@ -386,11 +387,6 @@
     background: var(--cor-marca-amarelo);
   }
 
-  /* Arte clara: bolinhas azuis para continuar visíveis. */
-  .carrossel:has(.carrossel__banner--amarelo:not([hidden]), .carrossel__banner--claro:not([hidden]))
-    .carrossel__indicador:not([aria-current="true"])::before {
-    background: rgb(9 50 143 / 40%);
-  }
 }
 
 @media (min-width: 768px) {

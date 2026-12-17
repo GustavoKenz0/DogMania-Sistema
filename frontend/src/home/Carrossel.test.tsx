@@ -53,7 +53,7 @@ describe("carrossel da home (F01, RN-46, RN-47)", () => {
       expect(banner).toHaveAttribute("role", "group");
       // Nome por aria-label (o banner oculto não entra no cálculo de nome acessível).
       expect(banner).toHaveAttribute("aria-label", `${i + 1} de 3`);
-      expect(within(banner).getByRole("img", { hidden: true })).toHaveAttribute("aria-label", BANNERS[i]?.descricao);
+      expect(within(banner).getByRole("img", { hidden: true })).toHaveAttribute("alt", BANNERS[i]?.descricao);
     });
     expect(BANNERS.every((b) => b.descricao.length > 20)).toBe(true);
   });
