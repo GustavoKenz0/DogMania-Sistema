@@ -2,6 +2,8 @@
  * Rodapé com os dados oficiais da loja (F06, RN-35, RF-CLI-08). Tudo vem de GET /api/loja:
  * mudar um dado é mudar um só lugar (backend/src/dogmania/config/loja.py). Lote 1B.
  */
+import { useEffect, useRef, useState } from "react";
+import type { MouseEvent } from "react";
 import { NavLink } from "react-router-dom";
 import { formatarWhatsapp, linkTelefone } from "../../catalogo/formatos";
 import { Icone } from "../icones/Icone";
@@ -11,6 +13,11 @@ import type { DadosLoja } from "../navegacao/navegacaoApi";
 import "./rodape.css";
 
 const EXTERNO = { target: "_blank", rel: "noopener noreferrer" } as const;
+
+/** Anúncios da nova tentativa (WCAG 4.1.3): só depois de um clique, nunca na carga inicial. */
+const ANUNCIO_CARREGANDO = "Carregando os contatos da loja…";
+const ANUNCIO_SUCESSO = "Contatos da loja carregados.";
+const ANUNCIO_FALHA = "Não foi possível carregar os contatos da loja agora.";
 
 function linkInstagram(link: string): string | null {
   try {
@@ -23,10 +30,50 @@ function linkInstagram(link: string): string | null {
 }
 
 export function Rodape() {
-  const { estado, recarregar } = useRecursoLoja();
+  const { estado, atualizar, pendente } = useRecursoLoja();
+  const [anuncio, setAnuncio] = useState("");
+  const tentando = useRef(false);
+  const botaoTinhaFoco = useRef(false);
+  const contatos = useRef<HTMLDivElement>(null);
+
+  // Nova tentativa com `atualizar`: o aviso de falha (e o botão, com o foco) fica no lugar
+  // enquanto relê. Só o resultado de uma tentativa pedida aqui é anunciado.
+  function tentarDeNovo(evento: MouseEvent<HTMLButtonElement>) {
+    if (pendente) return;
+    tentando.current = true;
+    botaoTinhaFoco.current = document.activeElement === evento.currentTarget;
+    setAnuncio(ANUNCIO_CARREGANDO);
+    atualizar();
+  }
+
+  useEffect(() => {
+    if (!tentando.current || pendente) return;
+    tentando.current = false;
+    const deuCerto = estado.tipo === "sucesso";
+    setAnuncio(deuCerto ? ANUNCIO_SUCESSO : ANUNCIO_FALHA);
+    // O botão sumiu com os dados novos: o foco vai para o bloco dos contatos, não para o body.
+    const ativo = document.activeElement;
+    if (deuCerto && botaoTinhaFoco.current && (!ativo || ativo === document.body)) {
+      contatos.current?.focus();
+    }
+    botaoTinhaFoco.current = false;
+  }, [pendente, estado]);
+
   return (
     <>
-      <ContatosDaLoja estado={estado} recarregar={recarregar} />
+      {/* Só esta linha é região viva; o rodapé em si não é (nada repetido a cada página). */}
+      <p role="status" aria-live="polite" className="visualmente-oculto">
+        {anuncio}
+      </p>
+      <div
+        ref={contatos}
+        role="group"
+        aria-label="Contatos da loja"
+        tabIndex={-1}
+        className="rodape__contatos"
+      >
+        <ContatosDaLoja estado={estado} tentarDeNovo={tentarDeNovo} relendo={pendente} />
+      </div>
       {/* Fora dos estados da carga: o link da política aparece sempre, mesmo sem os dados da loja. */}
       <div className="rodape__base">
         <div className="container rodape__base-conteudo">
@@ -40,10 +87,14 @@ export function Rodape() {
   );
 }
 
-function ContatosDaLoja({
-  estado,
-  recarregar,
-}: Pick<ReturnType<typeof useRecursoLoja>, "estado" | "recarregar">) {
+interface PropsContatos {
+  estado: ReturnType<typeof useRecursoLoja>["estado"];
+  tentarDeNovo: (evento: MouseEvent<HTMLButtonElement>) => void;
+  /** Releitura em andamento: o botão fica (com o foco), mas não aceita outro clique. */
+  relendo: boolean;
+}
+
+function ContatosDaLoja({ estado, tentarDeNovo, relendo }: PropsContatos) {
   if (estado.tipo === "sucesso") return <DadosDaLoja loja={estado.dados} />;
   if (estado.tipo === "carregando") {
     return <p className="container rodape__aviso">Carregando os contatos da loja…</p>;
@@ -55,7 +106,8 @@ function ContatosDaLoja({
       <button
         type="button"
         className="botao botao--secundario"
-        onClick={recarregar}
+        onClick={tentarDeNovo}
+        aria-disabled={relendo || undefined}
         aria-label="Tentar novamente carregar os contatos"
       >
         Tentar novamente

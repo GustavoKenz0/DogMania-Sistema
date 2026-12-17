@@ -131,4 +131,4 @@ Regressão E2E completa em Chrome, Edge e Brave, celular e tablet primeiro; audi
 - `#debito-tecnico` Imagens em `/imagens/<chave>` seguem servidas e em cache depois de Sem estoque (ADR-004 §4, risco aceito). Dono: Lote 2B.
 - `#debito-tecnico` Lista admin de categorias faz uma contagem por item (cerca de 81 consultas); medir no Lote 4 (ADR-005).
 - `#debito-tecnico` Erros de SQL no acesso podem gravar e-mail e hash da senha no log da API; avaliar `hide_parameters=True` no `create_engine` (`bootstrap.py`). Origem: auditoria da US-L4 (17/12/2026). Dono: Lote 4.
-- `#debito-tecnico` "Tentar novamente" do rodapé perde o foco e não anuncia carga nem resultado (WCAG 4.1.3). Origem: auditoria da US-L4 (17/12/2026). Dono: Lote 4.
+- ~~`#debito-tecnico` "Tentar novamente" do rodapé perde o foco e não anuncia carga nem resultado (WCAG 4.1.3)~~ — resolvido em 17/12/2026: região `role=status` própria anuncia início e resultado; o botão fica no lugar enquanto relê e, no sucesso, o foco vai ao grupo "Contatos da loja" em vez do `body`.

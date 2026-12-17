@@ -124,6 +124,21 @@
   padding-block: var(--espaco-6);
 }
 
+/* Recebe o foco só quando o botão de nova tentativa some com os dados novos. */
+.rodape__contatos:focus {
+  outline: none;
+}
+
+.rodape__contatos:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.rodape__aviso .botao[aria-disabled="true"] {
+  cursor: progress;
+  opacity: 0.7;
+}
+
 .rodape__aviso p {
   margin: 0;
 }

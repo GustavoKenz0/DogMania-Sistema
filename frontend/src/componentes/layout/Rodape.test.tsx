@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
@@ -77,6 +77,87 @@ describe("rodapé com os dados oficiais (F06, RN-35)", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: "Tentar novamente carregar os contatos" }));
     expect(await screen.findByText(/87014-200/)).toBeInTheDocument();
     expect(aviso).not.toBeInTheDocument();
+  });
+});
+
+describe("nova tentativa acessível (WCAG 4.1.3)", () => {
+  const BOTAO = "Tentar novamente carregar os contatos";
+  const statusDoRodape = () => within(screen.getByRole("contentinfo")).getByRole("status");
+
+  /** Resposta que o teste libera quando quiser. */
+  function adiada() {
+    let liberar: (resposta: Response) => void = () => undefined;
+    const tratador = () => new Promise<Response>((resolver) => (liberar = resolver));
+    return { tratador, liberar: (resposta: Response) => liberar(resposta) };
+  }
+
+  it("a carga inicial não anuncia nada; o rodapé inteiro não é região viva", async () => {
+    simularApi({ "GET /api/loja": () => json(200, LOJA_OFICIAL) });
+    abrir();
+    expect(statusDoRodape()).toHaveTextContent("");
+    expect(await screen.findByText(/87014-200/)).toBeInTheDocument();
+    expect(statusDoRodape()).toHaveTextContent("");
+    const rodape = screen.getByRole("contentinfo");
+    expect(rodape).not.toHaveAttribute("aria-live");
+    expect(within(rodape).getAllByRole("status")).toHaveLength(1);
+  });
+
+  it("anuncia o início e o sucesso; o foco não cai no body quando o botão some", async () => {
+    const segunda = adiada();
+    simularApi({ "GET /api/loja": [() => erro(503), segunda.tratador] });
+    abrir();
+    const botao = await screen.findByRole("button", { name: BOTAO });
+    expect(statusDoRodape()).toHaveTextContent("");
+
+    await userEvent.setup().click(botao);
+    expect(statusDoRodape()).toHaveTextContent("Carregando os contatos da loja…");
+    // Enquanto relê, o botão continua no lugar (com o foco) e não aceita outro clique.
+    expect(botao).toBeInTheDocument();
+    expect(botao).toHaveFocus();
+    expect(botao).toHaveAttribute("aria-disabled", "true");
+
+    segunda.liberar(json(200, LOJA_OFICIAL));
+    expect(await screen.findByText(/87014-200/)).toBeInTheDocument();
+    await waitFor(() => expect(statusDoRodape()).toHaveTextContent("Contatos da loja carregados."));
+    expect(botao).not.toBeInTheDocument();
+    expect(document.activeElement).not.toBe(document.body);
+    expect(screen.getByRole("group", { name: "Contatos da loja" })).toHaveFocus();
+  });
+
+  it("anuncia a falha e mantém o foco no mesmo botão", async () => {
+    const segunda = adiada();
+    simularApi({ "GET /api/loja": [() => erro(503), segunda.tratador, () => json(200, LOJA_OFICIAL)] });
+    abrir();
+    const botao = await screen.findByRole("button", { name: BOTAO });
+    const usuario = userEvent.setup();
+    await usuario.click(botao);
+    expect(statusDoRodape()).toHaveTextContent("Carregando os contatos da loja…");
+
+    segunda.liberar(erro(500));
+    await waitFor(() =>
+      expect(statusDoRodape()).toHaveTextContent("Não foi possível carregar os contatos da loja agora."),
+    );
+    expect(screen.getByRole("button", { name: BOTAO })).toBe(botao);
+    expect(botao).toHaveFocus();
+    expect(botao).not.toHaveAttribute("aria-disabled", "true");
+
+    // Nova tentativa depois da falha volta a anunciar o início e o resultado.
+    await usuario.click(botao);
+    expect(await screen.findByText(/87014-200/)).toBeInTheDocument();
+    await waitFor(() => expect(statusDoRodape()).toHaveTextContent("Contatos da loja carregados."));
+  });
+
+  it("clicar de novo enquanto relê não faz outra solicitação", async () => {
+    const segunda = adiada();
+    const api = simularApi({ "GET /api/loja": [() => erro(503), segunda.tratador] });
+    abrir();
+    const botao = await screen.findByRole("button", { name: BOTAO });
+    const usuario = userEvent.setup();
+    await usuario.click(botao);
+    await usuario.click(botao);
+    expect(api.contar("GET /api/loja")).toBe(2);
+    segunda.liberar(json(200, LOJA_OFICIAL));
+    expect(await screen.findByText(/87014-200/)).toBeInTheDocument();
   });
 });
 
