@@ -644,6 +644,48 @@ describe("releitura e anúncios (revisão independente)", () => {
     );
   });
 
+  it("trocando de filtro, os itens do filtro anterior ficam sem ações até a resposta (revisão F08–F15)", async () => {
+    let liberar: (r: Response) => void = () => {};
+    simularApi({
+      [LISTA]: [
+        () => json(200, pagina(tresProdutos())),
+        () => new Promise<Response>((r) => (liberar = r)),
+      ],
+    });
+    abrir();
+    await screen.findByRole("listitem", { name: "Osso de couro" });
+    await userEvent.click(screen.getByRole("button", { name: /^Sem estoque/ }));
+    const racao = item("Ração Premium 15 kg");
+    expect(within(racao).getByRole("switch")).toBeDisabled();
+    expect(within(racao).getByRole("button", { name: "Excluir Ração Premium 15 kg" })).toBeDisabled();
+    liberar(json(200, pagina(tresProdutos().slice(1, 2))));
+    const osso = await waitFor(() => {
+      expect(screen.queryByRole("listitem", { name: "Ração Premium 15 kg" })).not.toBeInTheDocument();
+      return item("Osso de couro");
+    });
+    expect(within(osso).getByRole("switch")).toBeEnabled();
+  });
+
+  it("produto excluído some na hora e os outros ficam sem ações enquanto a lista é relida", async () => {
+    let liberarLista: (r: Response) => void = () => {};
+    simularApi({
+      [LISTA]: [
+        () => json(200, pagina(tresProdutos())),
+        () => new Promise<Response>((r) => (liberarLista = r)),
+      ],
+      [EXCLUIR(RACAO)]: semCorpo,
+    });
+    abrir();
+    await userEvent.click(await screen.findByRole("button", { name: "Excluir Ração Premium 15 kg" }));
+    await userEvent.click(screen.getByRole("button", { name: "Excluir definitivamente" }));
+    await screen.findByText("Produto Ração Premium 15 kg excluído definitivamente.");
+    expect(screen.queryByRole("listitem", { name: "Ração Premium 15 kg" })).not.toBeInTheDocument();
+    expect(within(item("Osso de couro")).getByRole("switch")).toBeDisabled();
+    liberarLista(json(200, pagina(tresProdutos().slice(1))));
+    await waitFor(() => expect(within(item("Osso de couro")).getByRole("switch")).toBeEnabled());
+    expect(screen.queryByRole("listitem", { name: "Ração Premium 15 kg" })).not.toBeInTheDocument();
+  });
+
   it("respostas fora de ordem: só vale a do filtro atual", async () => {
     let liberarPrimeira: (r: Response) => void = () => {};
     simularApi({

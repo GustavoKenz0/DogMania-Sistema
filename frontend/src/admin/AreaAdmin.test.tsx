@@ -135,6 +135,41 @@ describe("área administrativa: sessão (F07)", () => {
   });
 });
 
+describe("área administrativa: conferência do prazo da sessão (revisão F08–F15)", () => {
+  it("falha de rede ao conferir o prazo mantém o painel (nada digitado se perde)", async () => {
+    simularApi({
+      "GET /api/admin/sessao": [
+        () => json(200, sessao("ADMIN", -2000)),
+        () => erro(503, "servico_indisponivel", "Indisponível"),
+        () => new Promise<Response>(() => {}),
+      ],
+    });
+    abrir();
+    await screen.findByRole("heading", { name: "Painel da loja" });
+    // A conferência roda ~1 s depois do prazo e falha com 503.
+    await new Promise((resolver) => setTimeout(resolver, 1500));
+    expect(screen.getByRole("heading", { name: "Painel da loja" })).toBeInTheDocument();
+    expect(screen.queryByText(/Não foi possível confirmar seu acesso/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Sua sessão expirou. Entre de novo.")).not.toBeInTheDocument();
+  });
+
+  it("depois da falha passageira, tenta de novo; 401 aí sim volta ao login", async () => {
+    const { chamadas } = simularApi({
+      "GET /api/admin/sessao": [
+        () => json(200, sessao("ADMIN", -2000)),
+        () => erro(503, "servico_indisponivel", "Indisponível"),
+        () => erro(401, "nao_autenticado", "Entre."),
+      ],
+    });
+    abrir();
+    await screen.findByRole("heading", { name: "Painel da loja" });
+    expect(
+      await screen.findByText("Sua sessão expirou. Entre de novo.", {}, { timeout: 6000 }),
+    ).toBeInTheDocument();
+    expect(chamadas.filter((c) => c.chave === "GET /api/admin/sessao")).toHaveLength(3);
+  }, 10_000);
+});
+
 describe("área administrativa: login (F07)", () => {
   it("entra com e-mail e senha e abre o painel", async () => {
     const { chamadas } = simularApi({

@@ -338,6 +338,18 @@ describe("revisão: apontamentos dos alertas", () => {
     expect(await screen.findByRole("heading", { name: "Situação desconhecida" })).toBeVisible();
   });
 
+  it("consulta pendurada (sem resposta): com os dados passando de 5 minutos, deixa de dizer normal", async () => {
+    // Revisão F08–F15: antes, só uma resposta (ou um erro) reavaliava a idade dos dados.
+    simularApi([() => json(200, painel()), () => new Promise<Response>(() => {})]);
+    abrirComIntervalo(40);
+    await screen.findByRole("heading", { name: "Funcionando normalmente" });
+    // Deixa a segunda consulta começar e ficar sem resposta.
+    await new Promise((resolver) => setTimeout(resolver, 80));
+    expect(screen.getByRole("heading", { name: "Funcionando normalmente" })).toBeInTheDocument();
+    vi.setSystemTime(new Date("2026-12-16T17:36:00Z"));
+    expect(await screen.findByRole("heading", { name: "Situação desconhecida" })).toBeVisible();
+  });
+
   it("falha de atualização e retomada são anunciadas na região fixa", async () => {
     simularApi([
       () => json(200, painel()),

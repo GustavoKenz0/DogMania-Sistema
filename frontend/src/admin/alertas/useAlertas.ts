@@ -69,6 +69,14 @@ function comErro(anterior: EstadoAlertas, erro: unknown): EstadoAlertas {
   return { tipo: "falha" };
 }
 
+/** Reavalia a idade dos dados sem depender de resposta: "normal" velho vira "desconhecido". */
+function envelhecer(anterior: EstadoAlertas): EstadoAlertas {
+  if (anterior.tipo !== "pronto") return anterior;
+  const painel = rebaixarSeVelho(anterior.painel, new Date());
+  if (painel.estado === anterior.painel.estado) return anterior;
+  return { ...anterior, painel, anuncio: `A situação mudou: ${ESTADOS[painel.estado].titulo}` };
+}
+
 /**
  * Consulta os alertas e repete a cada `intervaloMs` sem voltar ao "carregando" (F15).
  * Pausa com a aba oculta e consulta ao voltar; 401 chama `perdeuAcesso` e para tudo (RN-44).
@@ -119,12 +127,17 @@ export function useAlertas(intervaloMs: number, perdeuAcesso: () => void) {
       else consultar();
     };
 
+    // Relógio próprio da idade dos dados: uma consulta pendurada não pode manter "normal"
+    // na tela além de 5 minutos (US-F15). Não pede nada ao servidor.
+    const idade = window.setInterval(() => setEstado(envelhecer), intervaloMs);
+
     document.addEventListener("visibilitychange", aoMudarVisibilidade);
     consultarRef.current = consultar;
     consultar();
     return () => {
       parado = true;
       window.clearTimeout(relogio);
+      window.clearInterval(idade);
       pedido?.abort();
       document.removeEventListener("visibilitychange", aoMudarVisibilidade);
       consultarRef.current = null;

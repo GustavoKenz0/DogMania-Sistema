@@ -1,5 +1,5 @@
 /** Chamadas do cadastro, da edição e do envio de imagem (F09, F10, F13), no formato do contrato v0. */
-import { ErroApi, pedir } from "../../../api/cliente";
+import { CODIGO_TEMPO_ESGOTADO, ErroApi, pedir } from "../../../api/cliente";
 import type { ErroDto, TipoErroApi } from "../../../api/cliente";
 import type { ImagemEnviada, ProdutoAdmin, ProdutoEntrada } from "./estadoFormulario";
 
@@ -63,7 +63,7 @@ function tipoPorStatus(status: number): TipoErroApi {
 const MENSAGEM_PADRAO = "Não foi possível enviar a imagem. Tente novamente.";
 /** 5 MB numa conexão lenta de celular cabem com folga em 2 minutos. */
 const TEMPO_MAXIMO_ENVIO_MS = 120_000;
-export const CODIGO_TEMPO_ESGOTADO = "tempo_esgotado";
+export { CODIGO_TEMPO_ESGOTADO };
 
 function erroDaResposta(status: number, texto: string): ErroApi {
   let corpo: Partial<ErroDto> = {};

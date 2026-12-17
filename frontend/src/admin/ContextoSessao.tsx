@@ -15,6 +15,9 @@ export const AVISO_EXPIROU = "Sua sessão expirou. Entre de novo.";
 
 /** Folga depois do vencimento informado pelo servidor antes de conferir de novo. */
 const FOLGA_MS = 1000;
+/** Nova conferência depois de falha passageira (rede, 5xx): 2 s, 4 s, 8 s… até 60 s. */
+const ESPERA_INICIAL_MS = 2000;
+const ESPERA_MAXIMA_MS = 60_000;
 
 export function useEstadoSessao() {
   const [estado, setEstado] = useState<EstadoSessao>({ tipo: "verificando" });
@@ -44,14 +47,38 @@ export function useEstadoSessao() {
     return () => pedidoAtual.current?.abort();
   }, [verificar]);
 
-  // RN-44: quando o prazo informado passa, confere no servidor; vencida → login, sem dados.
+  // RN-44: quando o prazo informado passa, confere no servidor; só 401 (vencida) leva ao login.
+  // Falha passageira não troca a tela (um formulário aberto seria perdido): o painel segue e a
+  // conferência é repetida com espera crescente. Toda chamada admin com 401 também desloga.
   const expiraEm = estado.tipo === "autenticado" ? estado.sessao.expira_em : null;
   useEffect(() => {
     if (!expiraEm) return;
-    const espera = Math.max(0, Date.parse(expiraEm) - Date.now()) + FOLGA_MS;
-    const relogio = window.setTimeout(() => verificar(AVISO_EXPIROU), espera);
-    return () => window.clearTimeout(relogio);
-  }, [expiraEm, verificar]);
+    const controle = new AbortController();
+    let relogio: number | undefined;
+    let tentativa = 0;
+    const conferir = () => {
+      obterSessao(controle.signal).then(
+        (sessao) => {
+          if (!controle.signal.aborted) setEstado({ tipo: "autenticado", sessao });
+        },
+        (erro: unknown) => {
+          if (controle.signal.aborted) return;
+          if (erro instanceof ErroApi && erro.tipo === "nao_autenticado") {
+            setEstado({ tipo: "anonimo", aviso: AVISO_EXPIROU });
+            return;
+          }
+          const espera = Math.min(ESPERA_MAXIMA_MS, ESPERA_INICIAL_MS * 2 ** tentativa);
+          tentativa += 1;
+          relogio = window.setTimeout(conferir, espera);
+        },
+      );
+    };
+    relogio = window.setTimeout(conferir, Math.max(0, Date.parse(expiraEm) - Date.now()) + FOLGA_MS);
+    return () => {
+      window.clearTimeout(relogio);
+      controle.abort();
+    };
+  }, [expiraEm]);
 
   const tentarDeNovo = useCallback(() => {
     setEstado({ tipo: "verificando" });

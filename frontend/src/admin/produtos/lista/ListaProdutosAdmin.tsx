@@ -95,6 +95,8 @@ export function ListaProdutosAdmin() {
   });
   const [ocupado, setOcupado] = useState<Ocupado | null>(null);
   const [confirmando, setConfirmando] = useState<string | null>(null);
+  // Exclusão confirmada pelo servidor (204): o item sai na hora, sem esperar a releitura.
+  const [excluidos, setExcluidos] = useState<ReadonlySet<string>>(() => new Set());
   const trava = useRef(false);
   const proprioAviso = useRef(false);
   const refMensagem = useRef<HTMLParagraphElement>(null);
@@ -134,8 +136,12 @@ export function ListaProdutosAdmin() {
   const [ultimo, setUltimo] = useState<PaginaProdutosAdmin | null>(null);
   if (estado.tipo === "sucesso" && estado.dados !== ultimo) setUltimo(estado.dados);
   const atualizando = estado.tipo === "carregando" && ultimo !== null;
-  const exibido: EstadoRecurso<PaginaProdutosAdmin> =
+  const base: EstadoRecurso<PaginaProdutosAdmin> =
     atualizando && ultimo ? { tipo: "sucesso", dados: ultimo } : estado;
+  const exibido: EstadoRecurso<PaginaProdutosAdmin> =
+    base.tipo === "sucesso" && excluidos.size > 0
+      ? { ...base, dados: { ...base.dados, itens: base.dados.itens.filter((p) => !excluidos.has(p.id)) } }
+      : base;
 
   function focoNaLista(): boolean {
     const ativo = document.activeElement;
@@ -170,6 +176,7 @@ export function ListaProdutosAdmin() {
         proprioAviso.current = false;
       }
       setConfirmando(null);
+      if (exclusao) setExcluidos((anteriores) => new Set(anteriores).add(alvo.id));
       setMensagem({ tipo: "sucesso", texto: textoSucesso, focar: focoNaLista(), chave });
       recarregar();
     } catch (erro) {
@@ -211,7 +218,8 @@ export function ListaProdutosAdmin() {
   }
 
   function situacaoDo(id: string): SituacaoItem {
-    if (!ocupado) return "livre";
+    // Dados mantidos durante a releitura (outro filtro ou estado antigo): sem ações até a resposta.
+    if (!ocupado) return atualizando ? "travado" : "livre";
     return ocupado.id === id ? ocupado.situacao : "travado";
   }
 
