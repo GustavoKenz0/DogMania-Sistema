@@ -89,7 +89,7 @@ Leia a [ADR-002](docs/architecture/adrs/ADR-002-contrato-v0-e-portas.md). Em res
 - Troque o `501 nao_implementado` das suas rotas pela implementação, sem mudar o esquema; o teste de contrato e o CI acusam qualquer divergência.
 - Use as portas de `application/ports/outbound` e os dublês de `adapters/outbound/memoria` nos testes unitários.
 - Registre seus casos de uso no `Container` de `bootstrap.py`.
-- No frontend, troque o marcador `EmConstrucao` da sua rota em `App.tsx` e use `useRecurso` + `TelaComRecurso` para os estados de tela.
+- No frontend, crie a página da sua rota em `App.tsx` e use `useRecurso` + `TelaComRecurso` para os estados de tela.
 - Login real entregue no Lote 1A (ADR-003). Com banco, crie uma conta pelo `python -m dogmania.contas`. Sem banco (API em memória, fora de produção), `DOGMANIA_TOKEN_ADMIN_DESENVOLVIMENTO` ainda vale como cookie `dogmania_sessao` e como `X-CSRF-Token`.
 - Telas do painel ficam dentro de `frontend/src/admin/` e usam `useSessaoAdmin()` para o CSRF; todo `ErroApi` com tipo `nao_autenticado` deve chamar `perdeuAcesso()`.
 
