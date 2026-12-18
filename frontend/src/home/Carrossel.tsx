@@ -4,6 +4,7 @@ import type { FocusEvent, KeyboardEvent, PointerEvent } from "react";
 import { Link } from "react-router-dom";
 import { Icone } from "../componentes/icones/Icone";
 import { useMenosMovimento } from "../hooks/useMenosMovimento";
+import { LARGURA_MAXIMA_BANNER, TAMANHOS_BANNER, srcsetBanner, urlBanner } from "./banners";
 import type { Banner } from "./banners";
 import { useCarrossel } from "./useCarrossel";
 
@@ -130,11 +131,15 @@ export function Carrossel({ banners }: Props) {
           >
             <img
               className="carrossel__foto"
-              src={banner.imagem}
+              src={urlBanner(banner.foto, LARGURA_MAXIMA_BANNER)}
+              srcSet={srcsetBanner(banner.foto)}
+              sizes={TAMANHOS_BANNER}
               alt={banner.descricao}
               width={2000}
               height={1000}
               loading={i === 0 ? "eager" : "lazy"}
+              // Só a primeira foto é o maior conteúdo da home ao abrir (LCP); as outras ficam para depois.
+              fetchPriority={i === 0 ? "high" : undefined}
               decoding="async"
             />
             <div className="carrossel__cartao">

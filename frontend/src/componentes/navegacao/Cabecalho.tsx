@@ -11,7 +11,8 @@ import { useRecursoLoja } from "../layout/ProvedorLoja";
 import { listarCategorias } from "./navegacaoApi";
 import "./navegacao.css";
 
-export const CAMINHO_LOGO = "/marca/logo-dogmania.png";
+/** WebP com transparência (qualidade 90, 26 KB contra 85 KB do PNG anterior; RNF-05, 18/12/2026). */
+export const CAMINHO_LOGO = "/marca/logo-dogmania.webp";
 
 /**
  * Cabeçalho público (F02): logo oficial (RN-46), busca, contato e menu de categorias do cadastro.

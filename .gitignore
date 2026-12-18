@@ -13,3 +13,6 @@ frontend/test-results/
 frontend/playwright-report/
 *.egg-info/
 !.env.example
+
+# Saída padrão de frontend/scripts/medir-desempenho.mjs
+frontend/desempenho.json

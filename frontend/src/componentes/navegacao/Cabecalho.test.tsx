@@ -69,7 +69,7 @@ describe("cabeçalho: marca, busca e contato (F02)", () => {
     abrir();
     const marca = screen.getByRole("link", { name: /Dogmania Pet Shop/ });
     expect(marca).toHaveAttribute("href", "/");
-    expect(within(marca).getByRole("img", { hidden: true })).toHaveAttribute("src", "/marca/logo-dogmania.png");
+    expect(within(marca).getByRole("img", { hidden: true })).toHaveAttribute("src", "/marca/logo-dogmania.webp");
     await esperarCategorias();
   });
 

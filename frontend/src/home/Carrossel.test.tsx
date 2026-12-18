@@ -58,6 +58,28 @@ describe("carrossel da home (F01, RN-46, RN-47)", () => {
     expect(BANNERS.every((b) => b.descricao.length > 20)).toBe(true);
   });
 
+  it("serve cada foto no tamanho da tela e prioriza só a primeira (RNF-05)", () => {
+    abrir();
+    const fotos = banners().map((b) => within(b).getByRole("img", { hidden: true }));
+    fotos.forEach((foto, i) => {
+      const n = i + 1;
+      expect(foto.getAttribute("src")).toBe(`/banners/banner-${n}-2000.webp`);
+      expect(foto.getAttribute("srcset")).toBe(
+        [640, 960, 1280, 1600, 2000].map((w) => `/banners/banner-${n}-${w}.webp ${w}w`).join(", "),
+      );
+      expect(foto.getAttribute("sizes")).toBe("(min-width: 80rem) 80rem, 100vw");
+      // A proporção declarada continua a da foto (2:1), para o navegador reservar o espaço.
+      expect(foto).toHaveAttribute("width", "2000");
+      expect(foto).toHaveAttribute("height", "1000");
+    });
+    expect(fotos[0]).toHaveAttribute("fetchpriority", "high");
+    expect(fotos[0]).toHaveAttribute("loading", "eager");
+    for (const foto of fotos.slice(1)) {
+      expect(foto).not.toHaveAttribute("fetchpriority");
+      expect(foto).toHaveAttribute("loading", "lazy");
+    }
+  });
+
   it("mostra só um banner por vez e avança sozinho a cada 6 s", () => {
     abrir();
     expect(visivel()).toBe(0);

@@ -1,0 +1,781 @@
+{
+  "data": "2026-12-18T20:54:27.546Z",
+  "navegador": "chrome 159.0.8154.108",
+  "rodadas": 20,
+  "atrasoApiMs": 0,
+  "perfis": {
+    "movel": {
+      "nome": "Celular, 4G lento",
+      "viewport": {
+        "width": 412,
+        "height": 823
+      },
+      "movel": true,
+      "rede": {
+        "latency": 150,
+        "downloadThroughput": 209715.2,
+        "uploadThroughput": 96000
+      },
+      "cpu": 4
+    },
+    "domestica": {
+      "nome": "Computador, banda larga",
+      "viewport": {
+        "width": 1350,
+        "height": 940
+      },
+      "movel": false,
+      "rede": {
+        "latency": 40,
+        "downloadThroughput": 1310720,
+        "uploadThroughput": 1310720
+      },
+      "cpu": 1
+    }
+  },
+  "tamanhos": [
+    {
+      "arquivo": "assets/index-BsDW1wR5.js",
+      "kb": 323.1,
+      "gzipKB": 99.5,
+      "brotliKB": 86.3
+    },
+    {
+      "arquivo": "assets/index-CP4enhVZ.css",
+      "kb": 51.6,
+      "gzipKB": 9.5,
+      "brotliKB": 8.6
+    },
+    {
+      "arquivo": "assets/SitePainel-Be01OUwD.js",
+      "kb": 86.2,
+      "gzipKB": 24,
+      "brotliKB": 21.3
+    },
+    {
+      "arquivo": "assets/SitePainel-CKdOr-bh.css",
+      "kb": 20.2,
+      "gzipKB": 3.7,
+      "brotliKB": 3.3
+    },
+    {
+      "arquivo": "banners/banner-1-1280.webp",
+      "kb": 119.2,
+      "gzipKB": null,
+      "brotliKB": null
+    },
+    {
+      "arquivo": "banners/banner-1-1600.webp",
+      "kb": 160.1,
+      "gzipKB": null,
+      "brotliKB": null
+    },
+    {
+      "arquivo": "banners/banner-1-2000.webp",
+      "kb": 258.5,
+      "gzipKB": null,
+      "brotliKB": null
+    },
+    {
+      "arquivo": "banners/banner-1-640.webp",
+      "kb": 34.2,
+      "gzipKB": null,
+      "brotliKB": null
+    },
+    {
+      "arquivo": "banners/banner-1-960.webp",
+      "kb": 61.3,
+      "gzipKB": null,
+      "brotliKB": null
+    },
+    {
+      "arquivo": "banners/banner-2-1280.webp",
+      "kb": 32.7,
+      "gzipKB": null,
+      "brotliKB": null
+    },
+    {
+      "arquivo": "banners/banner-2-1600.webp",
+      "kb": 45.4,
+      "gzipKB": null,
+      "brotliKB": null
+    },
+    {
+      "arquivo": "banners/banner-2-2000.webp",
+      "kb": 75.2,
+      "gzipKB": null,
+      "brotliKB": null
+    },
+    {
+      "arquivo": "banners/banner-2-640.webp",
+      "kb": 12,
+      "gzipKB": null,
+      "brotliKB": null
+    },
+    {
+      "arquivo": "banners/banner-2-960.webp",
+      "kb": 19.3,
+      "gzipKB": null,
+      "brotliKB": null
+    },
+    {
+      "arquivo": "banners/banner-3-1280.webp",
+      "kb": 81.2,
+      "gzipKB": null,
+      "brotliKB": null
+    },
+    {
+      "arquivo": "banners/banner-3-1600.webp",
+      "kb": 114.9,
+      "gzipKB": null,
+      "brotliKB": null
+    },
+    {
+      "arquivo": "banners/banner-3-2000.webp",
+      "kb": 237.8,
+      "gzipKB": null,
+      "brotliKB": null
+    },
+    {
+      "arquivo": "banners/banner-3-640.webp",
+      "kb": 21.4,
+      "gzipKB": null,
+      "brotliKB": null
+    },
+    {
+      "arquivo": "banners/banner-3-960.webp",
+      "kb": 36.6,
+      "gzipKB": null,
+      "brotliKB": null
+    },
+    {
+      "arquivo": "marca/logo-dogmania.webp",
+      "kb": 25.7,
+      "gzipKB": null,
+      "brotliKB": null
+    }
+  ],
+  "carga": {
+    "movel/inicio": {
+      "ttfb": {
+        "n": 20,
+        "mediana": 155,
+        "p95": 157.39999999850988,
+        "max": 157.69999999552965
+      },
+      "fcp": {
+        "n": 20,
+        "mediana": 1636,
+        "p95": 1724,
+        "max": 2136
+      },
+      "lcp": {
+        "n": 20,
+        "mediana": 2740,
+        "p95": 2776,
+        "max": 2808
+      },
+      "cls": {
+        "n": 20,
+        "mediana": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "pronto": {
+        "n": 20,
+        "mediana": 2720.5,
+        "p95": 2758.4,
+        "max": 2772.7
+      },
+      "utilizavel": {
+        "n": 20,
+        "mediana": 2740,
+        "p95": 2776,
+        "max": 2808
+      },
+      "tbt": {
+        "n": 20,
+        "mediana": 694,
+        "p95": 778,
+        "max": 788
+      },
+      "transferidoKB": {
+        "n": 20,
+        "mediana": 377.408203125,
+        "p95": 377.408203125,
+        "max": 377.408203125
+      }
+    },
+    "movel/catalogo": {
+      "ttfb": {
+        "n": 20,
+        "mediana": 153.60000000149012,
+        "p95": 155.5,
+        "max": 155.69999999552965
+      },
+      "fcp": {
+        "n": 20,
+        "mediana": 1576,
+        "p95": 1604,
+        "max": 1608
+      },
+      "lcp": {
+        "n": 20,
+        "mediana": 1576,
+        "p95": 1604,
+        "max": 1608
+      },
+      "cls": {
+        "n": 20,
+        "mediana": 0.019955138750529334,
+        "p95": 0.019955138750529334,
+        "max": 0.019955138750529334
+      },
+      "pronto": {
+        "n": 20,
+        "mediana": 1670.1,
+        "p95": 1694.1,
+        "max": 1695
+      },
+      "utilizavel": {
+        "n": 20,
+        "mediana": 1765.3999999985099,
+        "p95": 1792.6000000014901,
+        "max": 1805.7999999970198
+      },
+      "tbt": {
+        "n": 20,
+        "mediana": 505,
+        "p95": 523,
+        "max": 544
+      },
+      "transferidoKB": {
+        "n": 20,
+        "mediana": 256.7255859375,
+        "p95": 256.7255859375,
+        "max": 256.7255859375
+      }
+    },
+    "movel/produto": {
+      "ttfb": {
+        "n": 20,
+        "mediana": 154.5,
+        "p95": 156,
+        "max": 156.09999999403954
+      },
+      "fcp": {
+        "n": 20,
+        "mediana": 1468,
+        "p95": 1516,
+        "max": 1520
+      },
+      "lcp": {
+        "n": 20,
+        "mediana": 2132,
+        "p95": 2220,
+        "max": 2268
+      },
+      "cls": {
+        "n": 20,
+        "mediana": 0.1822600243013366,
+        "p95": 0.1822600243013366,
+        "max": 0.1822600243013366
+      },
+      "pronto": {
+        "n": 20,
+        "mediana": 1548.9,
+        "p95": 1598.6,
+        "max": 1602.4
+      },
+      "utilizavel": {
+        "n": 20,
+        "mediana": 2132,
+        "p95": 2220,
+        "max": 2268
+      },
+      "tbt": {
+        "n": 20,
+        "mediana": 527,
+        "p95": 541,
+        "max": 563
+      },
+      "transferidoKB": {
+        "n": 20,
+        "mediana": 244.236328125,
+        "p95": 244.236328125,
+        "max": 244.236328125
+      }
+    },
+    "movel/painel-login": {
+      "ttfb": {
+        "n": 20,
+        "mediana": 154.39999999850988,
+        "p95": 155.8999999910593,
+        "max": 156.39999999850988
+      },
+      "fcp": {
+        "n": 20,
+        "mediana": 1280,
+        "p95": 1400,
+        "max": 1464
+      },
+      "lcp": {
+        "n": 20,
+        "mediana": 1988,
+        "p95": 2120,
+        "max": 2168
+      },
+      "cls": {
+        "n": 20,
+        "mediana": 0.00007389283093083774,
+        "p95": 0.00007389283093083774,
+        "max": 0.00007389283093083774
+      },
+      "pronto": {
+        "n": 20,
+        "mediana": 1810.2,
+        "p95": 1914.3,
+        "max": 1921.9
+      },
+      "utilizavel": {
+        "n": 20,
+        "mediana": 1988,
+        "p95": 2120,
+        "max": 2168
+      },
+      "tbt": {
+        "n": 20,
+        "mediana": 269,
+        "p95": 448,
+        "max": 464
+      },
+      "transferidoKB": {
+        "n": 20,
+        "mediana": 238.59375,
+        "p95": 238.59375,
+        "max": 238.59375
+      }
+    },
+    "movel/painel-lista": {
+      "ttfb": {
+        "n": 20,
+        "mediana": 154.1000000089407,
+        "p95": 155.40000000596046,
+        "max": 155.40000000596046
+      },
+      "fcp": {
+        "n": 20,
+        "mediana": 1248,
+        "p95": 1304,
+        "max": 1372
+      },
+      "lcp": {
+        "n": 20,
+        "mediana": 1904,
+        "p95": 1988,
+        "max": 2124
+      },
+      "cls": {
+        "n": 20,
+        "mediana": 0.017212830234355575,
+        "p95": 0.017212830234355575,
+        "max": 0.01793736197479973
+      },
+      "pronto": {
+        "n": 20,
+        "mediana": 1917.9,
+        "p95": 2004,
+        "max": 2155.7
+      },
+      "utilizavel": {
+        "n": 20,
+        "mediana": 1953.699999988079,
+        "p95": 2052.800000011921,
+        "max": 2235
+      },
+      "tbt": {
+        "n": 20,
+        "mediana": 200,
+        "p95": 269,
+        "max": 408
+      },
+      "transferidoKB": {
+        "n": 20,
+        "mediana": 234.1337890625,
+        "p95": 234.1337890625,
+        "max": 234.1337890625
+      }
+    },
+    "domestica/inicio": {
+      "ttfb": {
+        "n": 20,
+        "mediana": 44.70000000298023,
+        "p95": 46.29999999701977,
+        "max": 46.400000005960464
+      },
+      "fcp": {
+        "n": 20,
+        "mediana": 352,
+        "p95": 372,
+        "max": 636
+      },
+      "lcp": {
+        "n": 20,
+        "mediana": 580,
+        "p95": 596,
+        "max": 688
+      },
+      "cls": {
+        "n": 20,
+        "mediana": 0.05792474398403526,
+        "p95": 0.060328853373172224,
+        "max": 0.060328853373172224
+      },
+      "pronto": {
+        "n": 20,
+        "mediana": 552.1,
+        "p95": 565.2,
+        "max": 617.5
+      },
+      "utilizavel": {
+        "n": 20,
+        "mediana": 580,
+        "p95": 596,
+        "max": 688
+      },
+      "tbt": {
+        "n": 20,
+        "mediana": 3,
+        "p95": 7,
+        "max": 7
+      },
+      "transferidoKB": {
+        "n": 20,
+        "mediana": 377.408203125,
+        "p95": 377.408203125,
+        "max": 377.408203125
+      }
+    },
+    "domestica/catalogo": {
+      "ttfb": {
+        "n": 20,
+        "mediana": 44.79999999701977,
+        "p95": 45.900000005960464,
+        "max": 45.900000005960464
+      },
+      "fcp": {
+        "n": 20,
+        "mediana": 336,
+        "p95": 352,
+        "max": 352
+      },
+      "lcp": {
+        "n": 20,
+        "mediana": 520,
+        "p95": 540,
+        "max": 552
+      },
+      "cls": {
+        "n": 20,
+        "mediana": 0.29162434696319645,
+        "p95": 0.32228274699566584,
+        "max": 0.3304402484184835
+      },
+      "pronto": {
+        "n": 20,
+        "mediana": 352.7,
+        "p95": 381.3,
+        "max": 381.4
+      },
+      "utilizavel": {
+        "n": 20,
+        "mediana": 520,
+        "p95": 540,
+        "max": 552
+      },
+      "tbt": {
+        "n": 20,
+        "mediana": 0,
+        "p95": 0,
+        "max": 2
+      },
+      "transferidoKB": {
+        "n": 20,
+        "mediana": 256.7255859375,
+        "p95": 256.7255859375,
+        "max": 256.7255859375
+      }
+    },
+    "domestica/produto": {
+      "ttfb": {
+        "n": 20,
+        "mediana": 44.8999999910593,
+        "p95": 46.1000000089407,
+        "max": 46.70000000298023
+      },
+      "fcp": {
+        "n": 20,
+        "mediana": 320,
+        "p95": 328,
+        "max": 332
+      },
+      "lcp": {
+        "n": 20,
+        "mediana": 400,
+        "p95": 496,
+        "max": 500
+      },
+      "cls": {
+        "n": 20,
+        "mediana": 0.050732946892420396,
+        "p95": 0.0714640072016461,
+        "max": 0.0714640072016461
+      },
+      "pronto": {
+        "n": 20,
+        "mediana": 333.4,
+        "p95": 351,
+        "max": 361.5
+      },
+      "utilizavel": {
+        "n": 20,
+        "mediana": 400,
+        "p95": 496,
+        "max": 500
+      },
+      "tbt": {
+        "n": 20,
+        "mediana": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "transferidoKB": {
+        "n": 20,
+        "mediana": 244.236328125,
+        "p95": 244.236328125,
+        "max": 244.236328125
+      }
+    },
+    "domestica/painel-login": {
+      "ttfb": {
+        "n": 20,
+        "mediana": 44.5,
+        "p95": 45.900000005960464,
+        "max": 47.69999998807907
+      },
+      "fcp": {
+        "n": 20,
+        "mediana": 292,
+        "p95": 308,
+        "max": 316
+      },
+      "lcp": {
+        "n": 20,
+        "mediana": 644,
+        "p95": 656,
+        "max": 664
+      },
+      "cls": {
+        "n": 20,
+        "mediana": 0.00009733272772378368,
+        "p95": 0.00011968234684645244,
+        "max": 0.00011968234684645244
+      },
+      "pronto": {
+        "n": 20,
+        "mediana": 587.4,
+        "p95": 599.1,
+        "max": 601.2
+      },
+      "utilizavel": {
+        "n": 20,
+        "mediana": 644,
+        "p95": 656,
+        "max": 664
+      },
+      "tbt": {
+        "n": 20,
+        "mediana": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "transferidoKB": {
+        "n": 20,
+        "mediana": 238.59375,
+        "p95": 238.59375,
+        "max": 238.59375
+      }
+    },
+    "domestica/painel-lista": {
+      "ttfb": {
+        "n": 20,
+        "mediana": 44.5,
+        "p95": 45.400000005960464,
+        "max": 46
+      },
+      "fcp": {
+        "n": 20,
+        "mediana": 296,
+        "p95": 304,
+        "max": 304
+      },
+      "lcp": {
+        "n": 20,
+        "mediana": 632,
+        "p95": 648,
+        "max": 652
+      },
+      "cls": {
+        "n": 20,
+        "mediana": 0.001803343986224207,
+        "p95": 0.0018522828287803172,
+        "max": 0.0022413102782155676
+      },
+      "pronto": {
+        "n": 20,
+        "mediana": 614.8,
+        "p95": 625.9,
+        "max": 630.2
+      },
+      "utilizavel": {
+        "n": 20,
+        "mediana": 632,
+        "p95": 648,
+        "max": 652
+      },
+      "tbt": {
+        "n": 20,
+        "mediana": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "transferidoKB": {
+        "n": 20,
+        "mediana": 234.1337890625,
+        "p95": 234.1337890625,
+        "max": 234.1337890625
+      }
+    }
+  },
+  "catalogo": {
+    "movel": {
+      "busca": {
+        "n": 20,
+        "mediana": 192.4000000000001,
+        "p95": 221.40000000298005,
+        "max": 222.5000000029804
+      },
+      "categoria": {
+        "n": 20,
+        "mediana": 91.59999999105912,
+        "p95": 102.90000000298005,
+        "max": 109.70000000298023
+      },
+      "subcategoria": {
+        "n": 20,
+        "mediana": 88.19999999403944,
+        "p95": 101.30000000298014,
+        "max": 102.8999999910593
+      },
+      "promocoes": {
+        "n": 20,
+        "mediana": 76.70000000298023,
+        "p95": 91.70000000596065,
+        "max": 92.89999999701968
+      },
+      "ordenacao": {
+        "n": 20,
+        "mediana": 67.90000000298005,
+        "p95": 79.39999999701968,
+        "max": 82.19999999701986
+      },
+      "paginacao": {
+        "n": 20,
+        "mediana": 92.59999999403954,
+        "p95": 104.80000000000018,
+        "max": 108.49999999701959
+      }
+    },
+    "domestica": {
+      "busca": {
+        "n": 20,
+        "mediana": 40.199999997019745,
+        "p95": 49.53200000596041,
+        "max": 57.60000000000002
+      },
+      "categoria": {
+        "n": 20,
+        "mediana": 25.500000002980187,
+        "p95": 30.999999994039513,
+        "max": 34.39999999701979
+      },
+      "subcategoria": {
+        "n": 20,
+        "mediana": 18.700000000000045,
+        "p95": 34.00000000596049,
+        "max": 58.699999997019745
+      },
+      "promocoes": {
+        "n": 20,
+        "mediana": 27.199999997019745,
+        "p95": 28.400000002980278,
+        "max": 29.000000002980187
+      },
+      "ordenacao": {
+        "n": 20,
+        "mediana": 18.399999999999977,
+        "p95": 20.10000000596051,
+        "max": 25.10000000596051
+      },
+      "paginacao": {
+        "n": 20,
+        "mediana": 28.40000000894065,
+        "p95": 45.099999994039536,
+        "max": 45.30000000894074
+      }
+    }
+  },
+  "admin": {
+    "movel": {
+      "estoque": {
+        "n": 20,
+        "mediana": 119.49999999403963,
+        "p95": 139.09999999105912,
+        "max": 187.596
+      },
+      "cadastro": {
+        "n": 20,
+        "mediana": 152.0999999999999,
+        "p95": 168.2000000089406,
+        "max": 170.19999999999982
+      },
+      "edicao": {
+        "n": 20,
+        "mediana": 145.6000000089407,
+        "p95": 147.89999999701968,
+        "max": 148.00000000596037
+      }
+    },
+    "domestica": {
+      "estoque": {
+        "n": 20,
+        "mediana": 20.099999994039536,
+        "p95": 35.6000000089407,
+        "max": 42
+      },
+      "cadastro": {
+        "n": 20,
+        "mediana": 28.300000005960555,
+        "p95": 29.39999999403949,
+        "max": 29.40000000894065
+      },
+      "edicao": {
+        "n": 20,
+        "mediana": 27.5,
+        "p95": 28.100000002980323,
+        "max": 28.400000002980278
+      }
+    }
+  },
+  "imagemProdutoKB": 30.8
+}
