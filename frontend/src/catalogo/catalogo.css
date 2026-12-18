@@ -43,6 +43,9 @@
 /* Filtros, busca e ordem */
 .catalogo__barra {
   display: grid;
+  /* minmax(0, …): a trilha automática crescia até a largura do campo de busca + botão e
+     gerava rolagem horizontal em 320 px (WCAG 1.4.10). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--espaco-4);
   margin-block: var(--espaco-8) var(--espaco-6);
   padding: var(--espaco-4);
@@ -53,6 +56,7 @@
 
 .catalogo__filtros {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--espaco-4);
 }
 

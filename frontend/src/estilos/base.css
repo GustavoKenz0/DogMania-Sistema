@@ -90,6 +90,12 @@ h1 {
     position: sticky;
     top: 0;
   }
+
+  /* O foco (Tab, Shift+Tab ou focus()) para abaixo do cabeçalho fixo, nunca atrás dele
+     (WCAG 2.4.11). A altura vem do próprio cabeçalho (Cabecalho.tsx). */
+  html {
+    scroll-padding-top: calc(var(--altura-cabecalho, 12rem) + var(--espaco-4));
+  }
 }
 
 /* Logo e ações na 1ª linha; busca embaixo no celular e no meio no computador (site anterior). */

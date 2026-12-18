@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useRecurso } from "../../hooks/useRecurso";
 import { useMudancasCatalogo } from "../../sincronizacao/useMudancasCatalogo";
@@ -16,8 +17,33 @@ export const CAMINHO_LOGO = "/marca/logo-dogmania.png";
  * Cabeçalho público (F02): logo oficial (RN-46), busca, contato e menu de categorias do cadastro.
  * Visual copiado do site anterior: logo, busca larga, atalho para o início e "Fale com a loja".
  */
+/**
+ * Publica a altura do cabeçalho em --altura-cabecalho. No computador ele é fixo (sticky) e o
+ * scroll-padding-top do html usa essa altura para que o elemento com foco nunca fique escondido
+ * atrás dele (WCAG 2.4.11).
+ */
+function useAlturaDoCabecalho() {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const cabecalho = ref.current;
+    if (!cabecalho || typeof ResizeObserver === "undefined") return;
+    const raiz = document.documentElement;
+    const publicar = () =>
+      raiz.style.setProperty("--altura-cabecalho", `${Math.ceil(cabecalho.getBoundingClientRect().height)}px`);
+    const observador = new ResizeObserver(publicar);
+    observador.observe(cabecalho);
+    publicar();
+    return () => {
+      observador.disconnect();
+      raiz.style.removeProperty("--altura-cabecalho");
+    };
+  }, []);
+  return ref;
+}
+
 export function Cabecalho() {
   const local = useLocation();
+  const refCabecalho = useAlturaDoCabecalho();
   const categorias = useRecurso(listarCategorias);
   const loja = useRecursoLoja();
   // RF-COM-04 (S7): relê o menu mantendo o atual na tela.
@@ -30,7 +56,7 @@ export function Cabecalho() {
   const whatsapp = loja.estado.tipo === "sucesso" ? linkWhatsapp(loja.estado.dados) : null;
 
   return (
-    <header className="cabecalho">
+    <header ref={refCabecalho} className="cabecalho">
       <div className="container cabecalho__conteudo">
         <Link to="/" className="marca">
           <img
