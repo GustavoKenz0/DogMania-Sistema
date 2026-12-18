@@ -130,7 +130,7 @@ test.describe("F14: histórico de alterações", () => {
   test("filtrar por ação e tipo, recarregar e ver o histórico de um item", async ({ page }) => {
     const consultas = await simularHistorico(page);
     await page.goto("/dogmania-painel/historico");
-    await page.getByLabel("Ação").selectOption("edicao");
+    await page.getByLabel("Ação", { exact: true }).selectOption("edicao");
     await page.getByLabel("Tipo de item").selectOption("categoria");
     await page.getByRole("button", { name: "Filtrar" }).click();
     await expect(page).toHaveURL(/\/dogmania-painel\/historico\?acao=edicao&tipo=categoria$/);
@@ -139,7 +139,7 @@ test.describe("F14: histórico de alterações", () => {
     expect(consultas.at(-1)?.get("tipo_item")).toBe("categoria");
 
     await page.reload();
-    await expect(page.getByLabel("Ação")).toHaveValue("edicao");
+    await expect(page.getByLabel("Ação", { exact: true })).toHaveValue("edicao");
     await expect(page.getByRole("article")).toHaveCount(1);
 
     await page.getByRole("button", { name: "Limpar filtros" }).click();
