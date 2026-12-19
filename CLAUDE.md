@@ -43,3 +43,16 @@ Regras do uso das skills:
 - Nunca deploy em produção sem o ok explícito do Kenzo.
 - Commits semânticos (`feat:`, `fix:`, `test:`, `docs:`, `refactor:`).
 - Segredos (senhas, chaves, e-mail de alertas) ficam em variáveis de ambiente, nunca no repositório.
+
+## Graphify (mapa do projeto)
+
+Decisão do Kenzo, 19/12/2026. O grafo fica em `graphify-out/`, só na máquina local (fora do Git).
+
+- **Consultar primeiro.** Antes de procurar ou ler qualquer coisa do projeto, consulte o grafo. Depois leia só os arquivos que ele apontar.
+  - Pergunta ampla: `graphify query "<pergunta>"`.
+  - Busca exata: `graphify def NOME`, `graphify callers NOME`, `graphify importers ARQUIVO`, `graphify tests NOME`, `graphify outline ARQUIVO`.
+  - O grafo aponta onde olhar; o arquivo é a verdade. Use `grep` para textos literais, configuração e o que o grafo não cobre (ex.: `Caddyfile`).
+- **Atualizar sempre.** Depois de qualquer mudança em código ou arquivos, antes de encerrar a tarefa:
+  - código: `graphify update .` (sem custo de LLM);
+  - documentos e imagens: `/graphify . --update`, só com os arquivos alterados.
+- Se `graphify-out/graph.json` não existir, avise o Kenzo e siga com a busca normal.

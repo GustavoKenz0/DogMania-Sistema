@@ -16,3 +16,6 @@ frontend/playwright-report/
 
 # Saída padrão de frontend/scripts/medir-desempenho.mjs
 frontend/desempenho.json
+
+# Grafo local do Graphify
+graphify-out/
