@@ -7,6 +7,7 @@ Leia antes de qualquer trabalho neste repositório:
 3. **Arquitetura e stack:** `docs/architecture/adrs/` (ADR-001). Mudança de contrato OpenAPI ou de porta só com novo ADR aprovado pelo `tech-lead`.
 4. **Backlog e lotes:** `docs/backlog/backlog.md` diz qual lote implementa cada função (F01–F18, sem F16) e quais papéis atuam (dev, QA, revisor, segurança).
 5. **Rastreabilidade:** atualize `docs/requirements-matrix/traceability_graph.md` e a história `docs/backlog/user-stories/US-Fxx.md` da função.
+6. **Quadro de coordenação:** `docs/coordenacao.md` diz quem faz o quê entre Kenzo, ChatGPT e Claude. Leia antes de começar e atualize no início e no fim de cada tarefa. Papéis e regras da parceria em `AGENTS.md`.
 
 ## Fluxo de cada lote
 
