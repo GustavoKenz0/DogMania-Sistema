@@ -15,8 +15,7 @@ Este quadro mostra só o trabalho atual. O detalhe fica nos documentos ligados: 
 
 | ID | Tarefa | Responsável | Estado | Referência |
 |---|---|---|---|---|
-| T-01 | Fechar as correções da varredura OWASP ZAP (cabeçalhos do Caddy, cache de `/assets`, prévia de imagem) | Claude | em andamento | F13 |
-| T-02 | Repetir as varreduras ZAP pública e do painel na versão corrigida | Claude | bloqueada: o Docker precisa ser reiniciado | T-01 |
+| T-02 | Repetir as varreduras ZAP pública e do painel na versão corrigida | Claude | bloqueada: o Docker precisa ser reiniciado | [varredura ZAP](backlog/varredura-zap-2026-12-18.md) |
 | T-03 | Corrigir as 11 pendências médias de acessibilidade | — | a fazer | [auditoria](backlog/auditoria-acessibilidade-2026-12-18.md) |
 | T-04 | Reduzir o salto de layout (CLS) no catálogo e no produto | — | a fazer | [desempenho](backlog/desempenho-2026-12-18.md) |
 | T-05 | Backend do Lote 2B: cadastro, edição e imagem | — | a fazer | [backlog](backlog/backlog.md), F09, F10, F13 |
@@ -24,7 +23,7 @@ Este quadro mostra só o trabalho atual. O detalhe fica nos documentos ligados: 
 | T-07 | Backend do Lote 2C: histórico e expurgo de 14 dias | — | a fazer | [backlog](backlog/backlog.md), F14 |
 | T-08 | Lote 3: alertas, backup, VPS e roteiro de publicação | — | a fazer | [backlog](backlog/backlog.md), F15, F18 |
 
-Ordem sugerida pelo Claude, ainda não aprovada pelo Kenzo: T-01, T-02, T-03 e T-04 no frontend; depois T-05, T-06, T-07 e T-08.
+Ordem sugerida pelo Claude, ainda não aprovada pelo Kenzo: T-02, T-03 e T-04 no frontend; depois T-05, T-06, T-07 e T-08.
 
 ## Decisões recentes
 
@@ -48,6 +47,7 @@ Só decisões de trabalho. Decisão de regra ou de arquitetura vai para o docume
 
 | Data | Tarefa | Commit |
 |---|---|---|
+| 19/12/2026 | T-01: correções da varredura OWASP ZAP | `5435d8f` |
 | 18/12/2026 | Desempenho da home no celular (RNF-05) | `c2cf19b` |
 | 18/12/2026 | Auditoria de acessibilidade e correções de reflow e foco | `9a9c3a4` |
 | 18/12/2026 | Regressão E2E em Edge, Chrome e Brave | `1c82717` |
