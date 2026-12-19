@@ -93,6 +93,10 @@ describe("urlSeguraParaPrevia (só https: ou caminho da própria loja vira src)"
     "data:image/svg+xml,<svg onload=alert(1)>",
     "//evil.example/a.jpg",
     "/\\evil.example/a.jpg",
+    // O navegador descarta tab e quebra de linha ao ler o endereço: viraria "//evil.example".
+    "/\t/evil.example/a.jpg",
+    "/\n/evil.example/a.jpg",
+    "/\r\\evil.example/a.jpg",
     "imagens/a.webp",
     "",
     "https://",

@@ -94,6 +94,8 @@ export function lerComoDataUrl(arquivo: File): Promise<string> {
  */
 export function urlSeguraParaPrevia(url: string): string | null {
   const texto = url.trim();
+  // O navegador descarta tab e quebra de linha ao ler o endereço: "/<tab>/site" viraria "//site".
+  if (/[\t\n\r]/.test(texto)) return null;
   if (/^\/(?![/\\])/.test(texto)) return texto;
   if (!/^https:\/\//i.test(texto) || texto.includes("\\")) return null;
   try {

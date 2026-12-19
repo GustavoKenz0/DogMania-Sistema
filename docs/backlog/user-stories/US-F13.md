@@ -124,3 +124,7 @@ Cenário: Imagens grandes ou repetidas
 - **B2** reenvio com dados alterados depois de resultado incerto: a mesma chave devolve o produto antigo. A tela compara o produto devolvido com o enviado (nome, preço, categoria, subcategoria, selo, imagem e disponibilidade) e, se divergir, abre a edição dele com "O produto já tinha sido cadastrado na tentativa anterior com outros dados; confira e salve.", sem anunciar sucesso.
 - **B3** aviso de sucesso que o painel não mostrava: corrigido pelo agente 2A em `PainelAdmin.tsx`.
 - ADR-007 (decisão do `tech-lead`): endereço com usuário, senha ou barra invertida é recusado na tela e será recusado no servidor. Sugestões aplicadas: prévia por endereço depois de 500 ms sem digitar ou ao sair do campo; MIME vazio, `image/jpg` e `image/pjpeg` decididos pela extensão mais a assinatura; tempo máximo de envio (2 min) com mensagem própria; só 201 confirma o envio.
+
+## Varredura OWASP ZAP (18/12/2026)
+
+A prévia recusa endereço com tab ou quebra de linha. O upload **não pode ser ligado** antes da validação do conteúdo no servidor: um PNG com `<script>` no fim passa pela tela, e o backend ainda não confere o arquivo. Detalhes em [varredura-zap-2026-12-18.md](../varredura-zap-2026-12-18.md).

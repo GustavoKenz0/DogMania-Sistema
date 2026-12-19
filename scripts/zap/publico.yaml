@@ -1,0 +1,34 @@
+# Varredura sem sessão: páginas públicas, login, recuperação e /api/admin como visitante.
+env:
+  contexts:
+    - name: dogmania
+      urls: ["https://dogmania.internal"]
+      includePaths: ["https://dogmania\\.internal.*"]
+  parameters: { failOnError: false, progressToStdout: true }
+jobs:
+  - type: passiveScan-config
+    parameters: { scanOnlyInScope: true, enableTags: false }
+  - type: openapi
+    parameters: { apiFile: /zap/wrk/openapi.json, targetUrl: "https://dogmania.internal", context: dogmania }
+  - type: spider
+    parameters: { context: dogmania, url: "https://dogmania.internal/", maxDuration: 2 }
+  - type: spiderAjax
+    parameters: { context: dogmania, url: "https://dogmania.internal/", browserId: firefox-headless, maxDuration: 6, numberOfBrowsers: 2 }
+  - type: requestor
+    requests:
+      - { url: "https://dogmania.internal/catalogo?busca=teste&pagina=1", method: GET }
+      - { url: "https://dogmania.internal/dogmania-painel/recuperar-senha", method: GET }
+      - { url: "https://dogmania.internal/politica-de-privacidade", method: GET }
+      - { url: "https://dogmania.internal/imagens/nao-existe.webp", method: GET }
+      - { url: "https://dogmania.internal/assets/nao-existe.js", method: GET }
+  - type: passiveScan-wait
+    parameters: { maxDuration: 5 }
+  - type: activeScan
+    parameters: { context: dogmania, maxScanDurationInMins: 45, maxRuleDurationInMins: 6, threadPerHost: 8 }
+    policyDefinition: { defaultStrength: medium, defaultThreshold: medium }
+  - type: passiveScan-wait
+    parameters: { maxDuration: 5 }
+  - type: report
+    parameters: { template: traditional-json, reportDir: /zap/wrk, reportFile: publico.json }
+  - type: report
+    parameters: { template: traditional-html, reportDir: /zap/wrk, reportFile: publico.html }

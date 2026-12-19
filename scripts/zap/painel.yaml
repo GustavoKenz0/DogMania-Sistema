@@ -1,0 +1,32 @@
+# Varredura com sessão de uma conta descartável. preparar.mjs troca __SESSAO__ e __CSRF__ na cópia de trabalho.
+# O contrato usado não tem POST/DELETE de /api/admin/sessao: sair no meio invalidaria o resto.
+env:
+  contexts:
+    - name: dogmania
+      urls: ["https://dogmania.internal"]
+      includePaths: ["https://dogmania\\.internal.*"]
+      excludePaths: ["https://dogmania\\.internal/api/admin/senha/.*"]
+  parameters: { failOnError: false, progressToStdout: true }
+jobs:
+  - type: passiveScan-config
+    parameters: { scanOnlyInScope: true, enableTags: false }
+  - type: replacer
+    parameters: { deleteAllRules: true }
+    rules:
+      - { description: cookie, url: "https://dogmania\\.internal/api/admin/.*", matchType: req_header, matchString: Cookie, matchRegex: false, replacementString: "dogmania_sessao=__SESSAO__" }
+      - { description: csrf, url: "https://dogmania\\.internal/api/admin/.*", matchType: req_header, matchString: X-CSRF-Token, matchRegex: false, replacementString: "__CSRF__" }
+  - type: openapi
+    parameters: { apiFile: /zap/wrk/openapi.json, targetUrl: "https://dogmania.internal", context: dogmania }
+  - type: spiderAjax
+    parameters: { context: dogmania, url: "https://dogmania.internal/dogmania-painel", browserId: firefox-headless, maxDuration: 6, numberOfBrowsers: 1, excludedElements: [{ description: sair, element: button, text: Sair }] }
+  - type: passiveScan-wait
+    parameters: { maxDuration: 5 }
+  - type: activeScan
+    parameters: { context: dogmania, maxScanDurationInMins: 45, maxRuleDurationInMins: 6, threadPerHost: 8 }
+    policyDefinition: { defaultStrength: medium, defaultThreshold: medium }
+  - type: passiveScan-wait
+    parameters: { maxDuration: 5 }
+  - type: report
+    parameters: { template: traditional-json, reportDir: /zap/wrk, reportFile: painel.json }
+  - type: report
+    parameters: { template: traditional-html, reportDir: /zap/wrk, reportFile: painel.html }
