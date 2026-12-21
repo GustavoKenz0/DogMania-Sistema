@@ -1,6 +1,6 @@
 # Quadro de coordenação — Kenzo, ChatGPT e Claude
 
-Atualizado em 19/12/2026 pelo Claude. Papéis e regras da parceria: [AGENTS.md](../AGENTS.md).
+Atualizado em 20/12/2026 pelo Claude. Papéis e regras da parceria: [AGENTS.md](../AGENTS.md).
 
 Este quadro mostra só o trabalho atual. O detalhe fica nos documentos ligados: regras em [regras-de-negocio.md](regras-de-negocio.md), arquitetura nos [ADRs](architecture/adrs/), planejamento e débitos no [backlog](backlog/backlog.md).
 
@@ -15,15 +15,14 @@ Este quadro mostra só o trabalho atual. O detalhe fica nos documentos ligados: 
 
 | ID | Tarefa | Responsável | Estado | Referência |
 |---|---|---|---|---|
-| T-02 | Repetir as varreduras ZAP pública e do painel na versão corrigida | Claude | bloqueada: o Docker precisa ser reiniciado | [varredura ZAP](backlog/varredura-zap-2026-12-18.md) |
+| T-02 | Repetir as varreduras ZAP pública e do painel na versão corrigida | Claude | a fazer: o Docker voltou em 19/12/2026 | [varredura ZAP](backlog/varredura-zap-2026-12-18.md) |
 | T-03 | Corrigir as 11 pendências médias de acessibilidade | — | a fazer | [auditoria](backlog/auditoria-acessibilidade-2026-12-18.md) |
 | T-04 | Reduzir o salto de layout (CLS) no catálogo e no produto | — | a fazer | [desempenho](backlog/desempenho-2026-12-18.md) |
-| T-05 | Backend do Lote 2B: cadastro, edição e imagem | — | a fazer | [backlog](backlog/backlog.md), F09, F10, F13 |
 | T-06 | Backend do Lote 2A: lista, estoque e exclusão | — | a fazer | [backlog](backlog/backlog.md), F08, F11, F12 |
 | T-07 | Backend do Lote 2C: histórico e expurgo de 14 dias | — | a fazer | [backlog](backlog/backlog.md), F14 |
 | T-08 | Lote 3: alertas, backup, VPS e roteiro de publicação | — | a fazer | [backlog](backlog/backlog.md), F15, F18 |
 
-Ordem sugerida pelo Claude, ainda não aprovada pelo Kenzo: T-02, T-03 e T-04 no frontend; depois T-05, T-06, T-07 e T-08.
+Ordem sugerida pelo Claude, ainda não aprovada pelo Kenzo: T-06 (sem ela o painel não lista os produtos cadastrados); depois T-02, T-03, T-04, T-07 e T-08.
 
 ## Decisões recentes
 
@@ -31,6 +30,7 @@ Só decisões de trabalho. Decisão de regra ou de arquitetura vai para o docume
 
 | Data | Decisão | Quem |
 |---|---|---|
+| 19/12/2026 | Imagem antiga inválida: o produto continua à venda, sem foto ([ADR-008](architecture/adrs/ADR-008-cadastro-e-imagens.md)) | Kenzo |
 | 19/12/2026 | Claude e ChatGPT trabalham juntos; contradições são questionadas antes de executar | Kenzo |
 | 19/12/2026 | O repositório é a memória comum, com este quadro e o `AGENTS.md` | Kenzo |
 | 19/12/2026 | O Claude consulta o Graphify antes de olhar o projeto e o atualiza depois de cada mudança | Kenzo |
@@ -40,13 +40,13 @@ Só decisões de trabalho. Decisão de regra ou de arquitetura vai para o docume
 
 | # | Pergunta | Para | Origem |
 |---|---|---|---|
-| P-01 | Quando o Docker pode ser reiniciado? Sem isso, T-02 não anda | Kenzo | Claude |
 | P-02 | Razão social, CNPJ e canal de privacidade, para publicar a [política de privacidade](backlog/user-stories/US-L4-politica-de-privacidade.md) | Kenzo | Backlog |
 
 ## Concluídas recentes
 
 | Data | Tarefa | Commit |
 |---|---|---|
+| 20/12/2026 | T-05: backend do cadastro, da edição e da imagem de produto | `68d8180` |
 | 19/12/2026 | T-01: correções da varredura OWASP ZAP | `5435d8f` |
 | 18/12/2026 | Desempenho da home no celular (RNF-05) | `c2cf19b` |
 | 18/12/2026 | Auditoria de acessibilidade e correções de reflow e foco | `9a9c3a4` |
