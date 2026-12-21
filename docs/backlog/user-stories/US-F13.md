@@ -19,7 +19,7 @@ tests: ["[[imagem.test.ts]]", "[[produtosApi.test.ts]]", "[[TelaProduto.test.tsx
 
 **Como** administrador da Dogmania, **quero** enviar uma foto JPG, PNG ou WebP de até 5 MB do meu aparelho, ou indicar um endereço HTTPS, e conferir a prévia antes de salvar, **para** que todo produto tenha uma imagem representativa e segura (RN-14, RF-ADM-09, RF-ADM-10).
 
-**Situação (16/12/2026):** frontend pronto; backend pendente (`POST /api/admin/imagens` responde 501). Upload de arquivo é o ponto de maior risco do sistema: a tela filtra o que pode, mas **quem decide é o servidor** (conteúdo verificado e regravado em WebP com Pillow, ADR-001).
+**Situação (20/12/2026):** frontend e backend prontos (T-05, ADR-008). Upload de arquivo é o ponto de maior risco do sistema: a tela filtra o que pode, mas **quem decide é o servidor** (conteúdo verificado e regravado em WebP com Pillow, ADR-001).
 
 ## Critérios de aceite (BDD em 4 dimensões)
 
@@ -62,7 +62,7 @@ Cenário: Tipo ou tamanho inválido na tela (RN-14)
     ou um "foto.png" cujo conteúdo não começa com a assinatura de PNG/JPEG/WebP
   Então a tela recusa com a mensagem no campo e não envia nada
 
-Cenário: Servidor recusa (backend: fase seguinte para a verificação real)
+Cenário: Servidor recusa
   Quando o servidor responde 413 ou 422
   Então a tela mostra "O arquivo passa de 5 MB." ou a mensagem do servidor no campo da imagem
 
@@ -85,7 +85,7 @@ Cenário: Sessão perdida no envio (RN-44)
 Cenário: Prévia do endereço não carrega (RF-ADM-09)
   Então a tela diz "A prévia não carregou. Confira o endereço." sem quebrar o formulário
 
-Cenário: Arquivo malicioso com extensão trocada (backend: fase seguinte)
+Cenário: Arquivo malicioso com extensão trocada
   Quando um HTML, SVG com script ou executável chega renomeado como .png
   Então o servidor recusa pelo conteúdo (Pillow), regrava os aceitos em WebP sem metadados
     e nunca serve o arquivo original
@@ -104,7 +104,7 @@ Cenário: Imagens grandes ou repetidas
 ## Definition of Done
 - [x] Testes escritos antes (vermelho confirmado) e agora verdes
 - [x] Autorrevisão `code-reviewer` + `appsec-security` + WCAG AA
-- [ ] Backend: `POST /api/admin/imagens` com Pillow, regravação em WebP, chave segura, 413/422 (fase seguinte)
+- [x] Backend: `POST /api/admin/imagens` com Pillow, regravação em WebP, chave segura, 413/422 e limite de envios (429)
 - [ ] Revisão independente e laudo final do `quality-auditor`
 
 ## Laudo parcial (autorrevisão do frontend, 16/12/2026)
@@ -127,4 +127,20 @@ Cenário: Imagens grandes ou repetidas
 
 ## Varredura OWASP ZAP (18/12/2026)
 
-A prévia recusa endereço com tab ou quebra de linha. O upload **não pode ser ligado** antes da validação do conteúdo no servidor: um PNG com `<script>` no fim passa pela tela, e o backend ainda não confere o arquivo. Detalhes em [varredura-zap-2026-12-18.md](../varredura-zap-2026-12-18.md).
+A prévia recusa endereço com tab ou quebra de linha. O upload **não pode ser ligado** antes da validação do conteúdo no servidor: um PNG com `<script>` no fim passa pela tela, e o backend ainda não confere o arquivo. Detalhes em [varredura-zap-2026-12-18.md](../varredura-zap-2026-12-18.md). **Resolvido em 20/12/2026 (T-05):** o servidor confere o conteúdo e regrava só os pixels; veja o laudo abaixo.
+
+## Laudo do backend (T-05, 20/12/2026)
+
+| Critério | Evidência |
+| --- | --- |
+| Montagem: com diretório grava em disco; com banco e sem diretório, 503 | `TestMontagem` |
+| Recusa HTML, SVG, executável, GIF, BMP, assinatura falsa e arquivo cortado | `test_imagens_adaptadores.py` |
+| Regrava em WebP sem EXIF, XMP, ICC nem lixo no fim; corrige a rotação | `test_remove_metadados_e_lixo_no_fim`, `test_aplica_a_rotacao_do_exif` |
+| Bomba de pixels (PNG acima de 25 milhões, JPEG acima de 50 milhões), 5 MB (413) e limite de 60 envios em 10 minutos (429) | `test_bomba_de_pixels_e_recusada_antes_de_decodificar`, `test_jpeg_acima_de_50_milhoes_de_pixels`, `test_limites_aprovados`, `TestImagens` |
+| JPEG com mais de 100 varreduras recusado; a fila aceita 1 processamento e 4 esperas de até 5 s | `test_limite_de_varreduras_e_exato`, `test_fila_cheia_recusa_na_hora_e_a_espera_tem_prazo` |
+| 45 envios forjados ao mesmo tempo não atrasam o site (0,01 s) | Prova manual da auditoria de segurança, 20/12/2026 (script fora do repositório) |
+| Arquivo servido como `image/webp` com `nosniff` | Prova manual em pilha Docker descartável, 20/12/2026: `curl -I /imagens/produtos/<chave>.webp` respondeu `Content-Type: image/webp` e `X-Content-Type-Options: nosniff` |
+| API sem root grava num volume antigo, vazio, criado pelo root | Prova manual em pilha Docker descartável, 20/12/2026: `id -u` deu 10001 e a gravação em `/srv/imagens` funcionou. Volume já com arquivos de root não foi testado |
+| Imagem antiga inválida não derruba o catálogo | `test_imagem_invalida_guardada_nao_derruba_o_catalogo` |
+
+Pico de memória no pior caso: cerca de 450 MB (WebP com transparência, 25 milhões de pixels), uma imagem por vez. Considerar ao escolher a VPS e definir `mem_limit` (Lote 3). A limpeza de imagens sem uso fica para o Lote 3 (ADR-008 §4).

@@ -36,7 +36,7 @@ _RETRY_AFTER: dict[str, Any] = {
 _INDISPONIVEL: dict[int | str, dict[str, Any]] = {
     503: {"model": Erro, "description": "Não foi possível confirmar o acesso (não é senha errada)"}
 }
-_MUITAS: dict[int | str, dict[str, Any]] = {
+RESPOSTA_MUITAS_TENTATIVAS: dict[int | str, dict[str, Any]] = {
     429: {"model": Erro, "description": "Muitas tentativas", "headers": _RETRY_AFTER}
 }
 
@@ -58,7 +58,7 @@ def _gravar_cookie(resposta: Response, token: str, seguro: bool) -> None:
     response_model=SessaoAdmin,
     responses={
         401: {"model": Erro, "description": "Mensagem única (não revela a conta)"},
-        **_MUITAS,
+        **RESPOSTA_MUITAS_TENTATIVAS,
         **_INDISPONIVEL,
     },
     summary="Entrar: define o cookie HttpOnly dogmania_sessao (Lote 1A)",
@@ -120,7 +120,7 @@ def sair(requisicao: Request, container: ContainerDep) -> Response:
 @rotas.post(
     "/senha/recuperacao",
     status_code=status.HTTP_202_ACCEPTED,
-    responses={**_MUITAS, **_INDISPONIVEL},
+    responses={**RESPOSTA_MUITAS_TENTATIVAS, **_INDISPONIVEL},
     summary="Pedir link de recuperação; resposta igual exista ou não a conta (Lote 1A)",
 )
 def pedir_recuperacao(

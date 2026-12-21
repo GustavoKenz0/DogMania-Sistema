@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Literal, Self
 
 from pydantic import SecretStr, field_validator, model_validator
@@ -30,6 +31,9 @@ class Configuracoes(BaseSettings):
     smtp_senha: SecretStr | None = None
     smtp_remetente: str = "Dogmania <nao-responda@localhost>"
 
+    # Onde guardar as imagens enviadas (ADR-008). Com banco e sem valor, o envio fica desligado.
+    diretorio_imagens: Path | None = None
+
     @field_validator(
         "database_url",
         "token_admin_desenvolvimento",
@@ -37,6 +41,7 @@ class Configuracoes(BaseSettings):
         "smtp_host",
         "smtp_usuario",
         "smtp_senha",
+        "diretorio_imagens",
         mode="before",
     )
     @classmethod

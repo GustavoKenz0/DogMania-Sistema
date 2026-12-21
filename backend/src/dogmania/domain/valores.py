@@ -7,7 +7,6 @@ import unicodedata
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from enum import StrEnum
-from typing import ClassVar
 from urllib.parse import urlsplit
 
 from dogmania.domain.erros import ValorInvalido
@@ -29,6 +28,27 @@ _CENTAVO = Decimal("0.01")
 _CHAVE_SEGURA = re.compile(r"^[a-z0-9][a-z0-9_\-]*(/[a-z0-9][a-z0-9_\-]*)*\.(webp|jpg|jpeg|png)$")
 
 
+def _problema_do_endereco(url: str) -> str | None:
+    """RN-14 e ADR-008 2.2: HTTPS completo, sem credenciais nem caracteres que o navegador
+    descarta ou troca (barra invertida, tab, quebra de linha)."""
+    if not url:
+        return "é obrigatória."
+    if len(url) > URL_IMAGEM_MAX:
+        return f"o endereço pode ter no máximo {URL_IMAGEM_MAX} caracteres."
+    if "\\" in url or any(unicodedata.category(c) == "Cc" for c in url):
+        return "o endereço tem caractere inválido."
+    try:
+        partes = urlsplit(url)
+        _ = partes.port  # porta que não é número levanta ValueError
+    except ValueError:
+        return "use um endereço HTTPS completo."
+    if partes.scheme != "https" or not partes.hostname or " " in partes.netloc:
+        return "use um endereço HTTPS completo."
+    if "@" in partes.netloc:
+        return "o endereço não pode ter usuário nem senha."
+    return None
+
+
 def _texto_aparado(texto: str | None) -> str:
     return (texto or "").strip()
 
@@ -36,6 +56,8 @@ def _texto_aparado(texto: str | None) -> str:
 def _validar_tamanho(campo: str, texto: str, minimo: int, maximo: int) -> None:
     if not texto:
         raise ValorInvalido(campo, "é obrigatório.")
+    if "\x00" in texto:  # o PostgreSQL não guarda
+        raise ValorInvalido(campo, "contém caractere inválido.")
     if len(texto) < minimo:
         raise ValorInvalido(campo, f"precisa ter pelo menos {minimo} caracteres.")
     if len(texto) > maximo:
@@ -172,27 +194,32 @@ class NomeSubcategoria:
 class ImagemProduto:
     """RN-14: endereço HTTPS completo **ou** arquivo já armazenado (chave). Nunca os dois.
 
-    O servidor nunca baixa a URL (ADR-001, contra SSRF); só valida o formato.
+    O servidor nunca baixa a URL (ADR-001, contra SSRF); só valida o formato. A escrita usa
+    ``por_url`` e ``armazenada``, que validam; a leitura do banco usa ``guardada``.
     """
 
     url: str | None
     chave: str | None
 
-    _ESQUEMA: ClassVar[str] = "https"
-
     @classmethod
     def por_url(cls, url: str) -> ImagemProduto:
         aparada = _texto_aparado(url)
-        if not aparada:
-            raise ValorInvalido("imagem", "é obrigatória.")
-        if len(aparada) > URL_IMAGEM_MAX:
-            raise ValorInvalido(
-                "imagem", f"o endereço pode ter no máximo {URL_IMAGEM_MAX} caracteres."
-            )
-        partes = urlsplit(aparada)
-        if partes.scheme != cls._ESQUEMA or not partes.hostname:
-            raise ValorInvalido("imagem", "use um endereço HTTPS completo.")
+        problema = _problema_do_endereco(aparada)
+        if problema:
+            raise ValorInvalido("imagem", problema)
         return cls(url=aparada, chave=None)
+
+    @classmethod
+    def guardada(cls, url: str | None, chave: str | None) -> ImagemProduto:
+        """Reconstrói o que está no banco sem validar: um registro antigo inválido não pode
+        derrubar a página inteira (ADR-008 2.1). Quem exibe confere ``valida``."""
+        return cls(url=url, chave=chave)
+
+    @property
+    def valida(self) -> bool:
+        if self.chave is not None:
+            return self.url is None and _CHAVE_SEGURA.fullmatch(self.chave) is not None
+        return _problema_do_endereco(self.url or "") is None
 
     @classmethod
     def armazenada(cls, chave: str) -> ImagemProduto:

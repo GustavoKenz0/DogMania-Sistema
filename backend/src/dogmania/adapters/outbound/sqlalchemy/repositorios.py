@@ -45,7 +45,7 @@ from dogmania.application.ports.outbound.repositorios import (
 from dogmania.domain.auditoria import RegistroAuditoria
 from dogmania.domain.categoria import Categoria
 from dogmania.domain.conta import ContaAdmin, EmailConta, Papel
-from dogmania.domain.erros import RegraVioladaError
+from dogmania.domain.erros import RegraVioladaError, ValorInvalido
 from dogmania.domain.produto import Produto
 from dogmania.domain.valores import NomeCategoria
 
@@ -91,6 +91,20 @@ def traduzir_violacao(erro: IntegrityError, exclusao: str | None = None) -> Exce
     if exclusao in _COM_PRODUTOS and restricao in _FKS_DE_PRODUTO:
         return RegraVioladaError(*_COM_PRODUTOS[exclusao])
     return erro
+
+
+_CAMPO_DA_FK = {
+    "fk_produtos_categoria_id": ("categoria_id", "não existe mais. Escolha outra."),
+    "fk_produtos_subcategoria_id": ("subcategoria_id", "não existe mais. Escolha outra."),
+}
+
+
+def traduzir_classificacao(erro: IntegrityError) -> Exception:
+    """Categoria ou subcategoria excluída entre a conferência e a gravação do produto: o erro é
+    do campo (422), não do serviço."""
+    restricao = getattr(getattr(erro.orig, "diag", None), "constraint_name", None)
+    campo = _CAMPO_DA_FK.get(restricao or "")
+    return ValorInvalido(*campo) if campo else erro
 
 
 class CategoriaRepositorySql(CategoriaRepositoryPort):
@@ -248,25 +262,42 @@ class ProdutoRepositorySql(ProdutoRepositoryPort):
         linha = self._c.execute(select(produtos).where(produtos.c.id == produto_id)).first()
         return m.produto_de(linha) if linha else None
 
+    def obter_para_edicao(self, produto_id: UUID) -> Produto | None:
+        # FOR NO KEY UPDATE: trava outras edições sem travar as checagens de chave estrangeira.
+        linha = self._c.execute(
+            select(produtos).where(produtos.c.id == produto_id).with_for_update(key_share=True)
+        ).first()
+        return m.produto_de(linha) if linha else None
+
     def obter_por_chave_idempotencia(self, chave: UUID) -> Produto | None:
         linha = self._c.execute(
             select(produtos).where(produtos.c.chave_idempotencia == chave)
         ).first()
         return m.produto_de(linha) if linha else None
 
-    def adicionar(self, produto: Produto, chave_idempotencia: UUID | None = None) -> None:
-        self._c.execute(
-            insert(produtos).values(
-                **m.produto_para_linha(produto), chave_idempotencia=chave_idempotencia
-            )
+    def adicionar(self, produto: Produto, chave_idempotencia: UUID | None = None) -> bool:
+        """Com a chave em uso por outra transação, espera ela terminar: se confirmou, não
+        insere; se desfez, insere (ADR-008 2.3)."""
+        comando = (
+            pg_insert(produtos)
+            .values(**m.produto_para_linha(produto), chave_idempotencia=chave_idempotencia)
+            .on_conflict_do_nothing(index_elements=[produtos.c.chave_idempotencia])
+            .returning(produtos.c.id)
         )
+        try:
+            return self._c.execute(comando).first() is not None
+        except IntegrityError as erro:
+            raise traduzir_classificacao(erro) from erro
 
     def salvar(self, produto: Produto) -> None:
-        self._c.execute(
-            update(produtos)
-            .where(produtos.c.id == produto.id)
-            .values(**m.produto_para_linha(produto))
-        )
+        try:
+            self._c.execute(
+                update(produtos)
+                .where(produtos.c.id == produto.id)
+                .values(**m.produto_para_linha(produto))
+            )
+        except IntegrityError as erro:
+            raise traduzir_classificacao(erro) from erro
 
     def remover(self, produto_id: UUID) -> None:
         self._c.execute(delete(produtos).where(produtos.c.id == produto_id))

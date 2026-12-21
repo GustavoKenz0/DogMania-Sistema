@@ -27,6 +27,7 @@ from dogmania.application.ports.inbound.catalogo import (
 from dogmania.application.ports.outbound.consultas import CatalogoPublicoPort, FiltroCatalogo
 from dogmania.application.ports.outbound.paginacao import PedidoPagina
 from dogmania.application.ports.outbound.unidade_de_trabalho import UnitOfWorkPort
+from dogmania.application.use_cases.comum import endereco_da_imagem
 from dogmania.domain.categoria import Categoria
 from dogmania.domain.classificacao import (
     subcategorias_equivalentes,
@@ -79,7 +80,9 @@ class _Vitrine:
             if produto.subcategoria_id is not None
             else None
         )
-        imagem = produto.imagem
+        imagem_url = endereco_da_imagem(produto.imagem, self._url_imagem)
+        if not imagem_url:
+            log.warning("catálogo: produto %s com imagem inválida, exibido sem foto", produto.id)
         return ProdutoPublico(
             id=produto.id,
             nome=produto.nome.valor,
@@ -88,7 +91,7 @@ class _Vitrine:
             categoria=Referencia(categoria.id, categoria.nome.valor),
             subcategoria=Referencia(sub.id, sub.nome.valor) if sub else None,
             selo=produto.selo.valor if produto.selo else None,
-            imagem_url=imagem.url if imagem.url else self._url_imagem(imagem.chave or ""),
+            imagem_url=imagem_url,
         )
 
     def _publicos(

@@ -642,6 +642,13 @@
   transition: transform 500ms ease;
 }
 
+.cartao-destaque__imagem--falha {
+  display: grid;
+  place-items: center;
+  color: var(--cor-texto-suave);
+  font-size: var(--tamanho-pequeno);
+}
+
 .cartao-destaque:hover .cartao-destaque__imagem {
   transform: scale(1.05);
 }

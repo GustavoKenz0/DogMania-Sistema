@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import logging
 import math
+from collections.abc import Iterable, Mapping
+from typing import Any
 
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -11,14 +13,21 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from dogmania.adapters.inbound.http.esquemas import Erro, ErroCampo
+from dogmania.adapters.inbound.http.mensagens import mensagem_de
 from dogmania.application.erros import (
+    ArquivoGrande,
     CatalogoIndisponivel,
     CredenciaisInvalidas,
     LinkInvalido,
     MuitasTentativas,
     ServicoIndisponivel,
 )
-from dogmania.domain.erros import ItemNaoEncontrado, RegraVioladaError, ValorInvalido
+from dogmania.domain.erros import (
+    DadosInvalidos,
+    ItemNaoEncontrado,
+    RegraVioladaError,
+    ValorInvalido,
+)
 
 log = logging.getLogger("dogmania.http")
 
@@ -64,9 +73,23 @@ MENSAGEM_CATALOGO_INDISPONIVEL = (
 )
 
 
-def _campo(local: tuple[object, ...]) -> str:
-    partes = [str(p) for p in local if p not in ("body", "query", "path", "header", "cookie")]
+def _campo(erro: Mapping[str, Any]) -> str:
+    if erro.get("type") == "json_invalid":  # aqui ``loc`` traz a posição no texto, não um campo
+        return "corpo"
+    fora = ("body", "query", "path", "header", "cookie")
+    partes = [str(p) for p in erro.get("loc", ()) if p not in fora]
     return ".".join(partes) or "corpo"
+
+
+def _dados_invalidos(erros: Iterable[ValorInvalido]) -> JSONResponse:
+    return _resposta(
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        Erro(
+            codigo="dados_invalidos",
+            mensagem="Confira os campos destacados.",
+            campos=[ErroCampo(campo=e.campo, mensagem=e.mensagem) for e in erros],
+        ),
+    )
 
 
 def registrar_tratadores(app: FastAPI) -> None:
@@ -126,8 +149,9 @@ def registrar_tratadores(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def _validacao(_: Request, erro: RequestValidationError) -> JSONResponse:
         campos = [
-            ErroCampo(campo=_campo(tuple(e.get("loc", ()))), mensagem=str(e.get("msg", "")))
+            ErroCampo(campo=campo, mensagem=mensagem_de(e, campo))
             for e in erro.errors()
+            for campo in [_campo(e)]
         ]
         return _resposta(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -136,12 +160,19 @@ def registrar_tratadores(app: FastAPI) -> None:
 
     @app.exception_handler(ValorInvalido)
     async def _valor(_: Request, erro: ValorInvalido) -> JSONResponse:
+        return _dados_invalidos([erro])
+
+    @app.exception_handler(DadosInvalidos)
+    async def _varios_valores(_: Request, erro: DadosInvalidos) -> JSONResponse:
+        return _dados_invalidos(erro.erros)
+
+    @app.exception_handler(ArquivoGrande)
+    async def _arquivo_grande(_: Request, __: ArquivoGrande) -> JSONResponse:
         return _resposta(
-            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            status.HTTP_413_CONTENT_TOO_LARGE,
             Erro(
-                codigo="dados_invalidos",
-                mensagem="Confira os campos destacados.",
-                campos=[ErroCampo(campo=erro.campo, mensagem=erro.mensagem)],
+                codigo="arquivo_grande",
+                mensagem="O arquivo passa de 5 MB. Escolha uma imagem menor.",
             ),
         )
 

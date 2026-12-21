@@ -52,11 +52,6 @@ def subcategoria_para_linha(sub: Subcategoria) -> dict[str, Any]:
 
 
 def produto_de(linha: Row[Any]) -> Produto:
-    imagem = (
-        ImagemProduto.por_url(linha.imagem_url)
-        if linha.imagem_url
-        else ImagemProduto.armazenada(linha.imagem_chave)
-    )
     return Produto(
         id=linha.id,
         nome=NomeProduto(linha.nome),
@@ -66,7 +61,7 @@ def produto_de(linha: Row[Any]) -> Produto:
         subcategoria_id=linha.subcategoria_id,
         subcategoria_legada=linha.subcategoria_legada,
         selo=Selo.opcional(linha.selo),
-        imagem=imagem,
+        imagem=ImagemProduto.guardada(linha.imagem_url, linha.imagem_chave),
         disponibilidade=Disponibilidade(linha.disponibilidade),
         criado_em=linha.criado_em,
         atualizado_em=linha.atualizado_em,

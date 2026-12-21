@@ -16,10 +16,13 @@ from dogmania.adapters.inbound.http.dependencias import (
 from dogmania.adapters.inbound.http.esquemas import (
     CategoriaAdmin,
     CategoriaEntrada,
+    CategoriaRef,
     DisponibilidadeEntrada,
     Erro,
     FiltroDisponibilidade,
     ImagemEnviada,
+    ImagemPorArquivo,
+    ImagemPorUrl,
     PaginaAuditoria,
     PaginaProdutosAdmin,
     PainelAlertas,
@@ -28,7 +31,14 @@ from dogmania.adapters.inbound.http.esquemas import (
     SubcategoriaAdmin,
     SubcategoriaEntrada,
 )
+from dogmania.adapters.inbound.http.rotas.sessao import RESPOSTA_MUITAS_TENTATIVAS
 from dogmania.application.ports.inbound.categorias import CategoriaVista, SubcategoriaVista
+from dogmania.application.ports.inbound.produtos import (
+    TAMANHO_MAXIMO_IMAGEM,
+    EntradaImagem,
+    EntradaProduto,
+    ProdutoVista,
+)
 from dogmania.application.ports.outbound.paginacao import (
     TAMANHO_PAGINA_MAXIMO,
     TAMANHO_PAGINA_PADRAO,
@@ -53,6 +63,47 @@ Tamanho = Annotated[int, Query(ge=1, le=TAMANHO_PAGINA_MAXIMO)]
 
 
 # ---------- produtos: F08 e F11/F12 (Lote 2A), F09/F10/F13 (Lote 2B) ----------
+
+
+def _entrada_produto(entrada: ProdutoEntrada) -> EntradaProduto:
+    imagem = entrada.imagem
+    return EntradaProduto(
+        nome=entrada.nome,
+        descricao=entrada.descricao,
+        preco=entrada.preco,
+        categoria_id=entrada.categoria_id,
+        subcategoria_id=entrada.subcategoria_id,
+        selo=entrada.selo,
+        imagem=(
+            EntradaImagem(url=imagem.url)
+            if isinstance(imagem, ImagemPorUrl)
+            else EntradaImagem(chave=imagem.chave)
+        ),
+        disponibilidade=entrada.disponibilidade,
+    )
+
+
+def _produto_admin(vista: ProdutoVista) -> ProdutoAdmin:
+    sub = vista.subcategoria
+    return ProdutoAdmin(
+        id=vista.id,
+        nome=vista.nome,
+        descricao=vista.descricao,
+        preco=vista.preco,
+        categoria=CategoriaRef(id=vista.categoria.id, nome=vista.categoria.nome),
+        subcategoria=CategoriaRef(id=sub.id, nome=sub.nome) if sub else None,
+        subcategoria_legada=vista.subcategoria_legada,
+        selo=vista.selo,
+        imagem=(
+            ImagemPorArquivo(tipo="arquivo", chave=vista.imagem.chave)
+            if vista.imagem.chave is not None
+            else ImagemPorUrl(tipo="url", url=vista.imagem.url or "")
+        ),
+        imagem_url=vista.imagem_url,
+        disponibilidade=vista.disponibilidade,
+        criado_em=vista.criado_em,
+        atualizado_em=vista.atualizado_em,
+    )
 
 
 @rotas.get(
@@ -85,8 +136,12 @@ def listar_produtos(
 def cadastrar_produto(
     entrada: ProdutoEntrada,
     idempotency_key: Annotated[UUID, Header(alias="Idempotency-Key")],
+    container: ContainerDep,
+    admin: AdminDep,
 ) -> ProdutoAdmin:
-    raise nao_implementado("2B")
+    return _produto_admin(
+        container.gerir_produtos.cadastrar(admin, idempotency_key, _entrada_produto(entrada))
+    )
 
 
 @rotas.get(
@@ -96,8 +151,8 @@ def cadastrar_produto(
     tags=["admin-produtos"],
     summary="Dados atuais para edição (F10 · Lote 2B)",
 )
-def obter_produto_admin(produto_id: UUID) -> ProdutoAdmin:
-    raise nao_implementado("2B")
+def obter_produto_admin(produto_id: UUID, container: ContainerDep) -> ProdutoAdmin:
+    return _produto_admin(container.gerir_produtos.obter(produto_id))
 
 
 @rotas.put(
@@ -108,8 +163,12 @@ def obter_produto_admin(produto_id: UUID) -> ProdutoAdmin:
     tags=["admin-produtos"],
     summary="Editar produto; subcategoria legada é preservada (F10 · Lote 2B)",
 )
-def editar_produto(produto_id: UUID, entrada: ProdutoEntrada) -> ProdutoAdmin:
-    raise nao_implementado("2B")
+def editar_produto(
+    produto_id: UUID, entrada: ProdutoEntrada, container: ContainerDep, admin: AdminDep
+) -> ProdutoAdmin:
+    return _produto_admin(
+        container.gerir_produtos.editar(admin, produto_id, _entrada_produto(entrada))
+    )
 
 
 @rotas.put(
@@ -142,11 +201,17 @@ def excluir_produto(produto_id: UUID) -> None:
     status_code=status.HTTP_201_CREATED,
     dependencies=[EscritaAdmin],
     tags=["admin-produtos"],
-    responses={413: {"model": Erro, "description": "Arquivo acima de 5 MB"}},
+    responses={
+        413: {"model": Erro, "description": "Arquivo acima de 5 MB"},
+        **RESPOSTA_MUITAS_TENTATIVAS,
+    },
     summary="Envio de JPG/PNG/WebP até 5 MB, regravado em WebP (F13 · Lote 2B)",
 )
-def enviar_imagem(arquivo: UploadFile) -> ImagemEnviada:
-    raise nao_implementado("2B")
+def enviar_imagem(arquivo: UploadFile, container: ContainerDep, admin: AdminDep) -> ImagemEnviada:
+    # Um byte além do limite basta para saber que passou, sem ler o resto.
+    conteudo = arquivo.file.read(TAMANHO_MAXIMO_IMAGEM + 1)
+    guardada = container.enviar_imagem.executar(admin, conteudo)
+    return ImagemEnviada(chave=guardada.chave, url=guardada.url)
 
 
 # ---------- categorias: F03 (Lote 1C · ADR-005) ----------

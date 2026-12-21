@@ -19,7 +19,9 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && python -m pip uninstall -y pip \
     && rm -rf /usr/local/lib/python3.13/ensurepip \
-    && useradd --system --uid 10001 --no-create-home dogmania
+    && useradd --system --uid 10001 --no-create-home dogmania \
+    && install -d -o dogmania /srv/imagens
+# O volume de imagens herda este dono ao ser criado: a API grava sem root (ADR-008).
 COPY --from=build /opt/venv /opt/venv
 
 USER dogmania

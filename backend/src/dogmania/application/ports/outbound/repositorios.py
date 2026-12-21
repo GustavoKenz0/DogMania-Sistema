@@ -51,11 +51,16 @@ class ProdutoRepositoryPort(ABC):
     def obter(self, produto_id: UUID) -> Produto | None: ...
 
     @abstractmethod
+    def obter_para_edicao(self, produto_id: UUID) -> Produto | None:
+        """Lê e trava o produto até o fim da transação (RN-45, ADR-008 2.4)."""
+
+    @abstractmethod
     def obter_por_chave_idempotencia(self, chave: UUID) -> Produto | None:
         """RNF-21: o mesmo envio do formulário não cria dois produtos."""
 
     @abstractmethod
-    def adicionar(self, produto: Produto, chave_idempotencia: UUID | None = None) -> None: ...
+    def adicionar(self, produto: Produto, chave_idempotencia: UUID | None = None) -> bool:
+        """``False`` se a chave já criou um produto: nada foi gravado (RNF-21, ADR-008 2.3)."""
 
     @abstractmethod
     def salvar(self, produto: Produto) -> None: ...

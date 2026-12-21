@@ -1,0 +1,243 @@
+"""Cadastro, edição e imagem de produto (F09, F10, F13 · Lote 2B). Decisões: ADR-008.
+
+Regras: RN-04 a RN-16, RN-38 (auditoria na mesma transação), RN-45 (vale a última gravação),
+RNF-14 (limite de envios) e RNF-21 (envio repetido não duplica).
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable
+from datetime import timedelta
+from typing import Any
+from uuid import UUID
+
+from dogmania.application.erros import ArquivoGrande
+from dogmania.application.ports.inbound.catalogo import Referencia
+from dogmania.application.ports.inbound.produtos import (
+    TAMANHO_MAXIMO_IMAGEM,
+    EntradaImagem,
+    EntradaProduto,
+    EnviarImagemPort,
+    GerirProdutosPort,
+    ImagemGuardada,
+    ProdutoVista,
+)
+from dogmania.application.ports.outbound.acesso import JanelaLimite, LimitadorTentativasPort
+from dogmania.application.ports.outbound.relogio import RelogioPort
+from dogmania.application.ports.outbound.servicos import (
+    ArmazenamentoImagemPort,
+    FormatoImagem,
+    ProcessadorImagemPort,
+)
+from dogmania.application.ports.outbound.unidade_de_trabalho import UnitOfWorkPort
+from dogmania.application.use_cases.comum import (
+    barrar_se_excedeu,
+    endereco_da_imagem,
+    infraestrutura,
+)
+from dogmania.domain.auditoria import AcaoAuditoria, RegistroAuditoria, TipoItemAuditoria
+from dogmania.domain.categoria import Categoria
+from dogmania.domain.conta import AdminAutenticado
+from dogmania.domain.erros import DadosInvalidos, ItemNaoEncontrado, ValorInvalido
+from dogmania.domain.produto import DadosProduto, Produto
+from dogmania.domain.valores import Descricao, ImagemProduto, NomeProduto, Preco, Selo
+
+log = logging.getLogger(__name__)
+
+UowFactory = Callable[[], UnitOfWorkPort]
+
+LIMITE_ENVIOS_IMAGEM = JanelaLimite(limite=60, janela=timedelta(minutes=10))  # ADR-008 2.5
+
+
+class _Coletor:
+    """Junta os erros de todos os campos, para a tela mostrar cada um no seu lugar."""
+
+    def __init__(self) -> None:
+        self.erros: list[ValorInvalido] = []
+
+    def tentar[T](self, montar: Callable[[], T]) -> T | None:
+        try:
+            return montar()
+        except ValorInvalido as erro:
+            self.erros.append(erro)
+            return None
+
+
+class GerirProdutos(GerirProdutosPort):
+    def __init__(
+        self, uow_factory: UowFactory, imagens: ArmazenamentoImagemPort, relogio: RelogioPort
+    ) -> None:
+        self._uow = uow_factory
+        self._imagens = imagens
+        self._relogio = relogio
+
+    # ---------- apoio ----------
+
+    def _imagem(self, entrada: EntradaImagem, atual: ImagemProduto | None) -> ImagemProduto:
+        if entrada.chave is None:
+            return ImagemProduto.por_url(entrada.url or "")
+        imagem = ImagemProduto.armazenada(entrada.chave)
+        # A foto que o produto já tem não é conferida de novo: com o volume fora do ar, as outras
+        # edições continuam possíveis (ADR-008 2.8).
+        if imagem != atual and not self._imagens.existe(entrada.chave):
+            raise ValorInvalido("imagem", "o arquivo enviado não existe mais. Envie de novo.")
+        return imagem
+
+    @staticmethod
+    def _categoria(uow: UnitOfWorkPort, categoria_id: UUID) -> Categoria:
+        categoria = uow.categorias.obter(categoria_id)
+        if categoria is None:
+            raise ValorInvalido("categoria_id", "não existe mais. Escolha outra.")
+        return categoria
+
+    def _dados(
+        self,
+        uow: UnitOfWorkPort,
+        entrada: EntradaProduto,
+        imagem_atual: ImagemProduto | None = None,
+    ) -> DadosProduto:
+        coletor = _Coletor()
+        nome = coletor.tentar(lambda: NomeProduto(entrada.nome))
+        descricao = coletor.tentar(lambda: Descricao(entrada.descricao))
+        preco = coletor.tentar(lambda: Preco(entrada.preco))
+        selo = coletor.tentar(lambda: Selo.opcional(entrada.selo))
+        imagem = coletor.tentar(lambda: self._imagem(entrada.imagem, imagem_atual))
+        categoria = coletor.tentar(lambda: self._categoria(uow, entrada.categoria_id))
+        if categoria is not None:
+            coletor.tentar(lambda: categoria.exigir_opcao(entrada.subcategoria_id))
+        if (
+            coletor.erros
+            or nome is None
+            or descricao is None
+            or preco is None
+            or imagem is None
+            or categoria is None
+        ):
+            raise DadosInvalidos(coletor.erros)
+        return DadosProduto(
+            nome=nome,
+            descricao=descricao,
+            preco=preco,
+            categoria=categoria,
+            subcategoria_id=entrada.subcategoria_id,
+            selo=selo,
+            imagem=imagem,
+        )
+
+    def _vista(self, uow: UnitOfWorkPort, produto: Produto) -> ProdutoVista:
+        categoria = uow.categorias.obter(produto.categoria_id)
+        if categoria is None:  # a FK impede
+            raise RuntimeError("produto sem categoria")
+        sub = categoria.subcategoria(produto.subcategoria_id) if produto.subcategoria_id else None
+        return ProdutoVista(
+            id=produto.id,
+            nome=produto.nome.valor,
+            descricao=produto.descricao.valor,
+            preco=str(produto.preco),
+            categoria=Referencia(categoria.id, categoria.nome.valor),
+            subcategoria=Referencia(sub.id, sub.nome.valor) if sub else None,
+            subcategoria_legada=produto.subcategoria_legada,
+            selo=produto.selo.valor if produto.selo else None,
+            imagem=EntradaImagem(url=produto.imagem.url, chave=produto.imagem.chave),
+            imagem_url=endereco_da_imagem(produto.imagem, self._imagens.url_publica),
+            disponibilidade=produto.disponibilidade,
+            criado_em=produto.criado_em,
+            atualizado_em=produto.atualizado_em,
+        )
+
+    @staticmethod
+    def _auditar(
+        uow: UnitOfWorkPort,
+        admin: AdminAutenticado,
+        acao: AcaoAuditoria,
+        produto: Produto,
+        antes: dict[str, Any] | None,
+    ) -> None:
+        uow.auditoria.registrar(
+            RegistroAuditoria.de(
+                admin,
+                acao,
+                TipoItemAuditoria.PRODUTO,
+                item_id=produto.id,
+                item_nome=produto.nome.valor,
+                agora=produto.atualizado_em,
+                antes=antes,
+                depois=produto.instantaneo(),
+            )
+        )
+
+    # ---------- casos de uso ----------
+
+    def obter(self, produto_id: UUID) -> ProdutoVista:
+        with infraestrutura("consultar produto"), self._uow() as uow:
+            produto = uow.produtos.obter(produto_id)
+            if produto is None:
+                raise ItemNaoEncontrado("produto")
+            return self._vista(uow, produto)
+
+    def cadastrar(
+        self, admin: AdminAutenticado, chave_idempotencia: UUID, entrada: EntradaProduto
+    ) -> ProdutoVista:
+        with infraestrutura("cadastrar produto"), self._uow() as uow:
+            ja_criado = uow.produtos.obter_por_chave_idempotencia(chave_idempotencia)
+            if ja_criado is not None:
+                return self._vista(uow, ja_criado)
+            produto = Produto.novo(
+                self._dados(uow, entrada), self._relogio.agora(), entrada.disponibilidade
+            )
+            if not uow.produtos.adicionar(produto, chave_idempotencia):
+                # Outro envio com a mesma chave confirmou primeiro (ADR-008 2.3).
+                ja_criado = uow.produtos.obter_por_chave_idempotencia(chave_idempotencia)
+                if ja_criado is None:
+                    raise RuntimeError("produto da chave de idempotência sumiu")
+                return self._vista(uow, ja_criado)
+            self._auditar(uow, admin, AcaoAuditoria.CRIACAO, produto, antes=None)
+            vista = self._vista(uow, produto)
+            uow.commit()
+            return vista
+
+    def editar(
+        self, admin: AdminAutenticado, produto_id: UUID, entrada: EntradaProduto
+    ) -> ProdutoVista:
+        with infraestrutura("editar produto"), self._uow() as uow:
+            # Trava antes de ler: o "antes" da auditoria é o estado que esta gravação substitui.
+            produto = uow.produtos.obter_para_edicao(produto_id)
+            if produto is None:
+                raise ItemNaoEncontrado("produto")
+            antes = produto.instantaneo()
+            dados = self._dados(uow, entrada, imagem_atual=produto.imagem)
+            produto.editar(dados, entrada.disponibilidade, self._relogio.agora())
+            uow.produtos.salvar(produto)
+            self._auditar(uow, admin, AcaoAuditoria.EDICAO, produto, antes)
+            vista = self._vista(uow, produto)
+            uow.commit()
+            return vista
+
+
+class EnviarImagem(EnviarImagemPort):
+    def __init__(
+        self,
+        processador: ProcessadorImagemPort,
+        imagens: ArmazenamentoImagemPort,
+        limitador: LimitadorTentativasPort,
+        relogio: RelogioPort,
+    ) -> None:
+        self._processador = processador
+        self._imagens = imagens
+        self._limitador = limitador
+        self._relogio = relogio
+
+    def executar(self, admin: AdminAutenticado, conteudo: bytes) -> ImagemGuardada:
+        chave_limite = f"imagem:conta:{admin.conta_id}"
+        barrar_se_excedeu(self._limitador, chave_limite, LIMITE_ENVIOS_IMAGEM, self._relogio)
+        self._limitador.registrar(chave_limite, LIMITE_ENVIOS_IMAGEM, self._relogio.agora())
+        if len(conteudo) > TAMANHO_MAXIMO_IMAGEM:
+            raise ArquivoGrande
+        if not conteudo:
+            raise ValorInvalido("arquivo", "o arquivo está vazio.")
+        with infraestrutura("enviar imagem"):
+            webp = self._processador.regravar(conteudo)
+            chave = self._imagens.salvar(webp, FormatoImagem.WEBP)
+        log.info("imagem guardada: conta=%s chave=%s", admin.conta_id, chave)
+        return ImagemGuardada(chave=chave, url=self._imagens.url_publica(chave))

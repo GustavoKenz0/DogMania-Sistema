@@ -8,7 +8,6 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from dogmania.domain.categoria import Categoria
-from dogmania.domain.erros import ValorInvalido
 from dogmania.domain.valores import (
     Descricao,
     Disponibilidade,
@@ -33,10 +32,7 @@ class DadosProduto:
 
     def validar_classificacao(self) -> None:
         """RN-11: subcategoria nova precisa ser uma opção da categoria escolhida."""
-        if self.subcategoria_id is not None and not self.categoria.possui_subcategoria(
-            self.subcategoria_id
-        ):
-            raise ValorInvalido("subcategoria_id", "não pertence à categoria escolhida.")
+        self.categoria.exigir_opcao(self.subcategoria_id)
 
 
 @dataclass(slots=True)
@@ -81,6 +77,24 @@ class Produto:
     @property
     def esta_a_venda(self) -> bool:
         return self.disponibilidade is Disponibilidade.A_VENDA
+
+    def editar(
+        self, dados: DadosProduto, disponibilidade: Disponibilidade, agora: datetime
+    ) -> None:
+        """Substitui os dados (RF-ADM-07). RN-11: a subcategoria antiga fica até o admin escolher
+        outra ou trocar a categoria."""
+        dados.validar_classificacao()
+        if dados.subcategoria_id is not None or dados.categoria.id != self.categoria_id:
+            self.subcategoria_legada = None
+        self.nome = dados.nome
+        self.descricao = dados.descricao
+        self.preco = dados.preco
+        self.categoria_id = dados.categoria.id
+        self.subcategoria_id = dados.subcategoria_id
+        self.selo = dados.selo
+        self.imagem = dados.imagem
+        self.disponibilidade = disponibilidade
+        self.atualizado_em = agora
 
     def alterar_disponibilidade(self, disponibilidade: Disponibilidade, agora: datetime) -> None:
         """RN-19/RN-20: Sem estoque esconde do público sem apagar; À venda reexibe."""

@@ -10,7 +10,8 @@ interface Props {
 /** Imagem do produto; se o endereço falhar, mostra um aviso e a tela continua utilizável (F05). */
 export function ImagemProduto({ src, alt, className = "", prioridade = false }: Props) {
   const [falhou, setFalhou] = useState(false);
-  if (falhou) {
+  // Endereço vazio: a loja guardou uma imagem inválida (ADR-008).
+  if (falhou || !src) {
     return (
       // Aviso visual; o nome do produto já identifica o item para o leitor de tela.
       <div className={`imagem-produto imagem-produto--falha ${className}`} aria-hidden="true">

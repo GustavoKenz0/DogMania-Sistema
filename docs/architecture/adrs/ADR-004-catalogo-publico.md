@@ -97,5 +97,5 @@ Consequência: o adaptador SQL **não lê a tabela de ligações** e não é afe
 ## 5. Consequências
 
 - O F04 fica completo, com a ordenação escolhida pelo visitante.
-- O Lote 2B só troca `url_imagem_armazenada`.
+- O Lote 2B trocou `url_imagem_armazenada` por `ArmazenamentoImagemPort.url_publica` (ADR-008).
 - A integração SQL (`tests/integration/test_catalogo_sql.py`) só roda no CI com Postgres. Localmente há um teste de caixa branca do SQL gerado (`tests/unit/test_catalogo_sql_compilado.py`).

@@ -82,6 +82,8 @@ export function desfechoDoEnvio(erro: unknown): DesfechoEnvioImagem {
     return { tipo: "erro", mensagem: erro.campos[0]?.mensagem ?? erro.message };
   }
   if (erro.tipo === "proibido") return { tipo: "erro", mensagem: MENSAGEM_CSRF };
+  // RNF-14: o limite de envios é temporário, e a mensagem do servidor diz para aguardar.
+  if (erro.tipo === "muitas_tentativas") return { tipo: "erro", mensagem: erro.message };
   if (erro.tipo === "indisponivel" || erro.status === 501) {
     return { tipo: "erro", mensagem: MENSAGEM_SEM_ARMAZENAMENTO };
   }

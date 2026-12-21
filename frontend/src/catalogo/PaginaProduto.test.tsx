@@ -69,6 +69,17 @@ describe("cartão do produto (RN-27, RN-32)", () => {
     expect(screen.queryByRole("link", { name: /WhatsApp/ })).not.toBeInTheDocument();
   });
 
+  it("imagem inválida na loja (endereço vazio) mostra o aviso sem pedir nada (ADR-008)", () => {
+    render(
+      <MemoryRouter>
+        <CartaoProduto produto={{ ...produto(3), imagem_url: "" }} loja={LOJA} />
+      </MemoryRouter>,
+      { wrapper: ProvedorLoja },
+    );
+    expect(screen.queryByRole("img", { name: "Produto 3" })).not.toBeInTheDocument();
+    expect(screen.getByText("Imagem indisponível")).toBeInTheDocument();
+  });
+
   it("imagem que falha mostra aviso e o cartão continua utilizável", () => {
     render(
       <MemoryRouter>

@@ -17,6 +17,10 @@ class MuitasTentativas(Exception):
         self.espera = espera
 
 
+class ArquivoGrande(Exception):
+    """Imagem acima de 5 MB (RN-14). Vira 413."""
+
+
 class LinkInvalido(Exception):
     """Link de recuperação inexistente, já usado, vencido ou de conta inativa."""
 

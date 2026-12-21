@@ -115,7 +115,9 @@ class ProdutoResumo(Dto):
     categoria: CategoriaRef
     subcategoria: CategoriaRef | None
     selo: str | None
-    imagem_url: str
+    imagem_url: str = Field(
+        description="Vazio quando a imagem guardada é inválida: exibir sem foto (ADR-008)."
+    )
 
 
 class ProdutoDetalhe(ProdutoResumo):

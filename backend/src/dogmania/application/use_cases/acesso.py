@@ -34,6 +34,7 @@ from dogmania.application.ports.outbound.servicos import (
 )
 from dogmania.application.ports.outbound.unidade_de_trabalho import UnitOfWorkPort
 from dogmania.application.tokens import gerar_token, hash_token
+from dogmania.application.use_cases.comum import barrar_se_excedeu
 from dogmania.domain.conta import (
     DURACAO_SESSAO,
     ContaAdmin,
@@ -84,14 +85,6 @@ def _email_ou_none(texto: str) -> EmailConta | None:
         return None
 
 
-def _barrar_se_excedeu(
-    limitador: LimitadorTentativasPort, chave: str, regra: JanelaLimite, relogio: RelogioPort
-) -> None:
-    espera = limitador.espera(chave, regra, relogio.agora())
-    if espera is not None:
-        raise MuitasTentativas(espera)
-
-
 class Entrar(EntrarPort):
     def __init__(
         self,
@@ -116,12 +109,12 @@ class Entrar(EntrarPort):
 
     def executar(self, email: str, senha: str, origem: str) -> SessaoIniciada:
         chave_ip = f"login:ip:{origem}"
-        _barrar_se_excedeu(self._limitador, chave_ip, LIMITE_LOGIN_IP, self._relogio)
+        barrar_se_excedeu(self._limitador, chave_ip, LIMITE_LOGIN_IP, self._relogio)
         self._limitador.registrar(chave_ip, LIMITE_LOGIN_IP, self._relogio.agora())
 
         endereco = _email_ou_none(email)
         chave_email = f"login:email:{endereco.valor if endereco else email.strip().lower()}"
-        _barrar_se_excedeu(self._limitador, chave_email, LIMITE_LOGIN_EMAIL, self._relogio)
+        barrar_se_excedeu(self._limitador, chave_email, LIMITE_LOGIN_EMAIL, self._relogio)
 
         with _infraestrutura("login"):
             conta = self._autenticar(endereco, senha)
@@ -166,7 +159,7 @@ class PedirRecuperacaoSenha(PedirRecuperacaoSenhaPort):
 
     def executar(self, email: str, origem: str) -> None:
         chave_ip = f"recuperacao:ip:{origem}"
-        _barrar_se_excedeu(self._limitador, chave_ip, LIMITE_RECUPERACAO_IP, self._relogio)
+        barrar_se_excedeu(self._limitador, chave_ip, LIMITE_RECUPERACAO_IP, self._relogio)
         self._limitador.registrar(chave_ip, LIMITE_RECUPERACAO_IP, self._relogio.agora())
 
         endereco = _email_ou_none(email)

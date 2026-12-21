@@ -102,14 +102,20 @@ class ProdutoRepositoryEmMemoria(ProdutoRepositoryPort):
         self._banco.verificar_disponivel()
         return self._banco.produtos.get(produto_id)
 
+    def obter_para_edicao(self, produto_id: UUID) -> Produto | None:
+        return self.obter(produto_id)
+
     def obter_por_chave_idempotencia(self, chave: UUID) -> Produto | None:
         produto_id = self._banco.chaves_idempotencia.get(chave)
         return self.obter(produto_id) if produto_id else None
 
-    def adicionar(self, produto: Produto, chave_idempotencia: UUID | None = None) -> None:
-        self._banco.produtos[produto.id] = produto
+    def adicionar(self, produto: Produto, chave_idempotencia: UUID | None = None) -> bool:
         if chave_idempotencia is not None:
+            if chave_idempotencia in self._banco.chaves_idempotencia:
+                return False
             self._banco.chaves_idempotencia[chave_idempotencia] = produto.id
+        self._banco.produtos[produto.id] = produto
+        return True
 
     def salvar(self, produto: Produto) -> None:
         self._banco.produtos[produto.id] = produto

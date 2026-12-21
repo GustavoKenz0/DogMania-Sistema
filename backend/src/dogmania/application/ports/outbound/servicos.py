@@ -23,10 +23,23 @@ class ArmazenamentoImagemPort(ABC):
         """Devolve a chave relativa (ex.: ``produtos/<uuid>.webp``)."""
 
     @abstractmethod
+    def existe(self, chave: str) -> bool:
+        """Chave malformada ou sem arquivo: ``False``."""
+
+    @abstractmethod
     def remover(self, chave: str) -> None: ...
 
     @abstractmethod
     def url_publica(self, chave: str) -> str: ...
+
+
+class ProcessadorImagemPort(ABC):
+    """Confere o arquivo pelo conteúdo e o regrava (RN-14, ADR-008 2.5)."""
+
+    @abstractmethod
+    def regravar(self, conteudo: bytes) -> bytes:
+        """Devolve um WebP novo, sem metadados. Levanta ``ValorInvalido("arquivo", ...)`` se o
+        conteúdo não for JPG, PNG ou WebP válido."""
 
 
 @dataclass(frozen=True, slots=True)

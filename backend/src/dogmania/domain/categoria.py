@@ -99,6 +99,11 @@ class Categoria:
         self.subcategorias.remove(subcategoria)
         return subcategoria
 
+    def exigir_opcao(self, subcategoria_id: UUID | None) -> None:
+        """RN-11: subcategoria escolhida precisa ser uma opção desta categoria."""
+        if subcategoria_id is not None and not self.possui_subcategoria(subcategoria_id):
+            raise ValorInvalido("subcategoria_id", "não pertence à categoria escolhida.")
+
     def possui_subcategoria(self, subcategoria_id: UUID) -> bool:
         return any(s.id == subcategoria_id for s in self.subcategorias)
 

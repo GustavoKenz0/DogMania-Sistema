@@ -35,12 +35,15 @@ services:
       DOGMANIA_DATABASE_URL: postgresql+psycopg://dogmania:${POSTGRES_PASSWORD}@postgres:5432/dogmania
       DOGMANIA_TOKEN_ADMIN_DESENVOLVIMENTO: ${DOGMANIA_TOKEN_ADMIN_DESENVOLVIMENTO:-}
       DOGMANIA_EMAIL_ALERTAS: ${DOGMANIA_EMAIL_ALERTAS:-}
+      DOGMANIA_DIRETORIO_IMAGENS: /srv/imagens
       DOGMANIA_URL_SITE: ${DOGMANIA_URL_SITE:-http://localhost:8080}
       DOGMANIA_SMTP_HOST: ${DOGMANIA_SMTP_HOST:-}
       DOGMANIA_SMTP_PORTA: ${DOGMANIA_SMTP_PORTA:-587}
       DOGMANIA_SMTP_USUARIO: ${DOGMANIA_SMTP_USUARIO:-}
       DOGMANIA_SMTP_SENHA: ${DOGMANIA_SMTP_SENHA:-}
       DOGMANIA_SMTP_REMETENTE: ${DOGMANIA_SMTP_REMETENTE:-Dogmania <nao-responda@localhost>}
+    volumes:
+      - imagens:/srv/imagens
     depends_on:
       migrar:
         condition: service_completed_successfully

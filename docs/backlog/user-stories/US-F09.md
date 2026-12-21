@@ -19,7 +19,7 @@ tests: ["[[validacao.test.ts]]", "[[TelaProduto.test.tsx]]", "[[produto-formular
 
 **Como** administrador da Dogmania, **quero** cadastrar um produto pelo painel com nome, descrição, preço, categoria, subcategoria opcional, selo opcional, imagem e estado de venda, vendo cada problema no próprio campo, **para** publicar o produto no catálogo sem dados inválidos e sem criar o mesmo produto duas vezes (RN-04 a RN-08, RN-13 a RN-15, RNF-21).
 
-**Situação (16/12/2026):** frontend pronto; backend pendente (`POST /api/admin/produtos` responde 501). A tela segue o contrato congelado `docs/api/openapi-v0.json` (ADR-002) e foi testada com respostas simuladas. Cenários marcados **(backend: fase seguinte)** dependem da implementação do servidor.
+**Situação (20/12/2026):** frontend e backend prontos (T-05, ADR-008). A tela segue o contrato congelado `docs/api/openapi-v0.json` (ADR-002) e foi testada com respostas simuladas.
 
 Rota: `/dogmania-painel/produtos/novo`. Código: `frontend/src/admin/produtos/formulario/`.
 
@@ -41,7 +41,7 @@ Cenário: Estado padrão À venda (RN-15)
   Quando não mudo a opção "Estado ao cadastrar"
   Então o corpo leva disponibilidade "a_venda"
 
-Cenário: Servidor grava e audita (RN-38) (backend: fase seguinte)
+Cenário: Servidor grava e audita (RN-38)
   Quando o POST é válido
   Então o produto é gravado com um registro de auditoria "criacao", com a conta, na mesma transação
 ```
@@ -69,7 +69,7 @@ Cenário: A mesma tentativa reenviada usa a mesma chave (RNF-21)
   Dado que o primeiro envio teve resultado incerto (rede caiu ou 502/504)
   Quando clico de novo em "Cadastrar produto"
   Então o segundo POST leva a mesma Idempotency-Key do primeiro
-  E o servidor devolve o mesmo produto, sem criar outro (backend: fase seguinte)
+  E o servidor devolve o mesmo produto, sem criar outro
 ```
 
 ### Exceção
@@ -92,7 +92,7 @@ Cenário: Sessão perdida (RN-44)
 Cenário: CSRF recusado (403) ou regra violada (409)
   Então a tela mostra a mensagem, conserva o formulário e não afirma sucesso
 
-Cenário: Servidor valida igual à tela (backend: fase seguinte)
+Cenário: Servidor valida igual à tela
   Quando o mesmo dado inválido chega direto à API
   Então recebo 422 com o campo, pelos mesmos Value Objects (test_valores.py)
   E POST sem Idempotency-Key recebe 422
@@ -118,7 +118,7 @@ Cenário: Sair com alterações não salvas
   Então a tela pergunta "Descartar as alterações?" e só sai se eu confirmar
   E fechar ou recarregar a aba pede a confirmação do navegador
 
-Cenário: Concorrência de chaves (backend: fase seguinte)
+Cenário: Concorrência de chaves
   Quando dois POST com a mesma Idempotency-Key chegam juntos
   Então só um produto existe e os dois recebem o mesmo produto
 ```
@@ -132,7 +132,7 @@ Cenário: Concorrência de chaves (backend: fase seguinte)
 ## Definition of Done
 - [x] Testes escritos antes (vermelho confirmado) e agora verdes (ver laudo parcial)
 - [x] Autorrevisão `code-reviewer` + `appsec-security` + WCAG AA
-- [ ] Backend: `POST /api/admin/produtos` (fase seguinte), com teste de contrato e integração SQL
+- [x] Backend: `POST /api/admin/produtos`, com teste de contrato e integração SQL (ver laudo do backend)
 - [ ] Revisão independente e laudo final do `quality-auditor`
 
 ## Laudo parcial (autorrevisão do frontend, 16/12/2026)
@@ -155,3 +155,14 @@ Cenário: Concorrência de chaves (backend: fase seguinte)
 - **B2** reenvio com dados alterados depois de resultado incerto: a mesma chave devolve o produto antigo. A tela compara o produto devolvido com o enviado (nome, preço, categoria, subcategoria, selo, imagem e disponibilidade) e, se divergir, abre a edição dele com "O produto já tinha sido cadastrado na tentativa anterior com outros dados; confira e salve.", sem anunciar sucesso.
 - **B3** aviso de sucesso que o painel não mostrava: corrigido pelo agente 2A em `PainelAdmin.tsx`.
 - Sugestões aplicadas: 422 em `disponibilidade` descreve o grupo e foca o primeiro rádio; o foco volta ao botão que abriu a confirmação de saída; realce de foco na mensagem; testes novos (chave reaproveitada depois de 422, chave nova ao remontar, foco depois de 422 sem mensagem geral).
+
+## Laudo do backend (T-05, 20/12/2026)
+
+| Critério | Evidência |
+| --- | --- |
+| Produto e auditoria na mesma transação | `test_produtos_sql.py::test_auditoria_falha_desfaz_o_produto` (PostgreSQL) |
+| 8 envios simultâneos com a mesma chave, um produto e um registro | `test_envios_simultaneos_com_a_mesma_chave`; sem o `ON CONFLICT` o teste falha |
+| Erro não prende a chave | `test_erro_nao_prende_a_chave`, `test_chave_continua_livre_depois_de_422` |
+| Mesmas regras da tela, todos os campos de uma vez | `test_informa_todos_os_campos_invalidos_de_uma_vez`, `test_valores.py` |
+| Cadastrar já Sem estoque, fora do site | `test_cadastra_ja_sem_estoque` |
+| 422 em português por campo | `test_api_produtos_admin.py::TestMensagens422` |

@@ -19,7 +19,7 @@ tests: ["[[estadoFormulario.test.ts]]", "[[TelaProduto.test.tsx]]", "[[produto-f
 
 **Como** administrador da Dogmania, **quero** abrir um produto com os dados atuais, alterá-los e salvar, **para** corrigir o catálogo sem perder informações que não mexi, inclusive uma subcategoria antiga que não existe mais nas opções (RN-11, RN-16).
 
-**Situação (16/12/2026):** frontend pronto; backend pendente (`GET` e `PUT /api/admin/produtos/{id}` respondem 501). Testada com respostas simuladas no formato do contrato congelado.
+**Situação (20/12/2026):** frontend e backend prontos (T-05, ADR-008). Testada com respostas simuladas no formato do contrato congelado.
 
 Rota: `/dogmania-painel/produtos/:id/editar`. Código: `frontend/src/admin/produtos/formulario/`.
 
@@ -59,7 +59,7 @@ Cenário: Cancelar descarta só o que não foi salvo (RN-16)
   Quando altero e clico em "Cancelar" e confirmo "Descartar e sair"
   Então volto ao painel sem nenhum PUT
 
-Cenário: Última gravação vale (RN-45) (backend: fase seguinte)
+Cenário: Última gravação vale (RN-45)
   Quando duas contas salvam o mesmo produto
   Então vale a última confirmada e cada gravação tem o seu registro de auditoria com antes e depois
 ```
@@ -97,7 +97,7 @@ Cenário: Leitura falha
 Cenário: Duplo clique em salvar
   Então sai um único PUT e o botão fica "Salvando…" desabilitado
 
-Cenário: Transação falha no servidor (backend: fase seguinte)
+Cenário: Transação falha no servidor
   Então nem o produto nem a auditoria mudam
 ```
 
@@ -110,7 +110,7 @@ Cenário: Transação falha no servidor (backend: fase seguinte)
 ## Definition of Done
 - [x] Testes escritos antes (vermelho confirmado) e agora verdes
 - [x] Autorrevisão `code-reviewer` + `appsec-security` + WCAG AA
-- [ ] Backend: `GET`/`PUT /api/admin/produtos/{id}` (fase seguinte), preservando `subcategoria_legada` quando `subcategoria_id` vier null
+- [x] Backend: `GET`/`PUT /api/admin/produtos/{id}`, preservando `subcategoria_legada` quando `subcategoria_id` vier null
 - [ ] Revisão independente e laudo final do `quality-auditor`
 
 ## Laudo parcial (autorrevisão do frontend, 16/12/2026)
@@ -130,3 +130,16 @@ Cenário: Transação falha no servidor (backend: fase seguinte)
 - **B2** reenvio com dados alterados depois de resultado incerto: a mesma chave devolve o produto antigo. A tela compara o produto devolvido com o enviado (nome, preço, categoria, subcategoria, selo, imagem e disponibilidade) e, se divergir, abre a edição dele com "O produto já tinha sido cadastrado na tentativa anterior com outros dados; confira e salve.", sem anunciar sucesso.
 - **B3** aviso de sucesso que o painel não mostrava: corrigido pelo agente 2A em `PainelAdmin.tsx`.
 - ADR-007 (decisão do `tech-lead`): trocar a categoria tira "Manter a antiga" e avisa que a subcategoria antiga deixa de valer (o backend limpará a legada quando a categoria mudar); subcategoria atual fora das opções da categoria carregada é tratada como antiga; 404 das categorias não vira "Produto não encontrado".
+
+## Laudo do backend (T-05, 20/12/2026)
+
+| Critério | Evidência |
+| --- | --- |
+| Subcategoria antiga mantida, trocada ou limpa com a categoria | `test_casos_de_uso_produtos.py::TestEditar`, `test_legada_preservada_no_banco` |
+| Última gravação vale, com antes e depois corretos | `test_edicoes_simultaneas_formam_uma_corrente` (8 edições); sem a trava o teste falha |
+| Falha não muda produto nem auditoria | `test_falha_ao_confirmar_nao_muda_nada`, `test_auditoria_falha_desfaz_o_produto` |
+| Foto já guardada não impede a edição com o volume fora do ar | `test_foto_ja_guardada_nao_depende_do_arquivo` |
+| PUT substitui o produto inteiro | `test_put_substitui_o_produto_inteiro`, `test_edicao_grava_todos_os_campos` |
+| 404 para id inexistente | `test_api_produtos_admin.py::test_inexistente` |
+
+Continua pendente: remover a subcategoria antiga sem escolher outra (precisa de ADR).

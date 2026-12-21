@@ -13,15 +13,22 @@ interface Props {
 export function CartaoDestaque({ produto }: Props) {
   return (
     <article className="cartao-destaque">
-      <img
-        className="cartao-destaque__imagem"
-        src={produto.imagem_url}
-        alt="" /* o nome já está no link logo abaixo; evita leitura repetida (S10) */
-        loading="lazy"
-        decoding="async"
-        width={400}
-        height={400}
-      />
+      {produto.imagem_url ? (
+        <img
+          className="cartao-destaque__imagem"
+          src={produto.imagem_url}
+          alt="" /* o nome já está no link logo abaixo; evita leitura repetida (S10) */
+          loading="lazy"
+          decoding="async"
+          width={400}
+          height={400}
+        />
+      ) : (
+        // A loja guardou uma imagem inválida (ADR-008): o produto continua à venda, sem foto.
+        <div className="cartao-destaque__imagem cartao-destaque__imagem--falha" aria-hidden="true">
+          Imagem indisponível
+        </div>
+      )}
       <div className="cartao-destaque__corpo">
         {produto.selo ? <p className="cartao-destaque__selo">{produto.selo}</p> : null}
         <p className="cartao-destaque__categoria">{produto.categoria.nome}</p>

@@ -6,13 +6,11 @@ RN-45 (vale a última gravação; cada uma com seu registro). Decisões: ADR-005
 
 from __future__ import annotations
 
-import logging
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from typing import Any
 from uuid import UUID
 
-from dogmania.application.erros import ServicoIndisponivel
 from dogmania.application.ports.inbound.categorias import (
     CategoriaVista,
     GerirCategoriasPort,
@@ -21,35 +19,20 @@ from dogmania.application.ports.inbound.categorias import (
 )
 from dogmania.application.ports.outbound.relogio import RelogioPort
 from dogmania.application.ports.outbound.unidade_de_trabalho import UnitOfWorkPort
+from dogmania.application.use_cases.comum import infraestrutura
 from dogmania.domain.auditoria import AcaoAuditoria, RegistroAuditoria, TipoItemAuditoria
 from dogmania.domain.categoria import LIGACOES_MAX, Categoria, Subcategoria, desligar, ligar
 from dogmania.domain.classificacao import subcategorias_equivalentes
 from dogmania.domain.conta import AdminAutenticado
 from dogmania.domain.erros import (
-    ErroDeDominio,
     ItemNaoEncontrado,
     RegraVioladaError,
     ValorInvalido,
 )
 from dogmania.domain.valores import NomeCategoria, NomeSubcategoria
 
-log = logging.getLogger(__name__)
-
 UowFactory = Callable[[], UnitOfWorkPort]
 Contador = Callable[[UUID], int]
-
-
-@contextmanager
-def _infraestrutura(operacao: str) -> Iterator[None]:
-    """Falha de banco vira ``ServicoIndisponivel`` (503): a tela mostra "indisponível", nunca
-    um sucesso nem uma lista vazia. Erros de regra passam como estão."""
-    try:
-        yield
-    except ErroDeDominio:
-        raise
-    except Exception as erro:
-        log.warning("%s: falha de infraestrutura", operacao, exc_info=True)
-        raise ServicoIndisponivel from erro
 
 
 def _quantidade(n: int) -> str:
@@ -147,7 +130,7 @@ class ListarCategorias(ListarCategoriasPort):
         self._uow = uow_factory
 
     def executar(self) -> list[CategoriaVista]:
-        with _infraestrutura("listar categorias"), self._uow() as uow:
+        with infraestrutura("listar categorias"), self._uow() as uow:
             taxonomia = _Taxonomia(uow.categorias.listar())
         return [taxonomia.vista(c) for c in taxonomia.categorias]
 
@@ -161,7 +144,7 @@ class GerirCategorias(GerirCategoriasPort):
 
     @contextmanager
     def _transacao(self, operacao: str) -> Iterator[tuple[UnitOfWorkPort, _Taxonomia]]:
-        with _infraestrutura(operacao), self._uow() as uow:
+        with infraestrutura(operacao), self._uow() as uow:
             # ADR-005 2.7: serializa as escritas ANTES de ler, para nenhuma gravação partir de
             # dados antigos e desfazer, sem auditoria, o que outra conta acabou de gravar.
             uow.categorias.bloquear_para_escrita()
@@ -247,7 +230,7 @@ class GerirCategorias(GerirCategoriasPort):
     # ---------- leitura ----------
 
     def listar(self) -> list[CategoriaVista]:
-        with _infraestrutura("listar categorias (admin)"), self._uow() as uow:
+        with infraestrutura("listar categorias (admin)"), self._uow() as uow:
             taxonomia = _Taxonomia(uow.categorias.listar())
             return [
                 taxonomia.vista(

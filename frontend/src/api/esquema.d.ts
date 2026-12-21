@@ -664,7 +664,10 @@ export interface components {
             id: string;
             /** Imagem */
             imagem: components["schemas"]["ImagemPorUrl"] | components["schemas"]["ImagemPorArquivo"];
-            /** Imagem Url */
+            /**
+             * Imagem Url
+             * @description Vazio quando a imagem guardada é inválida: exibir sem foto (ADR-008).
+             */
             imagem_url: string;
             /** Nome */
             nome: string;
@@ -690,7 +693,10 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            /** Imagem Url */
+            /**
+             * Imagem Url
+             * @description Vazio quando a imagem guardada é inválida: exibir sem foto (ADR-008).
+             */
             imagem_url: string;
             /** Nome */
             nome: string;
@@ -738,7 +744,10 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            /** Imagem Url */
+            /**
+             * Imagem Url
+             * @description Vazio quando a imagem guardada é inválida: exibir sem foto (ADR-008).
+             */
             imagem_url: string;
             /** Nome */
             nome: string;
@@ -1524,6 +1533,17 @@ export interface operations {
             /** @description Dados inválidos, com o campo de cada problema */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Muitas tentativas */
+            429: {
+                headers: {
+                    /** @description Segundos até poder tentar de novo */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {

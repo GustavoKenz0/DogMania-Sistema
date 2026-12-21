@@ -14,7 +14,13 @@ from dogmania.adapters.outbound.email import (
     NotificadorEmailNoLog,
     NotificadorEmailSmtp,
 )
+from dogmania.adapters.outbound.imagens import (
+    ArmazenamentoImagemEmDisco,
+    ArmazenamentoImagemNaoConfigurado,
+    ProcessadorImagemPillow,
+)
 from dogmania.adapters.outbound.memoria import (
+    ArmazenamentoImagemEmMemoria,
     BancoEmMemoria,
     LimitadorTentativasEmMemoria,
     SessaoAdminEmMemoria,
@@ -43,9 +49,14 @@ from dogmania.application.ports.inbound.categorias import (
     ListarCategoriasPort,
 )
 from dogmania.application.ports.inbound.fundacao import ObterDadosLojaPort, VerificarProntidaoPort
+from dogmania.application.ports.inbound.produtos import EnviarImagemPort, GerirProdutosPort
 from dogmania.application.ports.outbound.consultas import CatalogoPublicoPort
 from dogmania.application.ports.outbound.relogio import RelogioPort
-from dogmania.application.ports.outbound.servicos import NotificadorEmailPort, SessaoAdminPort
+from dogmania.application.ports.outbound.servicos import (
+    ArmazenamentoImagemPort,
+    NotificadorEmailPort,
+    SessaoAdminPort,
+)
 from dogmania.application.ports.outbound.unidade_de_trabalho import UnitOfWorkPort
 from dogmania.application.use_cases.acesso import (
     Entrar,
@@ -61,6 +72,7 @@ from dogmania.application.use_cases.catalogo import (
 )
 from dogmania.application.use_cases.categorias import GerirCategorias, ListarCategorias
 from dogmania.application.use_cases.fundacao import ObterDadosLoja, VerificarProntidao
+from dogmania.application.use_cases.produtos import EnviarImagem, GerirProdutos
 from dogmania.config.configuracoes import Configuracoes
 from dogmania.config.loja import DADOS_LOJA
 from dogmania.domain.conta import AdminAutenticado, ContaAdmin, EmailConta, Papel
@@ -93,6 +105,9 @@ class Container:
     # Lote 1C — categorias e subcategorias (F03)
     listar_categorias: ListarCategoriasPort
     gerir_categorias: GerirCategoriasPort
+    # Lote 2B — cadastro, edição e imagem de produto (F09, F10, F13)
+    gerir_produtos: GerirProdutosPort
+    enviar_imagem: EnviarImagemPort
 
 
 def _notificador(config: Configuracoes) -> NotificadorEmailPort:
@@ -133,10 +148,9 @@ def _sessoes_em_memoria(
     return sessoes
 
 
-def url_imagem_armazenada(chave: str) -> str:
-    """Endereço público de uma imagem enviada (servida pelo Caddy em /imagens, ADR-001).
-    O Lote 2B troca por ``ArmazenamentoImagemPort.url_publica``."""
-    return f"/imagens/{chave}"
+def _em_disco(config: Configuracoes) -> ArmazenamentoImagemPort | None:
+    pasta = config.diretorio_imagens
+    return ArmazenamentoImagemEmDisco(pasta) if pasta else None
 
 
 def _montar(
@@ -146,6 +160,7 @@ def _montar(
     sessoes: SessaoAdminPort,
     notificador: NotificadorEmailPort,
     catalogo: CatalogoPublicoPort,
+    imagens: ArmazenamentoImagemPort,
 ) -> Container:
     hasher = HasherSenhaArgon2()
     limitador = LimitadorTentativasEmMemoria()
@@ -162,12 +177,14 @@ def _montar(
         ),
         redefinir_senha=RedefinirSenha(uow_factory, sessoes, hasher, relogio),
         gerir_contas=GerirContasAdmin(uow_factory, sessoes, hasher),
-        buscar_catalogo=BuscarCatalogo(uow_factory, catalogo, url_imagem_armazenada),
-        obter_produto_publico=ObterProdutoPublico(uow_factory, catalogo, url_imagem_armazenada),
-        listar_relacionados=ListarRelacionados(uow_factory, catalogo, url_imagem_armazenada),
-        listar_destaques=ListarDestaques(uow_factory, catalogo, url_imagem_armazenada),
+        buscar_catalogo=BuscarCatalogo(uow_factory, catalogo, imagens.url_publica),
+        obter_produto_publico=ObterProdutoPublico(uow_factory, catalogo, imagens.url_publica),
+        listar_relacionados=ListarRelacionados(uow_factory, catalogo, imagens.url_publica),
+        listar_destaques=ListarDestaques(uow_factory, catalogo, imagens.url_publica),
         listar_categorias=ListarCategorias(uow_factory),
         gerir_categorias=GerirCategorias(uow_factory, relogio),
+        gerir_produtos=GerirProdutos(uow_factory, imagens, relogio),
+        enviar_imagem=EnviarImagem(ProcessadorImagemPillow(), imagens, limitador, relogio),
     )
 
 
@@ -186,6 +203,7 @@ def montar_container_em_memoria(
         _sessoes_em_memoria(config, banco_usado, relogio_usado),
         notificador or _notificador(config),
         CatalogoPublicoEmMemoria(banco_usado),
+        _em_disco(config) or ArmazenamentoImagemEmMemoria(),
     )
 
 
@@ -202,4 +220,5 @@ def montar_container(config: Configuracoes) -> Container:
         SessaoAdminSql(motor),
         _notificador(config),
         CatalogoPublicoSql(motor),
+        _em_disco(config) or ArmazenamentoImagemNaoConfigurado(),
     )

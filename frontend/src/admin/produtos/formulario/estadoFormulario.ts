@@ -192,6 +192,7 @@ function mesmaImagem(a: ProdutoAdmin["imagem"], b: ProdutoEntrada["imagem"]): bo
 export function divergeDoEnviado(gravado: ProdutoAdmin, corpo: ProdutoEntrada): boolean {
   return !(
     gravado.nome === corpo.nome &&
+    gravado.descricao.trim() === corpo.descricao.trim() &&
     mesmoPreco(gravado.preco, corpo.preco) &&
     gravado.categoria.id === corpo.categoria_id &&
     (gravado.subcategoria?.id ?? null) === (corpo.subcategoria_id ?? null) &&

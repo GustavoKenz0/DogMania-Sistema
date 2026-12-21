@@ -49,15 +49,20 @@ export function ItemProdutoAdmin({
   return (
     <li className="lista-produtos__item" aria-labelledby={idNome}>
       <div className="lista-produtos__resumo">
-        <img
-          className="lista-produtos__imagem"
-          src={produto.imagem_url}
-          alt=""
-          width={72}
-          height={72}
-          loading="lazy"
-          decoding="async"
-        />
+        {produto.imagem_url ? (
+          <img
+            className="lista-produtos__imagem"
+            src={produto.imagem_url}
+            alt=""
+            width={72}
+            height={72}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          // Imagem guardada inválida (ADR-008): o admin precisa saber que falta corrigir.
+          <p className="lista-produtos__imagem lista-produtos__imagem--falha">Sem foto</p>
+        )}
         <div className="lista-produtos__dados">
           <h3 id={idNome} className="lista-produtos__nome">
             {produto.nome}

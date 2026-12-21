@@ -704,6 +704,7 @@
             "title": "Imagem"
           },
           "imagem_url": {
+            "description": "Vazio quando a imagem guardada é inválida: exibir sem foto (ADR-008).",
             "title": "Imagem Url",
             "type": "string"
           },
@@ -787,6 +788,7 @@
             "type": "string"
           },
           "imagem_url": {
+            "description": "Vazio quando a imagem guardada é inválida: exibir sem foto (ADR-008).",
             "title": "Imagem Url",
             "type": "string"
           },
@@ -934,6 +936,7 @@
             "type": "string"
           },
           "imagem_url": {
+            "description": "Vazio quando a imagem guardada é inválida: exibir sem foto (ADR-008).",
             "title": "Imagem Url",
             "type": "string"
           },
@@ -2270,6 +2273,24 @@
               }
             },
             "description": "Dados inválidos, com o campo de cada problema"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Muitas tentativas",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos até poder tentar de novo",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "summary": "Envio de JPG/PNG/WebP até 5 MB, regravado em WebP (F13 · Lote 2B)",

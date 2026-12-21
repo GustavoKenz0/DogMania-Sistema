@@ -1,5 +1,9 @@
 """Exceções de domínio. Nenhuma delas carrega dados sensíveis."""
 
+from __future__ import annotations
+
+from collections.abc import Sequence
+
 
 class ErroDeDominio(Exception):
     """Base de todas as exceções de regra de negócio."""
@@ -12,6 +16,14 @@ class ValorInvalido(ErroDeDominio):
         super().__init__(f"{campo}: {mensagem}")
         self.campo = campo
         self.mensagem = mensagem
+
+
+class DadosInvalidos(ErroDeDominio):
+    """Vários campos inválidos no mesmo envio: a tela mostra cada erro no seu campo."""
+
+    def __init__(self, erros: Sequence[ValorInvalido]) -> None:
+        super().__init__("; ".join(str(e) for e in erros))
+        self.erros = tuple(erros)
 
 
 class RegraVioladaError(ErroDeDominio):

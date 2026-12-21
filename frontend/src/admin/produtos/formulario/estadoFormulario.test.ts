@@ -244,6 +244,7 @@ describe("divergeDoEnviado (B2: a mesma chave devolve o produto antigo)", () => 
   });
   it.each<[string, Partial<ProdutoAdmin>]>([
     ["nome", { nome: "Outro" }],
+    ["descrição", { descricao: "Outra descrição" }],
     ["preço", { preco: "10.00" }],
     ["categoria", { categoria: { id: GATOS, nome: "Gatos" } }],
     ["subcategoria", { subcategoria: null }],

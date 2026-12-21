@@ -176,6 +176,9 @@ class ArmazenamentoImagemEmMemoria(ArmazenamentoImagemPort):
         self.arquivos[chave] = conteudo
         return chave
 
+    def existe(self, chave: str) -> bool:
+        return chave in self.arquivos
+
     def remover(self, chave: str) -> None:
         self.arquivos.pop(chave, None)
 

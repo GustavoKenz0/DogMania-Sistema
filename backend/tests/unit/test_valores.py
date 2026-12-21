@@ -133,12 +133,28 @@ class TestImagemProduto:
             "ftp://exemplo.com/a.png",
             "https://exemplo.com/" + "a" * 2048,
             "",
+            "https://loja:senha@exemplo.com/a.png",
+            "https://loja@exemplo.com/a.png",
+            "https://exemplo.com\\@outro.com/a.png",
+            "https://exemplo.com/a\n.png",
+            "ht\ttps://exemplo.com/a.png",
+            "https://exemplo.com/a\x00.png",
+            "https://[exemplo.com/a.png",
+            "https://exem plo.com/a.png",
+            "https://exemplo.com:porta/a.png",
         ],
     )
     def test_recusa_url_que_nao_e_https_completa(self, url: str) -> None:
         with pytest.raises(ValorInvalido) as erro:
             ImagemProduto.por_url(url)
         assert erro.value.campo == "imagem"
+
+    def test_guardada_nao_valida_mas_sabe_que_e_invalida(self) -> None:
+        """ADR-008 2.1: registro antigo não derruba a leitura."""
+        assert not ImagemProduto.guardada("javascript:alert(1)", None).valida
+        assert not ImagemProduto.guardada(None, "../etc/passwd").valida
+        assert ImagemProduto.guardada("https://exemplo.com/a.png", None).valida
+        assert ImagemProduto.guardada(None, "produtos/abc.webp").valida
 
     def test_aceita_chave_de_arquivo_armazenado(self) -> None:
         imagem = ImagemProduto.armazenada("produtos/abc.webp")
@@ -149,6 +165,13 @@ class TestImagemProduto:
     def test_recusa_chave_insegura(self, chave: str) -> None:
         with pytest.raises(ValorInvalido):
             ImagemProduto.armazenada(chave)
+
+
+@pytest.mark.parametrize("tipo", [NomeProduto, Descricao, Selo, NomeCategoria])
+def test_caractere_nulo_e_recusado_antes_do_banco(tipo: type) -> None:
+    """O PostgreSQL não guarda o caractere nulo: sem isto a gravação viraria 503."""
+    with pytest.raises(ValorInvalido):
+        tipo("Ra\x00ção")
 
 
 def test_disponibilidade_tem_so_dois_estados() -> None:

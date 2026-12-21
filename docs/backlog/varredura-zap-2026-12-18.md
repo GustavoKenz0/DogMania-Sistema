@@ -58,7 +58,7 @@ A falha de autenticação só apareceu ao contar as respostas no log da API: a c
 | B | Baixa | `404` e `413` do Caddy sem CSP, HSTS, `nosniff` e `X-Frame-Options`, e com `Server: Caddy` | **Corrigido**, e o `502` também sai protegido |
 | C | Baixa | O Caddy trocava a CSP da API (`default-src 'none'`) e o `Referrer-Policy: no-referrer` pelos do site, mais abertos | **Corrigido**: vale o cabeçalho da API quando existe. A CSP do site não mudou |
 | D | Baixa | `urlSeguraParaPrevia` aceitava caminho com tab ou quebra de linha (`/<tab>/evil.example`), que o navegador lê como outro site. Na tela, a validação do formulário já barrava o pedido; a falha era da função | **Corrigido** com teste |
-| E | Média | Uma `imagem_url` inválida no banco derruba busca e destaques com `503` (163 ocorrências no log). Reproduzido gravando direto no banco | **Pendente** (backend). Tratar antes do item F, senão um produto antigo causa o mesmo erro |
+| E | Média | Uma `imagem_url` inválida no banco derruba busca e destaques com `503` (163 ocorrências no log). Reproduzido gravando direto no banco | **Corrigido** em 20/12/2026 (T-05, ADR-008 §2.1): o produto aparece sem foto |
 | F | Baixa | `ImagemProduto.por_url` aceita endereço com usuário e senha, espaço, tab e alguns casos de barra invertida, que a tela recusa | **Pendente** (backend, Lote 2B) |
 
 ## CSP
