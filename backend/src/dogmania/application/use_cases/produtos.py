@@ -1,7 +1,8 @@
-"""Cadastro, edição e imagem de produto (F09, F10, F13 · Lote 2B). Decisões: ADR-008.
+"""Produtos do painel. Lista, disponibilidade e exclusão (F08, F11, F12 · Lote 2A · ADR-007);
+cadastro, edição e imagem (F09, F10, F13 · Lote 2B · ADR-008).
 
-Regras: RN-04 a RN-16, RN-38 (auditoria na mesma transação), RN-45 (vale a última gravação),
-RNF-14 (limite de envios) e RNF-21 (envio repetido não duplica).
+Regras: RN-04 a RN-21, RN-36, RN-38 (auditoria na mesma transação), RN-45 (vale a última
+gravação), RNF-14 (limite de envios) e RNF-21 (envio repetido não duplica).
 """
 
 from __future__ import annotations
@@ -16,14 +17,23 @@ from dogmania.application.erros import ArquivoGrande
 from dogmania.application.ports.inbound.catalogo import Referencia
 from dogmania.application.ports.inbound.produtos import (
     TAMANHO_MAXIMO_IMAGEM,
+    ConsultaProdutosAdmin,
+    ContagemVista,
     EntradaImagem,
     EntradaProduto,
     EnviarImagemPort,
     GerirProdutosPort,
     ImagemGuardada,
+    ListarProdutosAdminPort,
+    PaginaProdutosVista,
     ProdutoVista,
 )
 from dogmania.application.ports.outbound.acesso import JanelaLimite, LimitadorTentativasPort
+from dogmania.application.ports.outbound.consultas import (
+    ConsultaProdutosAdminPort,
+    FiltroProdutosAdmin,
+)
+from dogmania.application.ports.outbound.paginacao import PedidoPagina
 from dogmania.application.ports.outbound.relogio import RelogioPort
 from dogmania.application.ports.outbound.servicos import (
     ArmazenamentoImagemPort,
@@ -35,17 +45,26 @@ from dogmania.application.use_cases.comum import (
     barrar_se_excedeu,
     endereco_da_imagem,
     infraestrutura,
+    termo_de_busca,
 )
 from dogmania.domain.auditoria import AcaoAuditoria, RegistroAuditoria, TipoItemAuditoria
 from dogmania.domain.categoria import Categoria
 from dogmania.domain.conta import AdminAutenticado
 from dogmania.domain.erros import DadosInvalidos, ItemNaoEncontrado, ValorInvalido
 from dogmania.domain.produto import DadosProduto, Produto
-from dogmania.domain.valores import Descricao, ImagemProduto, NomeProduto, Preco, Selo
+from dogmania.domain.valores import (
+    Descricao,
+    Disponibilidade,
+    ImagemProduto,
+    NomeProduto,
+    Preco,
+    Selo,
+)
 
 log = logging.getLogger(__name__)
 
 UowFactory = Callable[[], UnitOfWorkPort]
+UrlImagem = Callable[[str], str]
 
 LIMITE_ENVIOS_IMAGEM = JanelaLimite(limite=60, janela=timedelta(minutes=10))  # ADR-008 2.5
 
@@ -62,6 +81,72 @@ class _Coletor:
         except ValorInvalido as erro:
             self.erros.append(erro)
             return None
+
+
+def _montar_vista(produto: Produto, categoria: Categoria, url_imagem: UrlImagem) -> ProdutoVista:
+    sub = categoria.subcategoria(produto.subcategoria_id) if produto.subcategoria_id else None
+    return ProdutoVista(
+        id=produto.id,
+        nome=produto.nome.valor,
+        descricao=produto.descricao.valor,
+        preco=str(produto.preco),
+        categoria=Referencia(categoria.id, categoria.nome.valor),
+        subcategoria=Referencia(sub.id, sub.nome.valor) if sub else None,
+        subcategoria_legada=produto.subcategoria_legada,
+        selo=produto.selo.valor if produto.selo else None,
+        imagem=EntradaImagem(url=produto.imagem.url, chave=produto.imagem.chave),
+        imagem_url=endereco_da_imagem(produto.imagem, url_imagem),
+        disponibilidade=produto.disponibilidade,
+        criado_em=produto.criado_em,
+        atualizado_em=produto.atualizado_em,
+    )
+
+
+class ListarProdutosAdmin(ListarProdutosAdminPort):
+    """F08: lista do painel. Lê a taxonomia uma vez por página, não uma vez por produto."""
+
+    def __init__(
+        self, uow_factory: UowFactory, consulta: ConsultaProdutosAdminPort, url_imagem: UrlImagem
+    ) -> None:
+        self._uow = uow_factory
+        self._consulta = consulta
+        self._url_imagem = url_imagem
+
+    def executar(self, consulta: ConsultaProdutosAdmin) -> PaginaProdutosVista:
+        with infraestrutura("listar produtos do painel"):
+            resultado = self._consulta.listar(
+                FiltroProdutosAdmin(
+                    termo=termo_de_busca(consulta.termo),
+                    disponibilidade=consulta.disponibilidade,
+                    promocao=consulta.promocao,
+                    pagina=PedidoPagina(consulta.pagina, consulta.tamanho),
+                )
+            )
+            # Taxonomia lida depois dos produtos: uma categoria nova já existe aqui, e a FK
+            # impede apagar categoria com produto. Faltar uma só se o produto mudou de categoria
+            # e a antiga foi apagada entre as duas leituras: vira 503 e a tela tenta de novo.
+            with self._uow() as uow:
+                categorias = {c.id: c for c in uow.categorias.listar()}
+            itens = []
+            for produto in resultado.pagina.itens:
+                categoria = categorias.get(produto.categoria_id)
+                if categoria is None:
+                    raise RuntimeError("categoria do produto sumiu durante a lista do painel")
+                itens.append(_montar_vista(produto, categoria, self._url_imagem))
+            contagem = resultado.contagem
+            return PaginaProdutosVista(
+                itens=itens,
+                total=resultado.pagina.total,
+                pagina=resultado.pagina.pedido.pagina,
+                tamanho=resultado.pagina.pedido.tamanho,
+                total_paginas=resultado.pagina.total_paginas,
+                contagem=ContagemVista(
+                    todos=contagem.todos,
+                    a_venda=contagem.a_venda,
+                    sem_estoque=contagem.sem_estoque,
+                    promocao=contagem.promocao,
+                ),
+            )
 
 
 class GerirProdutos(GerirProdutosPort):
@@ -129,22 +214,7 @@ class GerirProdutos(GerirProdutosPort):
         categoria = uow.categorias.obter(produto.categoria_id)
         if categoria is None:  # a FK impede
             raise RuntimeError("produto sem categoria")
-        sub = categoria.subcategoria(produto.subcategoria_id) if produto.subcategoria_id else None
-        return ProdutoVista(
-            id=produto.id,
-            nome=produto.nome.valor,
-            descricao=produto.descricao.valor,
-            preco=str(produto.preco),
-            categoria=Referencia(categoria.id, categoria.nome.valor),
-            subcategoria=Referencia(sub.id, sub.nome.valor) if sub else None,
-            subcategoria_legada=produto.subcategoria_legada,
-            selo=produto.selo.valor if produto.selo else None,
-            imagem=EntradaImagem(url=produto.imagem.url, chave=produto.imagem.chave),
-            imagem_url=endereco_da_imagem(produto.imagem, self._imagens.url_publica),
-            disponibilidade=produto.disponibilidade,
-            criado_em=produto.criado_em,
-            atualizado_em=produto.atualizado_em,
-        )
+        return _montar_vista(produto, categoria, self._imagens.url_publica)
 
     @staticmethod
     def _auditar(
@@ -213,6 +283,46 @@ class GerirProdutos(GerirProdutosPort):
             vista = self._vista(uow, produto)
             uow.commit()
             return vista
+
+    def alterar_disponibilidade(
+        self, admin: AdminAutenticado, produto_id: UUID, disponibilidade: Disponibilidade
+    ) -> ProdutoVista:
+        with infraestrutura("alterar disponibilidade"), self._uow() as uow:
+            produto = uow.produtos.obter_para_edicao(produto_id)
+            if produto is None:
+                raise ItemNaoEncontrado("produto")
+            if produto.disponibilidade is disponibilidade:
+                # US-F11: outra conta já marcou este estado. Nada muda, nada a auditar.
+                return self._vista(uow, produto)
+            antes = produto.instantaneo()
+            produto.alterar_disponibilidade(disponibilidade, self._relogio.agora())
+            uow.produtos.salvar(produto)
+            self._auditar(uow, admin, AcaoAuditoria.DISPONIBILIDADE, produto, antes)
+            vista = self._vista(uow, produto)
+            uow.commit()
+            return vista
+
+    def excluir(self, admin: AdminAutenticado, produto_id: UUID) -> None:
+        with infraestrutura("excluir produto"), self._uow() as uow:
+            # A trava faz a segunda exclusão simultânea esperar e então receber 404.
+            produto = uow.produtos.obter_para_edicao(produto_id)
+            if produto is None:
+                raise ItemNaoEncontrado("produto")
+            uow.produtos.remover(produto.id)
+            uow.auditoria.registrar(
+                RegistroAuditoria.de(
+                    admin,
+                    AcaoAuditoria.EXCLUSAO,
+                    TipoItemAuditoria.PRODUTO,
+                    item_id=produto.id,
+                    item_nome=produto.nome.valor,
+                    agora=self._relogio.agora(),
+                    antes=produto.instantaneo(),
+                )
+            )
+            uow.commit()
+            # O arquivo da foto fica no volume: outro produto pode usar a mesma chave. A limpeza
+            # das imagens sem uso é do Lote 3 (ADR-008, seção 4).
 
 
 class EnviarImagem(EnviarImagemPort):

@@ -41,5 +41,5 @@ O sistema não tinha o conceito de "produto em promoção". Existia só o selo, 
 
 ## 3. Consequências
 
-- O Lote 2A precisa implementar `promocao` no adaptador SQL de `GET /api/admin/produtos`, junto com a lista. O adaptador em memória e os testes já cobrem a regra.
+- O Lote 2A precisa implementar `promocao` no adaptador SQL de `GET /api/admin/produtos`, junto com a lista. O adaptador em memória e os testes já cobrem a regra. Feito na T-06 (20/12/2026): `ConsultaProdutosAdminSql`, com teste de paridade com o adaptador em memória.
 - Para mudar a regra, por exemplo para um campo "em promoção" com o preço antigo, será preciso um novo ADR, com migração e mudança na RN-13.

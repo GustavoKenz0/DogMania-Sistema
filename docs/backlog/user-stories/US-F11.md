@@ -3,7 +3,7 @@ id: US-F11
 title: "Disponibilidade: À venda e Sem estoque"
 epic: "[[backlog]]"
 type: user-story
-status: in-progress
+status: implemented
 priority: high
 lote: "2A"
 regras: ["RN-17", "RN-18", "RN-19", "RN-20", "RN-21", "RN-37", "RN-38", "RN-39", "RN-44", "RN-45"]
@@ -19,7 +19,7 @@ tests: ["[[acoes.test.ts]]", "[[ListaProdutosAdmin.test.tsx]]", "[[painel-produt
 
 **Como** administrador, **quero** marcar um produto como Sem estoque e depois voltá-lo a À venda, sem apagá-lo, **para** tirá-lo do site enquanto falta e reativá-lo quando chegar (RN-18 a RN-21, RF-ADM-11).
 
-**Situação (16/12/2026): frontend pronto; backend pendente.** `PUT /api/admin/produtos/{id}/disponibilidade` ainda responde 501; a tela segue o contrato congelado com respostas simuladas.
+**Situação (20/12/2026): frontend e backend prontos (T-06).** `PUT /api/admin/produtos/{id}/disponibilidade` responde por `GerirProdutos.alterar_disponibilidade`, com auditoria na mesma transação.
 
 ## Critérios de aceite (BDD em 4 dimensões)
 
@@ -97,8 +97,8 @@ Cenário: Auditoria na mesma transação (RN-38, RN-45) (backend: fase seguinte)
 - [x] Testes de tela antes (vermelho confirmado) e agora verdes
 - [x] Autorrevisão `code-reviewer` (WCAG AA)
 - [x] E2E `painel-produtos.spec.ts` (API simulada)
-- [ ] Backend (fase seguinte): caso de uso, auditoria, testes de contrato e SQL; site público sem o produto (já coberto no Lote 1B para leitura)
-- [ ] Laudo do `quality-auditor`
+- [x] Backend: caso de uso, auditoria, testes de contrato e SQL; site público sem o produto (T-06, laudo abaixo)
+- [x] Laudo do `quality-auditor` (T-06)
 
 ## Laudo parcial do frontend (16/12/2026)
 
@@ -127,3 +127,21 @@ Cenário: Auditoria na mesma transação (RN-38, RN-45) (backend: fase seguinte)
 | Testes faltando | Respostas fora de ordem; exclusão com 409, 422, rede, 502, 504; foco na mensagem de sucesso e de 404; Esc ignorado durante o envio |
 
 Resultados após a correção: Vitest `src/admin/produtos/lista` + `AreaAdmin.test.tsx` 105/105 (59 de tela, 10 de `acoes`, 17 de `produtosAdminApi`, 19 do `AreaAdmin`); `npm run lint` e `npm run typecheck` limpos; `painel-produtos.spec.ts` 12/12 com axe WCAG A/AA.
+
+## Laudo do backend (T-06, 20/12/2026)
+
+Decisão de implementação: repetir o mesmo estado devolve 200 com o produto e **não** grava. Nada mudou, então não há registro (RN-38 fala de mudanças) e `atualizado_em` fica igual. A transação termina sem commit e solta a trava.
+
+| Critério | Evidência |
+| --- | --- |
+| Sem estoque sai do site logo após a confirmação; À venda volta (RN-19, RN-20) | `test_api_lista_estoque_exclusao.py::TestDisponibilidade::test_sem_estoque_sai_do_site_e_volta` (produto, busca e destaques); `test_troca_reflete_no_catalogo_publico` (PostgreSQL) |
+| Continua no painel, em Todos e em Sem estoque (RN-19) | os mesmos testes |
+| Repetir o mesmo estado: 200 com o produto, sem novo registro | `test_repetir_o_mesmo_estado_200_com_o_produto`, `test_repetir_o_mesmo_estado_nao_grava`, `test_outra_conta_repete_o_estado_e_vale_o_registro_da_primeira` |
+| Registro com conta, ação `disponibilidade`, antes e depois (RN-38) | `test_sem_estoque_audita_e_some_do_site`; JSON conferido no PostgreSQL |
+| Troca e registro na mesma transação | `test_auditoria_falha_desfaz_a_troca_e_a_exclusao` (PostgreSQL), `test_falha_ao_confirmar_nao_muda_nada`, `test_banco_fora_do_ar_503_sem_gravar` |
+| Trocas simultâneas formam uma corrente (RN-45) | `test_trocas_simultaneas_formam_uma_corrente`: 8 threads, 3 rodadas, ordenado por relógio que avança |
+| 401, 403 sem CSRF, 404 para id inexistente ou de categoria, 422 | `TestAcesso`, `test_inexistente_ou_id_de_outro_tipo_404`, `test_corpo_invalido_422`, `test_id_que_nao_e_uuid_422`; nada gravado nem auditado em cada um |
+
+Comandos: `pytest --cov` com PostgreSQL 16 (`DOGMANIA_EXIGIR_BANCO=1`): 655 testes verdes, cobertura 98%; `ruff check`, `ruff format --check` e `mypy --strict` limpos. Contrato OpenAPI sem mudança (`test_contrato_openapi.py`).
+
+Revisão independente: ver [US-F08](US-F08.md#revisão-independente-e-auditoria-de-dod-t-06-20122026).

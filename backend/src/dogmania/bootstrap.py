@@ -26,10 +26,14 @@ from dogmania.adapters.outbound.memoria import (
     SessaoAdminEmMemoria,
     UnitOfWorkEmMemoria,
 )
-from dogmania.adapters.outbound.memoria.consultas import CatalogoPublicoEmMemoria
+from dogmania.adapters.outbound.memoria.consultas import (
+    CatalogoPublicoEmMemoria,
+    ConsultaProdutosAdminEmMemoria,
+)
 from dogmania.adapters.outbound.relogio import RelogioDoSistema
 from dogmania.adapters.outbound.senha_argon2 import HasherSenhaArgon2
 from dogmania.adapters.outbound.sqlalchemy.catalogo import CatalogoPublicoSql
+from dogmania.adapters.outbound.sqlalchemy.consultas_admin import ConsultaProdutosAdminSql
 from dogmania.adapters.outbound.sqlalchemy.sessoes import SessaoAdminSql
 from dogmania.adapters.outbound.sqlalchemy.unidade_de_trabalho import FabricaUnitOfWorkSql
 from dogmania.application.ports.inbound.acesso import (
@@ -49,8 +53,15 @@ from dogmania.application.ports.inbound.categorias import (
     ListarCategoriasPort,
 )
 from dogmania.application.ports.inbound.fundacao import ObterDadosLojaPort, VerificarProntidaoPort
-from dogmania.application.ports.inbound.produtos import EnviarImagemPort, GerirProdutosPort
-from dogmania.application.ports.outbound.consultas import CatalogoPublicoPort
+from dogmania.application.ports.inbound.produtos import (
+    EnviarImagemPort,
+    GerirProdutosPort,
+    ListarProdutosAdminPort,
+)
+from dogmania.application.ports.outbound.consultas import (
+    CatalogoPublicoPort,
+    ConsultaProdutosAdminPort,
+)
 from dogmania.application.ports.outbound.relogio import RelogioPort
 from dogmania.application.ports.outbound.servicos import (
     ArmazenamentoImagemPort,
@@ -72,7 +83,11 @@ from dogmania.application.use_cases.catalogo import (
 )
 from dogmania.application.use_cases.categorias import GerirCategorias, ListarCategorias
 from dogmania.application.use_cases.fundacao import ObterDadosLoja, VerificarProntidao
-from dogmania.application.use_cases.produtos import EnviarImagem, GerirProdutos
+from dogmania.application.use_cases.produtos import (
+    EnviarImagem,
+    GerirProdutos,
+    ListarProdutosAdmin,
+)
 from dogmania.config.configuracoes import Configuracoes
 from dogmania.config.loja import DADOS_LOJA
 from dogmania.domain.conta import AdminAutenticado, ContaAdmin, EmailConta, Papel
@@ -105,9 +120,12 @@ class Container:
     # Lote 1C — categorias e subcategorias (F03)
     listar_categorias: ListarCategoriasPort
     gerir_categorias: GerirCategoriasPort
-    # Lote 2B — cadastro, edição e imagem de produto (F09, F10, F13)
+    # Lote 2B — cadastro, edição e imagem de produto (F09, F10, F13); o Lote 2A acrescenta
+    # a disponibilidade e a exclusão (F11, F12) em ``gerir_produtos``
     gerir_produtos: GerirProdutosPort
     enviar_imagem: EnviarImagemPort
+    # Lote 2A — lista do painel (F08)
+    listar_produtos_admin: ListarProdutosAdminPort
 
 
 def _notificador(config: Configuracoes) -> NotificadorEmailPort:
@@ -160,6 +178,7 @@ def _montar(
     sessoes: SessaoAdminPort,
     notificador: NotificadorEmailPort,
     catalogo: CatalogoPublicoPort,
+    consulta_admin: ConsultaProdutosAdminPort,
     imagens: ArmazenamentoImagemPort,
 ) -> Container:
     hasher = HasherSenhaArgon2()
@@ -185,6 +204,7 @@ def _montar(
         gerir_categorias=GerirCategorias(uow_factory, relogio),
         gerir_produtos=GerirProdutos(uow_factory, imagens, relogio),
         enviar_imagem=EnviarImagem(ProcessadorImagemPillow(), imagens, limitador, relogio),
+        listar_produtos_admin=ListarProdutosAdmin(uow_factory, consulta_admin, imagens.url_publica),
     )
 
 
@@ -203,6 +223,7 @@ def montar_container_em_memoria(
         _sessoes_em_memoria(config, banco_usado, relogio_usado),
         notificador or _notificador(config),
         CatalogoPublicoEmMemoria(banco_usado),
+        ConsultaProdutosAdminEmMemoria(banco_usado),
         _em_disco(config) or ArmazenamentoImagemEmMemoria(),
     )
 
@@ -220,5 +241,6 @@ def montar_container(config: Configuracoes) -> Container:
         SessaoAdminSql(motor),
         _notificador(config),
         CatalogoPublicoSql(motor),
+        ConsultaProdutosAdminSql(motor),
         _em_disco(config) or ArmazenamentoImagemNaoConfigurado(),
     )

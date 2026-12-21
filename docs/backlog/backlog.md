@@ -85,6 +85,7 @@ Home com banners, até 4 destaques automáticos (mais recentes À venda), carros
 ### 2A — Lista e estado no painel · F08, F11, F12
 Lista admin com busca e filtro Todos/À venda/Sem estoque e contagens; trocar disponibilidade sem apagar; exclusão definitiva com confirmação que identifica o produto.
 - Dev: `mid-development` · QA: `qa-sdet` · Revisor: `code-reviewer` · Segurança: `appsec-security` (IDOR, CSRF)
+- Situação (20/12/2026): frontend e backend prontos. Backend na T-06; laudos em US-F08, US-F11 e US-F12.
 
 ### 2B — Cadastro, edição e imagem · F09, F10, F13
 Formulário com validação por campo igual na tela e no servidor, idempotência contra duplo envio, edição que preserva subcategoria legada, upload JPG/PNG/WebP até 5 MB com prévia, reprocessado em WebP; imagem por URL HTTPS sem o servidor baixar.
@@ -147,4 +148,6 @@ Regressão E2E completa em Chrome, Edge e Brave, celular e tablet primeiro; audi
 - `#debito-tecnico` [Baixo] Teste instável sob carga: `TelaAlertas.test.tsx`, "atualiza sozinha sem 'carregando'", compete com um intervalo de 40 ms (falhou em 3 de 7 rodadas com o Docker ligado). Controlar a terceira resposta em vez do relógio. Dono: dev frontend.
 - `#debito-tecnico` [Baixo] Fila de imagens cheia responde 503 e a tela diz que o envio não está disponível, embora a causa passe em segundos. Orientar a tentar de novo. Origem: revisão da T-05. Dono: dev frontend.
 - `#debito-tecnico` [Baixo] Nome de produto só com caracteres invisíveis (ex.: `U+200B`) é aceito e aparece vazio. Origem: revisão da T-05. Dono: dev backend.
+- `#debito-tecnico` [Baixo] A foto de um produto excluído continua no volume e no endereço público. A limpeza das imagens sem uso do Lote 3 (ADR-008, seção 4) deve cobrir esse caso, conferindo se outro produto usa a mesma chave. Origem: auditoria de segurança da T-06. Dono: Lote 3.
+- `#debito-tecnico` [Baixo] O teste de "rota que passa pela sessão e responde 501" (`test_api_fundacao.py::test_sessao_valida_chega_na_rota`) usa `/api/admin/auditoria`; trocar ao implementar o Lote 2C. Origem: revisão da T-06. Dono: dev do Lote 2C.
 - `#debito-tecnico` [Baixo] Testes que a auditoria da T-05 sugeriu e ficaram para depois: JPEG ou PNG cortado no meio dos dados, `MemoryError` virando 503, aviso no log com o id do produto de imagem inválida (`caplog`), 401 em `POST /api/admin/imagens`, ramos sem `imagem_url` de `CartaoDestaque` e `ItemProdutoAdmin`, caractere nulo em `NomeSubcategoria`. A integração com PostgreSQL não pode rodar em paralelo (a fixture refaz as migrações). Dono: `qa-sdet`.

@@ -3,7 +3,7 @@ id: US-F12
 title: "Exclusão definitiva de produto"
 epic: "[[backlog]]"
 type: user-story
-status: in-progress
+status: implemented
 priority: high
 lote: "2A"
 regras: ["RN-17", "RN-19", "RN-37", "RN-38", "RN-39", "RN-44"]
@@ -19,7 +19,7 @@ tests: ["[[acoes.test.ts]]", "[[ListaProdutosAdmin.test.tsx]]", "[[painel-produt
 
 **Como** administrador, **quero** excluir um produto para sempre, depois de uma confirmação que mostre exatamente qual produto é, **para** limpar o cadastro sem risco de apagar o item errado (RN-17, RF-ADM-12).
 
-**Situação (16/12/2026): frontend pronto; backend pendente.** `DELETE /api/admin/produtos/{id}` ainda responde 501; a tela segue o contrato congelado com respostas simuladas.
+**Situação (20/12/2026): frontend e backend prontos (T-06).** `DELETE /api/admin/produtos/{id}` responde por `GerirProdutos.excluir`, com auditoria na mesma transação.
 
 ## Critérios de aceite (BDD em 4 dimensões)
 
@@ -86,14 +86,14 @@ Cenário: Exclusão e auditoria na mesma transação (RN-38) (backend: fase segu
 - [x] RN-17 (definitiva, confirmação que identifica, cancelar mantém), RN-37, RN-38
 - [x] Contrato congelado: `DELETE /api/admin/produtos/{produto_id}` → 204; 401/403/404/422
 - [x] `appsec-security`: escrita com `X-CSRF-Token`; id vem da lista do servidor; confirmação explícita contra exclusão acidental; resultado incerto nunca vira "excluído"
-- [x] Imagem do produto: o contrato não diz se o arquivo enviado é apagado junto; isso é do backend (fase seguinte, com o Lote 2B)
+- [x] Imagem do produto: o arquivo enviado **não** é apagado junto, porque outro produto pode usar a mesma chave; a limpeza das imagens sem uso é do Lote 3 (ADR-008, seção 4)
 
 ## Definition of Done
 - [x] Testes de tela antes (vermelho confirmado) e agora verdes
 - [x] Autorrevisão `code-reviewer` (WCAG AA: grupo rotulado, foco, Esc)
 - [x] E2E `painel-produtos.spec.ts` (API simulada)
-- [ ] Backend (fase seguinte): caso de uso, auditoria, testes de contrato e SQL
-- [ ] Laudo do `quality-auditor`
+- [x] Backend: caso de uso, auditoria, testes de contrato e SQL (T-06, laudo abaixo)
+- [x] Laudo do `quality-auditor` (T-06)
 
 ## Laudo parcial do frontend (16/12/2026)
 
@@ -122,3 +122,21 @@ Cenário: Exclusão e auditoria na mesma transação (RN-38) (backend: fase segu
 | Testes faltando | Respostas fora de ordem; exclusão com 409, 422, rede, 502, 504; foco na mensagem de sucesso e de 404; Esc ignorado durante o envio |
 
 Resultados após a correção: Vitest `src/admin/produtos/lista` + `AreaAdmin.test.tsx` 105/105 (59 de tela, 10 de `acoes`, 17 de `produtosAdminApi`, 19 do `AreaAdmin`); `npm run lint` e `npm run typecheck` limpos; `painel-produtos.spec.ts` 12/12 com axe WCAG A/AA.
+
+## Laudo do backend (T-06, 20/12/2026)
+
+| Critério | Evidência |
+| --- | --- |
+| 204 sem corpo; some do painel e do site, endereço público dá 404 (RN-17) | `test_api_lista_estoque_exclusao.py::TestExclusao::test_exclui_204_audita_e_some_de_tudo`, `test_exclusao_apaga_audita_e_some_do_site` (PostgreSQL) |
+| Registro com conta, ação `exclusao`, nome e valores de antes; `depois` vazio (RN-38) | os mesmos testes; JSON conferido no PostgreSQL |
+| Exclusão e registro na mesma transação | `test_auditoria_falha_desfaz_a_troca_e_a_exclusao`, `test_falha_ao_confirmar_mantem_o_produto`, `test_banco_fora_do_ar_503_mantem_o_produto` |
+| Duas contas excluem ao mesmo tempo: uma 204, as outras 404, um registro | `test_exclusoes_simultaneas_apagam_uma_vez` (8 threads; trava `FOR NO KEY UPDATE` antes de apagar) |
+| Troca e exclusão disputando a linha | `test_troca_antes_e_depois_da_exclusao` (as duas ordens), `test_exclusao_durante_a_troca_nao_deixa_registro_orfao` |
+| Já excluído, inexistente ou id de categoria: 404 sem registro; 401/403/422 | `test_ja_excluido_ou_id_de_outro_tipo_404`, `TestAcesso`, `test_id_que_nao_e_uuid_422` |
+| Arquivo da foto continua no volume | `test_arquivo_da_foto_fica_no_volume` (decisão do ADR-008, seção 4) |
+
+Comandos: `pytest --cov` com PostgreSQL 16 (`DOGMANIA_EXIGIR_BANCO=1`): 655 testes verdes, cobertura 98%; `ruff check`, `ruff format --check` e `mypy --strict` limpos. Contrato OpenAPI sem mudança (`test_contrato_openapi.py`).
+
+Revisão independente: ver [US-F08](US-F08.md#revisão-independente-e-auditoria-de-dod-t-06-20122026).
+
+Pendente: a chave de idempotência do cadastro some com o produto (ADR-008, seção 4). Pergunta P-03 ao Kenzo.

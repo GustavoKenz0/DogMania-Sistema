@@ -3,7 +3,7 @@ id: US-F08
 title: "Painel e lista administrativa de produtos"
 epic: "[[backlog]]"
 type: user-story
-status: in-progress
+status: implemented
 priority: high
 lote: "2A"
 regras: ["RN-18", "RN-19", "RN-36", "RN-37", "RN-39", "RN-41", "RN-44"]
@@ -19,7 +19,7 @@ tests: ["[[produtosAdminApi.test.ts]]", "[[acoes.test.ts]]", "[[ListaProdutosAdm
 
 **Como** administrador da Dogmania, **quero** abrir o painel e ver todos os produtos cadastrados, À venda e Sem estoque, com imagem, nome, categoria, preço e estado, buscar por nome ou categoria e filtrar por disponibilidade, **para** encontrar rápido o produto que preciso editar, tirar do site ou excluir (RN-36, RF-ADM-04, RF-ADM-05).
 
-**Situação (16/12/2026): frontend pronto; backend pendente.** `GET /api/admin/produtos` ainda responde 501; a tela foi construída contra o contrato congelado (`docs/api/openapi-v0.json`, `PaginaProdutosAdmin`) com respostas simuladas. Cenários marcados com *(backend: fase seguinte)* dependem da implementação da rota.
+**Situação (20/12/2026): frontend e backend prontos (T-06).** `GET /api/admin/produtos` responde pelo `ListarProdutosAdmin` e pelo `ConsultaProdutosAdminSql`, no contrato congelado (`PaginaProdutosAdmin`). Os cenários marcados *(backend: fase seguinte)* estão cobertos no laudo do backend.
 
 ## Critérios de aceite (BDD em 4 dimensões)
 
@@ -127,8 +127,8 @@ Cenário: Contagens com busca (decisão do tech-lead, 16/12/2026) (backend: fase
 - [x] Testes de tela escritos antes (vermelho confirmado) e agora verdes
 - [x] Autorrevisão `code-reviewer` (com acessibilidade WCAG AA)
 - [x] E2E `painel-produtos.spec.ts` com axe WCAG A/AA (API simulada)
-- [ ] Backend da rota (fase seguinte) com testes de contrato e integração SQL
-- [ ] Revisão independente e laudo do `quality-auditor`
+- [x] Backend da rota com testes de contrato e integração SQL (T-06, laudo abaixo)
+- [x] Revisão independente e laudo do `quality-auditor` (T-06)
 
 ## Laudo parcial do frontend (16/12/2026)
 
@@ -157,3 +157,44 @@ Cenário: Contagens com busca (decisão do tech-lead, 16/12/2026) (backend: fase
 | Testes faltando | Respostas fora de ordem; exclusão com 409, 422, rede, 502, 504; foco na mensagem de sucesso e de 404; Esc ignorado durante o envio |
 
 Resultados após a correção: Vitest `src/admin/produtos/lista` + `AreaAdmin.test.tsx` 105/105 (59 de tela, 10 de `acoes`, 17 de `produtosAdminApi`, 19 do `AreaAdmin`); `npm run lint` e `npm run typecheck` limpos; `painel-produtos.spec.ts` 12/12 com axe WCAG A/AA.
+
+## Laudo do backend (T-06, 20/12/2026)
+
+| Critério | Evidência |
+| --- | --- |
+| Busca por nome **ou** categoria, sem caixa e sem acento (RN-36) | `test_lista_estoque_exclusao_sql.py::test_busca_por_nome_ou_categoria_sem_caixa_e_sem_acento`, `test_busca_nao_atravessa_nome_e_categoria` |
+| Curingas do LIKE e `\x00` tratados como texto | `test_curingas_e_controle_sao_texto` (PostgreSQL) |
+| Filtro, aba Em promoção (RN-13a) e combinações | `test_api_lista_estoque_exclusao.py::TestLista::test_busca_filtro_promocao_e_contagens`, `test_filtros_aba_e_contagens` |
+| Contagem segue a busca e ignora filtro e aba (decisão do tech-lead, 16/12/2026) | os mesmos dois testes, com as quatro contagens |
+| Paginação do contrato, página além do fim e página absurda | `test_paginacao`, `test_paginas_sem_repetir_nem_pular`, `test_pagina_alem_do_fim_e_enorme_informam_o_total` |
+| Página, total e contagens no mesmo instante | REPEATABLE READ só de leitura em `consultas_admin.py`; `test_conexao_volta_ao_pool_sem_ficar_so_de_leitura` |
+| Dublê em memória igual ao PostgreSQL | `test_igual_ao_adaptador_em_memoria` (5 filtros, datas repetidas) |
+| A busca não escreve (RN-36) | `test_leitura_nao_altera_nada`, `test_nao_escreve` |
+| Sem sessão ou conta desativada: 401 sem dados (RN-39) | `TestAcesso::test_sem_sessao_401_sem_dados`, `test_conta_desativada_401_e_nada_gravado` |
+| Parâmetro inválido 422; limites aceitos | `test_parametro_invalido_422`, `test_limites_aceitos` |
+| Banco fora do ar: 503, nunca lista vazia | `test_banco_fora_do_ar_503_e_nao_lista_vazia`, `test_banco_inacessivel_vira_servico_indisponivel` |
+| `Cache-Control: no-store` | `test_sem_cache` |
+
+Comandos: `pytest --cov` com PostgreSQL 16 (`DOGMANIA_EXIGIR_BANCO=1`): 655 testes verdes, cobertura 98%; `ruff check`, `ruff format --check` e `mypy --strict` limpos. Contrato OpenAPI sem mudança (`test_contrato_openapi.py`).
+
+### Revisão independente e auditoria de DoD (T-06, 20/12/2026)
+
+Três revisores em paralelo (`code-reviewer`, `security-auditor`, `test-engineer`). Nenhum bloqueante, crítico, alto ou médio. Ajustes feitos antes do commit:
+
+| Apontamento | Correção |
+| --- | --- |
+| Busca na concatenação "nome categoria" aceitava termo que atravessa os dois ("kg cã") | Nome **ou** categoria nos dois adaptadores (RN-36), com teste no SQL e na memória |
+| Lista sem limite de tempo no banco | `SET LOCAL statement_timeout = '5s'` na leitura; teste prova que a conexão volta ao pool sem o limite e sem "só leitura" |
+| Ramo "categoria sumiu durante a lista" sem teste | Teste unitário: vira 503, nunca item sem categoria |
+| Corrente de trocas simultâneas sem ordem verificável (relógio fixo) | Relógio que avança a cada leitura; o "antes" de cada registro é o "depois" do anterior, em 3 rodadas |
+| Ordem troca × exclusão dependia das threads | Teste determinístico das duas ordens, além do concorrente |
+| 401 sem verificar que nada mudou; conta desativada sem teste | 401 com o id semeado, sem gravação nem auditoria; conta desativada (RN-39) nas três rotas |
+| Limites aceitos e filtros combinados só nos inválidos | `tamanho=60`, busca de 100, busca vazia e só espaços; `sem_estoque` + `promocao` + `todos` pelo HTTP |
+| Formato do item comparado só consigo mesmo | Chaves do item conferidas com `ProdutoAdmin` do `openapi-v0.json` |
+| Catálogo público no SQL só por `obter_a_venda` | Também busca e destaques depois de cada troca |
+| Repetição só com a mesma conta | Outra conta repete o estado: 200, um registro, da primeira conta |
+| Foto continua no volume depois da exclusão | Decisão mantida (ADR-008, seção 4: outro produto pode usar a chave); teste prova o comportamento; débito do Lote 3 no backlog |
+
+Mutação conferida pelo `test-engineer`: sem a trava da linha (`with_for_update`), os testes de exclusões simultâneas e de troca × exclusão falham 3 de 3.
+
+Pendente fora do código: a chave de idempotência some com o produto excluído (ADR-008, seção 4). Pergunta P-03 ao Kenzo no [quadro](../../coordenacao.md).

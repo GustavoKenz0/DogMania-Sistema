@@ -17,6 +17,7 @@ from dogmania.adapters.inbound.http.esquemas import (
     CategoriaAdmin,
     CategoriaEntrada,
     CategoriaRef,
+    ContagemProdutos,
     DisponibilidadeEntrada,
     Erro,
     FiltroDisponibilidade,
@@ -35,6 +36,7 @@ from dogmania.adapters.inbound.http.rotas.sessao import RESPOSTA_MUITAS_TENTATIV
 from dogmania.application.ports.inbound.categorias import CategoriaVista, SubcategoriaVista
 from dogmania.application.ports.inbound.produtos import (
     TAMANHO_MAXIMO_IMAGEM,
+    ConsultaProdutosAdmin,
     EntradaImagem,
     EntradaProduto,
     ProdutoVista,
@@ -44,6 +46,7 @@ from dogmania.application.ports.outbound.paginacao import (
     TAMANHO_PAGINA_PADRAO,
 )
 from dogmania.domain.auditoria import AcaoAuditoria, TipoItemAuditoria
+from dogmania.domain.valores import Disponibilidade
 
 _RESPOSTAS_ADMIN: dict[int | str, dict[str, Any]] = {
     401: {"model": Erro, "description": "Sem sessão válida ou conta inativa"},
@@ -113,6 +116,7 @@ def _produto_admin(vista: ProdutoVista) -> ProdutoAdmin:
     summary="Lista com busca por nome/categoria, filtro e contagens (F08 · Lote 2A)",
 )
 def listar_produtos(
+    container: ContainerDep,
     busca: Annotated[str | None, Query(max_length=100)] = None,
     disponibilidade: FiltroDisponibilidade = FiltroDisponibilidade.TODOS,
     promocao: Annotated[
@@ -121,7 +125,33 @@ def listar_produtos(
     pagina: Pagina = 1,
     tamanho: Tamanho = TAMANHO_PAGINA_PADRAO,
 ) -> PaginaProdutosAdmin:
-    raise nao_implementado("2A")
+    resultado = container.listar_produtos_admin.executar(
+        ConsultaProdutosAdmin(
+            termo=busca,
+            disponibilidade=(
+                None
+                if disponibilidade is FiltroDisponibilidade.TODOS
+                else Disponibilidade(disponibilidade.value)
+            ),
+            promocao=promocao,
+            pagina=pagina,
+            tamanho=tamanho,
+        )
+    )
+    contagem = resultado.contagem
+    return PaginaProdutosAdmin(
+        itens=[_produto_admin(v) for v in resultado.itens],
+        total=resultado.total,
+        pagina=resultado.pagina,
+        tamanho=resultado.tamanho,
+        total_paginas=resultado.total_paginas,
+        contagem=ContagemProdutos(
+            todos=contagem.todos,
+            a_venda=contagem.a_venda,
+            sem_estoque=contagem.sem_estoque,
+            promocao=contagem.promocao,
+        ),
+    )
 
 
 @rotas.post(
@@ -179,8 +209,13 @@ def editar_produto(
     tags=["admin-produtos"],
     summary="À venda / Sem estoque, sem apagar (F11 · Lote 2A)",
 )
-def alterar_disponibilidade(produto_id: UUID, entrada: DisponibilidadeEntrada) -> ProdutoAdmin:
-    raise nao_implementado("2A")
+def alterar_disponibilidade(
+    produto_id: UUID, entrada: DisponibilidadeEntrada, container: ContainerDep, admin: AdminDep
+) -> ProdutoAdmin:
+    vista = container.gerir_produtos.alterar_disponibilidade(
+        admin, produto_id, entrada.disponibilidade
+    )
+    return _produto_admin(vista)
 
 
 @rotas.delete(
@@ -191,8 +226,8 @@ def alterar_disponibilidade(produto_id: UUID, entrada: DisponibilidadeEntrada) -
     tags=["admin-produtos"],
     summary="Exclusão definitiva (RN-17 · F12 · Lote 2A)",
 )
-def excluir_produto(produto_id: UUID) -> None:
-    raise nao_implementado("2A")
+def excluir_produto(produto_id: UUID, container: ContainerDep, admin: AdminDep) -> None:
+    container.gerir_produtos.excluir(admin, produto_id)
 
 
 @rotas.post(

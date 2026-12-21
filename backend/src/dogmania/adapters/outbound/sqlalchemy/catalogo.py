@@ -53,11 +53,16 @@ def _escapar_no_banco(expressao: ColumnElement[str]) -> ColumnElement[str]:
     return expressao
 
 
-def condicao_de_busca(termo: str) -> ColumnElement[bool]:
-    """Expressão do índice trigram LIKE ``%`` + termo normalizado e escapado + ``%``."""
+def contem_termo(alvo_normalizado: ColumnElement[str], termo: str) -> ColumnElement[bool]:
+    """``alvo`` LIKE ``%`` + termo normalizado e escapado + ``%``. O alvo já vem normalizado."""
     termo_normalizado = _escapar_no_banco(func.dogmania_normalizar(termo))
     padrao = literal_column("'%'").op("||")(termo_normalizado).op("||")(literal_column("'%'"))
-    return _TEXTO_BUSCAVEL.like(padrao, escape="\\")
+    return alvo_normalizado.like(padrao, escape="\\")
+
+
+def condicao_de_busca(termo: str) -> ColumnElement[bool]:
+    """Expressão do índice trigram (nome e descrição) contendo o termo."""
+    return contem_termo(_TEXTO_BUSCAVEL, termo)
 
 
 def _condicoes(filtro: FiltroCatalogo) -> list[ColumnElement[bool]]:

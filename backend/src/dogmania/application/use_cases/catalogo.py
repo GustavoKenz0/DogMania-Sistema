@@ -8,7 +8,6 @@ parece lista vazia nem "produto não encontrado" (RF-CLI-09, F17).
 from __future__ import annotations
 
 import logging
-import unicodedata
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from uuid import UUID
@@ -27,7 +26,7 @@ from dogmania.application.ports.inbound.catalogo import (
 from dogmania.application.ports.outbound.consultas import CatalogoPublicoPort, FiltroCatalogo
 from dogmania.application.ports.outbound.paginacao import PedidoPagina
 from dogmania.application.ports.outbound.unidade_de_trabalho import UnitOfWorkPort
-from dogmania.application.use_cases.comum import endereco_da_imagem
+from dogmania.application.use_cases.comum import endereco_da_imagem, termo_de_busca
 from dogmania.domain.categoria import Categoria
 from dogmania.domain.classificacao import (
     subcategorias_equivalentes,
@@ -105,12 +104,6 @@ class _Vitrine:
         if produto is None:
             raise ItemNaoEncontrado("produto")
         return produto
-
-
-def termo_de_busca(texto: str | None) -> str | None:
-    """Sem caracteres de controle (``\\x00`` derruba o driver) e sem espaços nas pontas."""
-    limpo = "".join(c for c in (texto or "") if unicodedata.category(c) != "Cc")
-    return limpo.strip() or None
 
 
 def filtro_do_catalogo(consulta: ConsultaCatalogo, categorias: list[Categoria]) -> FiltroCatalogo:

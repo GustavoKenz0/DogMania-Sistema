@@ -100,9 +100,12 @@ class ConsultaProdutosAdminEmMemoria(ConsultaProdutosAdminPort):
     def _combina_termo(self, produto: Produto, termo: str | None) -> bool:
         if not termo:
             return True
+        # RN-36: o termo cabe no nome **ou** na categoria, sem atravessar de um para o outro.
         categoria = self._banco.categorias.get(produto.categoria_id)
-        alvo = f"{produto.nome.valor} {categoria.nome.valor if categoria else ''}"
-        return normalizar(termo.strip()) in normalizar(alvo)
+        alvo = normalizar(termo.strip())
+        return alvo in normalizar(produto.nome.valor) or (
+            categoria is not None and alvo in normalizar(categoria.nome.valor)
+        )
 
     def listar(self, filtro: FiltroProdutosAdmin) -> ResultadoProdutosAdmin:
         self._banco.verificar_disponivel()

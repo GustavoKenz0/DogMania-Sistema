@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import unicodedata
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 
@@ -34,6 +35,12 @@ def barrar_se_excedeu(
     espera = limitador.espera(chave, regra, relogio.agora())
     if espera is not None:
         raise MuitasTentativas(espera)
+
+
+def termo_de_busca(texto: str | None) -> str | None:
+    """Sem caracteres de controle (``\\x00`` derruba o driver) e sem espaços nas pontas."""
+    limpo = "".join(c for c in (texto or "") if unicodedata.category(c) != "Cc")
+    return limpo.strip() or None
 
 
 def endereco_da_imagem(imagem: ImagemProduto, url_publica: Callable[[str], str]) -> str:

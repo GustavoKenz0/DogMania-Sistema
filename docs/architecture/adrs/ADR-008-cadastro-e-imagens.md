@@ -92,7 +92,8 @@ As mensagens de 422 geradas pelo Pydantic passam a sair em português, pelo tipo
 - **Imagens sem uso** (enviada e nunca salva, ou trocada na edição) ficam no volume. A limpeza fica para o Lote 3. Ela precisa comparar com todos os produtos, porque dois produtos podem usar a mesma chave, e respeitar um prazo, porque um formulário pode estar aberto.
 - **Espaço em disco:** dentro do limite de envios, uma conta pode gravar até cerca de 14 GB por dia. Se o volume dividir o disco com o PostgreSQL, o banco pode parar de gravar. Definir a cota do volume e o alerta de disco no Lote 3.
 - **Memória:** definir `mem_limit` da API no Lote 3, acima do pico medido (US-F13), ao escolher a VPS.
-- **Exclusão (T-06):** apagar o produto apaga também a chave de idempotência. Um reenvio tardio da mesma tentativa criaria o produto de novo. Avaliar no Lote 2A.
+- **Exclusão (T-06):** apagar o produto apaga também a chave de idempotência. Um reenvio tardio da mesma tentativa criaria o produto de novo. Avaliado na T-06 (20/12/2026), ainda sem decisão: o caso exige que a resposta do cadastro se perca, que alguém exclua o produto em outra aba e que o mesmo formulário reenvie depois. Duas saídas: aceitar o risco, sem mudança; ou guardar as chaves usadas numa tabela própria com prazo, o que pede migração e novo ADR. Pergunta P-03 ao Kenzo no [quadro](../../coordenacao.md).
+- **Foto após a exclusão (T-06):** o arquivo continua no volume e no endereço público, porque outro produto pode usar a mesma chave. A limpeza das imagens sem uso (item acima) também cobre esse caso.
 - **Remover a subcategoria antiga sem escolher outra** (RN-11) continua sem forma no contrato. Precisa de outro ADR.
 - O corpo do envio é recebido antes da checagem de sessão, por causa da ordem do FastAPI. O limite de 6 MB do Caddy contém o risco.
 - O limite de envios fica na memória da API e vale por instância, como o do login (ADR-003).
