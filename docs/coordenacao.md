@@ -1,6 +1,6 @@
 # Quadro de coordenação — Kenzo, ChatGPT e Claude
 
-Atualizado em 20/12/2026 pelo Claude. Papéis e regras da parceria: [AGENTS.md](../AGENTS.md).
+Atualizado em 21/12/2026 pelo Claude. Papéis e regras da parceria: [AGENTS.md](../AGENTS.md).
 
 Este quadro mostra só o trabalho atual. O detalhe fica nos documentos ligados: regras em [regras-de-negocio.md](regras-de-negocio.md), arquitetura nos [ADRs](architecture/adrs/), planejamento e débitos no [backlog](backlog/backlog.md).
 
@@ -18,10 +18,9 @@ Este quadro mostra só o trabalho atual. O detalhe fica nos documentos ligados: 
 | T-02 | Repetir as varreduras ZAP pública e do painel na versão corrigida | Claude | a fazer: o Docker voltou em 19/12/2026 | [varredura ZAP](backlog/varredura-zap-2026-12-18.md) |
 | T-03 | Corrigir as 11 pendências médias de acessibilidade | — | a fazer | [auditoria](backlog/auditoria-acessibilidade-2026-12-18.md) |
 | T-04 | Reduzir o salto de layout (CLS) no catálogo e no produto | — | a fazer | [desempenho](backlog/desempenho-2026-12-18.md) |
-| T-07 | Backend do Lote 2C: histórico e expurgo de 14 dias | — | a fazer | [backlog](backlog/backlog.md), F14 |
 | T-08 | Lote 3: alertas, backup, VPS e roteiro de publicação | — | a fazer | [backlog](backlog/backlog.md), F15, F18 |
 
-Ordem sugerida pelo Claude, ainda não aprovada pelo Kenzo: T-02, T-03, T-04, T-07 e T-08.
+Ordem sugerida pelo Claude, ainda não aprovada pelo Kenzo: T-02, T-03, T-04 e T-08.
 
 ## Decisões recentes
 
@@ -46,8 +45,8 @@ Só decisões de trabalho. Decisão de regra ou de arquitetura vai para o docume
 
 | Data | Tarefa | Commit |
 |---|---|---|
+| 21/12/2026 | T-07: backend do histórico e expurgo de 14 dias (worker) | `3ae1717` |
 | 20/12/2026 | T-06: backend da lista, da disponibilidade e da exclusão de produto | `9ea18c9` |
 | 20/12/2026 | T-05: backend do cadastro, da edição e da imagem de produto | `68d8180` |
 | 19/12/2026 | T-01: correções da varredura OWASP ZAP | `5435d8f` |
 | 18/12/2026 | Desempenho da home no celular (RNF-05) | `c2cf19b` |
-| 18/12/2026 | Auditoria de acessibilidade e correções de reflow e foco | `9a9c3a4` |
