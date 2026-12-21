@@ -78,8 +78,8 @@ class TestRequireAdmin:
 
     def test_sessao_valida_chega_na_rota(self, ambiente: Ambiente) -> None:
         ambiente.cliente.cookies.set(COOKIE, ambiente.token)
-        # Rota de lote futuro (2C): passa pela sessão e responde 501.
-        resposta = ambiente.cliente.get("/api/admin/auditoria")
+        # Rota de lote futuro (3): passa pela sessão e responde 501.
+        resposta = ambiente.cliente.get("/api/admin/alertas")
         assert resposta.status_code == 501
         assert resposta.json()["codigo"] == "nao_implementado"
 

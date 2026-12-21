@@ -19,7 +19,7 @@ tests: ["[[historicoApi.test.ts]]", "[[TelaHistorico.test.tsx]]", "[[historico-a
 
 **Como** administrador da Dogmania (ADMIN ou SUPER_ADMIN), **quero** consultar no painel as alterações de produtos e categorias dos últimos 14 dias, com quem fez, quando, o que mudou e os valores antes e depois, **para** entender e conferir mudanças, inclusive a que foi substituída numa edição simultânea (RN-38, RN-45).
 
-**Situação (16/12/2026): frontend pronto; backend pendente.** A tela `/dogmania-painel/historico` foi feita contra o contrato congelado `GET /api/admin/auditoria` (`PaginaAuditoria`), com respostas simuladas. Hoje a rota responde `501`, e a tela mostra a falha genérica (nunca "vazio"). Os cenários marcados **(backend: fase seguinte)** dependem da implementação da rota, do registro na mesma transação e do expurgo no `worker`.
+**Situação (21/12/2026): frontend e backend prontos.** A tela `/dogmania-painel/historico` foi feita contra o contrato congelado `GET /api/admin/auditoria` (`PaginaAuditoria`). Na T-07 o backend passou a responder a rota (filtros, paginação, janela de 14 dias), o `worker` do Docker Compose expurga a cada hora e o banco recusa alterar ou apagar registros válidos (migração 0004). Decisões no [ADR-009](../../architecture/adrs/ADR-009-historico-e-expurgo.md). Os cenários antes marcados "fase seguinte" estão em **Relatório do backend**, no fim.
 
 ## Critérios de aceite (BDD em 4 dimensões)
 
@@ -100,8 +100,9 @@ Cenário: Conteúdo do servidor com marcação
   Dado item_nome = "<img src=x onerror=alert(1)>"
   Então o texto aparece literalmente, sem virar HTML
 
-Cenário: Registros não podem ser alterados (RN-38) (backend: fase seguinte)
-  Então a API não tem rota de escrita para auditoria e a conta da aplicação não pode UPDATE/DELETE
+Cenário: Registros não podem ser alterados (RN-38)
+  Então a API não tem rota de escrita para auditoria (405)
+  E o banco recusa UPDATE, TRUNCATE e DELETE de registro com menos de 14 dias
 ```
 
 ### Caos (falhas de infraestrutura, concorrência, repetição)
@@ -122,11 +123,11 @@ Cenário: Troca rápida de filtros
   Quando mudo de página duas vezes seguidas
   Então só a resposta da última consulta é mostrada (as anteriores são canceladas)
 
-Cenário: Registro na mesma transação da mutação (backend: fase seguinte)
+Cenário: Registro na mesma transação da mutação
   Quando a gravação de um produto ou categoria falha
   Então nenhum registro de auditoria é criado (sem sucesso falso)
 
-Cenário: Expurgo após 14 dias (backend: fase seguinte)
+Cenário: Expurgo após 14 dias
   Dado um RelogioPort controlado 14 dias à frente
   Quando o worker roda o expurgo
   Então os registros mais antigos somem e os recentes continuam
@@ -147,7 +148,16 @@ Limites do contrato registrados (não inventados na tela):
 
 ## Definition of Done
 - [x] Testes do frontend escritos antes (vermelho) e agora verdes
-- [ ] Testes do backend (consulta, autorização, mesma transação, expurgo) — fase seguinte
-- [ ] `code-reviewer` sem apontamentos bloqueantes (autorrevisão do frontend feita; revisão formal pendente)
+- [x] Testes do backend (consulta, autorização, mesma transação, expurgo, worker) — T-07
+- [x] `code-reviewer` sem apontamentos bloqueantes (T-07: o único importante, worker sem `DOGMANIA_URL_SITE` em produção, foi corrigido)
 - [x] Rastreabilidade atualizada (linha F14)
 - [ ] Laudo do `quality-auditor` e checklist do `plano-funcionalidades.md` (após o backend)
+
+## Relatório do backend (T-07, 21/12/2026)
+
+- **Consulta:** `ConsultarHistorico` com `ConsultaAuditoriaSql`. Mais recentes primeiro, `id` desempata. Janela de 14 dias aplicada na consulta, mesmo antes do expurgo. `inicio` e `fim` incluídos; data sem fuso ou período invertido → 422 em português. 24 por página, até 60. Banco fora → 503.
+- **Expurgo:** `ExpurgarAuditoria` com o `RelogioPort` (`agora − 14 dias`), também limitado ao relógio do banco. Lotes de 5.000 com limite de tempo. Repetir não apaga registros válidos.
+- **Worker:** serviço `worker` no Docker Compose (`python -m dogmania.worker`). Expurga ao subir e a cada hora; com o banco fora, registra no log e tenta de novo em 5 minutos; SIGTERM encerra na hora. Healthcheck pelo arquivo de batimento (último expurgo bom há menos de 75 minutos). Testado numa pilha descartável: subiu saudável, expurgou só os vencidos, sobreviveu ao banco desligado e parou em 1 s.
+- **Imutabilidade:** migração 0004 (trigger). Limite: não protege contra quem tem a senha do banco; papéis separados no Lote 3 (backlog).
+- **Testes:** `test_casos_de_uso_auditoria.py`, `test_api_auditoria.py`, `test_auditoria_sql.py` (PostgreSQL real).
+- **Auditoria de DoD:** `code-reviewer`, `security-auditor` e `test-engineer`. Corrigidos: worker sem `DOGMANIA_URL_SITE` em produção, expurgo travando com relógio adiantado, lote sem limite de tempo, healthcheck sensível a uma falha só, deslocamento além do total, testes de borda no SQL. Ficaram no backlog do Lote 3: papéis do banco e data do `INSERT`.

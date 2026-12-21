@@ -37,7 +37,7 @@ roles: [tech-lead, product-owner, appsec-security, devops-sre]
 | Testes | pytest (unitário, integração com Postgres real em container), Vitest + Testing Library, **Playwright** (E2E e regressão, Chrome/Edge e viewports de celular/tablet), axe-core (acessibilidade), k6 (carga RNF-08) | Cobre unitário, caixa preta, caixa branca, integração e regressão do plano |
 | Proxy e HTTPS | **Caddy** | HTTPS automático, cabeçalhos de segurança, cache das imagens e do build |
 | Execução | **Docker Compose** na VPS: `caddy`, `api`, `worker`, `postgres` | Um comando para subir e para voltar à versão anterior (RNF-35) |
-| Tarefas agendadas | `worker` com agendador simples (APScheduler) | Expurgo da auditoria após 14 dias, monitor de saúde e alertas, verificação do backup |
+| Tarefas agendadas | `worker` com agendador simples (APScheduler; na T-07 virou um laço simples, ver ADR-009) | Expurgo da auditoria após 14 dias, monitor de saúde e alertas, verificação do backup |
 | E-mail | Porta `NotificadorEmailPort`; adaptador SMTP de um provedor transacional | Endereço do responsável vem de configuração (RN-40), nunca do código |
 | Imagens | Upload JPG/PNG/WebP até 5 MB (RN-14), validado pelo conteúdo e regravado em WebP com Pillow, guardado em volume da VPS | Remove metadados e conteúdo malicioso; entra no backup |
 | CI | GitHub Actions: lint, mypy, testes, build, Gitleaks, pip-audit, npm audit, Trivy na imagem | Quality gates das regras de orquestração |

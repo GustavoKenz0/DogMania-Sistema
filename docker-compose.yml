@@ -49,6 +49,32 @@ services:
         condition: service_completed_successfully
     restart: unless-stopped
 
+  # Tarefas agendadas (ADR-009): expurgo da auditoria após 14 dias (RN-38), ao subir e a cada
+  # hora. Banco fora do ar não derruba o worker: ele tenta de novo a cada 5 minutos.
+  worker:
+    build: ./backend
+    command: ["python", "-m", "dogmania.worker"]
+    environment:
+      DOGMANIA_AMBIENTE: ${DOGMANIA_AMBIENTE:-desenvolvimento}
+      DOGMANIA_DATABASE_URL: postgresql+psycopg://dogmania:${POSTGRES_PASSWORD}@postgres:5432/dogmania
+      # Em produção as configurações exigem o endereço https do site, também no worker.
+      DOGMANIA_URL_SITE: ${DOGMANIA_URL_SITE:-http://localhost:8080}
+    healthcheck:
+      # Saudável = o último expurgo que deu certo tem menos de 75 minutos (batimento do worker).
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os,sys,time; f='/tmp/dogmania-worker-batimento'; sys.exit(0 if time.time()-os.path.getmtime(f)<4500 else 1)"
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    depends_on:
+      migrar:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
   caddy:
     build:
       context: .

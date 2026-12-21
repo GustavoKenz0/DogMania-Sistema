@@ -28,12 +28,14 @@ from dogmania.adapters.outbound.memoria import (
 )
 from dogmania.adapters.outbound.memoria.consultas import (
     CatalogoPublicoEmMemoria,
+    ConsultaAuditoriaEmMemoria,
     ConsultaProdutosAdminEmMemoria,
 )
 from dogmania.adapters.outbound.relogio import RelogioDoSistema
 from dogmania.adapters.outbound.senha_argon2 import HasherSenhaArgon2
 from dogmania.adapters.outbound.sqlalchemy.catalogo import CatalogoPublicoSql
 from dogmania.adapters.outbound.sqlalchemy.consultas_admin import ConsultaProdutosAdminSql
+from dogmania.adapters.outbound.sqlalchemy.consultas_auditoria import ConsultaAuditoriaSql
 from dogmania.adapters.outbound.sqlalchemy.sessoes import SessaoAdminSql
 from dogmania.adapters.outbound.sqlalchemy.unidade_de_trabalho import FabricaUnitOfWorkSql
 from dogmania.application.ports.inbound.acesso import (
@@ -41,6 +43,10 @@ from dogmania.application.ports.inbound.acesso import (
     GerirContasAdminPort,
     PedirRecuperacaoSenhaPort,
     RedefinirSenhaPort,
+)
+from dogmania.application.ports.inbound.auditoria import (
+    ConsultarHistoricoPort,
+    ExpurgarAuditoriaPort,
 )
 from dogmania.application.ports.inbound.catalogo import (
     BuscarCatalogoPort,
@@ -60,6 +66,7 @@ from dogmania.application.ports.inbound.produtos import (
 )
 from dogmania.application.ports.outbound.consultas import (
     CatalogoPublicoPort,
+    ConsultaAuditoriaPort,
     ConsultaProdutosAdminPort,
 )
 from dogmania.application.ports.outbound.relogio import RelogioPort
@@ -75,6 +82,7 @@ from dogmania.application.use_cases.acesso import (
     PedirRecuperacaoSenha,
     RedefinirSenha,
 )
+from dogmania.application.use_cases.auditoria import ConsultarHistorico, ExpurgarAuditoria
 from dogmania.application.use_cases.catalogo import (
     BuscarCatalogo,
     ListarDestaques,
@@ -126,6 +134,9 @@ class Container:
     enviar_imagem: EnviarImagemPort
     # Lote 2A — lista do painel (F08)
     listar_produtos_admin: ListarProdutosAdminPort
+    # Lote 2C — histórico de alterações e expurgo de 14 dias (F14)
+    consultar_historico: ConsultarHistoricoPort
+    expurgar_auditoria: ExpurgarAuditoriaPort
 
 
 def _notificador(config: Configuracoes) -> NotificadorEmailPort:
@@ -179,6 +190,7 @@ def _montar(
     notificador: NotificadorEmailPort,
     catalogo: CatalogoPublicoPort,
     consulta_admin: ConsultaProdutosAdminPort,
+    auditoria: ConsultaAuditoriaPort,
     imagens: ArmazenamentoImagemPort,
 ) -> Container:
     hasher = HasherSenhaArgon2()
@@ -205,6 +217,8 @@ def _montar(
         gerir_produtos=GerirProdutos(uow_factory, imagens, relogio),
         enviar_imagem=EnviarImagem(ProcessadorImagemPillow(), imagens, limitador, relogio),
         listar_produtos_admin=ListarProdutosAdmin(uow_factory, consulta_admin, imagens.url_publica),
+        consultar_historico=ConsultarHistorico(auditoria, relogio),
+        expurgar_auditoria=ExpurgarAuditoria(auditoria, relogio),
     )
 
 
@@ -224,6 +238,7 @@ def montar_container_em_memoria(
         notificador or _notificador(config),
         CatalogoPublicoEmMemoria(banco_usado),
         ConsultaProdutosAdminEmMemoria(banco_usado),
+        ConsultaAuditoriaEmMemoria(banco_usado),
         _em_disco(config) or ArmazenamentoImagemEmMemoria(),
     )
 
@@ -242,5 +257,6 @@ def montar_container(config: Configuracoes) -> Container:
         _notificador(config),
         CatalogoPublicoSql(motor),
         ConsultaProdutosAdminSql(motor),
+        ConsultaAuditoriaSql(motor),
         _em_disco(config) or ArmazenamentoImagemNaoConfigurado(),
     )

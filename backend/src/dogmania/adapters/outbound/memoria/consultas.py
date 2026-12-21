@@ -145,11 +145,14 @@ class ConsultaAuditoriaEmMemoria(ConsultaAuditoriaPort):
         )
 
     def consultar(self, filtro: FiltroAuditoria) -> Pagina[RegistroAuditoria]:
+        self._banco.verificar_disponivel()
         encontrados = [r for r in self._banco.auditoria if self._combina(r, filtro)]
-        encontrados.sort(key=lambda r: r.ocorrido_em, reverse=True)
+        # O id desempata, como no PostgreSQL (paginação estável).
+        encontrados.sort(key=lambda r: (r.ocorrido_em, str(r.id)), reverse=True)
         return _paginar(encontrados, filtro.pagina)
 
     def expurgar_anteriores_a(self, limite: datetime) -> int:
+        self._banco.verificar_disponivel()
         antes = len(self._banco.auditoria)
         self._banco.auditoria = [r for r in self._banco.auditoria if r.ocorrido_em >= limite]
         return antes - len(self._banco.auditoria)

@@ -7,8 +7,9 @@ from uuid import UUID
 
 from sqlalchemy import Row
 
-from dogmania.domain.auditoria import RegistroAuditoria
+from dogmania.domain.auditoria import AcaoAuditoria, RegistroAuditoria, TipoItemAuditoria
 from dogmania.domain.categoria import Categoria, Subcategoria
+from dogmania.domain.conta import Papel
 from dogmania.domain.produto import Produto
 from dogmania.domain.valores import (
     Descricao,
@@ -84,6 +85,21 @@ def produto_para_linha(produto: Produto) -> dict[str, Any]:
         "criado_em": produto.criado_em,
         "atualizado_em": produto.atualizado_em,
     }
+
+
+def auditoria_de(linha: Row[Any]) -> RegistroAuditoria:
+    return RegistroAuditoria(
+        id=linha.id,
+        ocorrido_em=linha.ocorrido_em,
+        conta_id=linha.conta_id,
+        conta_papel=Papel(linha.conta_papel),
+        acao=AcaoAuditoria(linha.acao),
+        tipo_item=TipoItemAuditoria(linha.tipo_item),
+        item_id=linha.item_id,
+        item_nome=linha.item_nome,
+        antes=linha.antes,
+        depois=linha.depois,
+    )
 
 
 def auditoria_para_linha(registro: RegistroAuditoria) -> dict[str, Any]:

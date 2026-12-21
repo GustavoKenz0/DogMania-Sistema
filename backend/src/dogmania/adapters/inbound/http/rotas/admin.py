@@ -32,7 +32,9 @@ from dogmania.adapters.inbound.http.esquemas import (
     SubcategoriaAdmin,
     SubcategoriaEntrada,
 )
+from dogmania.adapters.inbound.http.esquemas import RegistroAuditoria as RegistroAuditoriaDto
 from dogmania.adapters.inbound.http.rotas.sessao import RESPOSTA_MUITAS_TENTATIVAS
+from dogmania.application.ports.inbound.auditoria import ConsultaHistorico
 from dogmania.application.ports.inbound.categorias import CategoriaVista, SubcategoriaVista
 from dogmania.application.ports.inbound.produtos import (
     TAMANHO_MAXIMO_IMAGEM,
@@ -386,6 +388,7 @@ def excluir_subcategoria(
     summary="Histórico de alterações dos últimos 14 dias (RN-38 · Lote 2C)",
 )
 def consultar_auditoria(
+    container: ContainerDep,
     inicio: datetime | None = None,
     fim: datetime | None = None,
     acao: AcaoAuditoria | None = None,
@@ -394,7 +397,37 @@ def consultar_auditoria(
     pagina: Pagina = 1,
     tamanho: Tamanho = TAMANHO_PAGINA_PADRAO,
 ) -> PaginaAuditoria:
-    raise nao_implementado("2C")
+    resultado = container.consultar_historico.executar(
+        ConsultaHistorico(
+            inicio=inicio,
+            fim=fim,
+            acao=acao,
+            tipo_item=tipo_item,
+            item_id=item_id,
+            pagina=pagina,
+            tamanho=tamanho,
+        )
+    )
+    return PaginaAuditoria(
+        itens=[
+            RegistroAuditoriaDto(
+                id=r.id,
+                ocorrido_em=r.ocorrido_em,
+                conta_papel=r.conta_papel,
+                acao=r.acao,
+                tipo_item=r.tipo_item,
+                item_id=r.item_id,
+                item_nome=r.item_nome,
+                antes=r.antes,
+                depois=r.depois,
+            )
+            for r in resultado.itens
+        ],
+        total=resultado.total,
+        pagina=resultado.pagina,
+        tamanho=resultado.tamanho,
+        total_paginas=resultado.total_paginas,
+    )
 
 
 @rotas.get(
