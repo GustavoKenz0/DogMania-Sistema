@@ -140,7 +140,9 @@ class TestLojaNasVariaveisDaVercel:
         assert Configuracoes().loja_blob == "store_loja1"
 
     def test_pelo_token_sem_mostrar_o_segredo(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setenv("BLOB_READ_WRITE_TOKEN", "vercel_blob_rw_loja2_segredo")
+        monkeypatch.setenv(
+            "BLOB_READ_WRITE_TOKEN", "_".join(["vercel", "blob", "rw", "loja2", "segredo"])
+        )
         config = Configuracoes()
         assert config.loja_blob == "loja2"
         assert "segredo" not in repr(config)

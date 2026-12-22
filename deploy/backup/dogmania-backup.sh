@@ -145,7 +145,8 @@ restaurar() {
 		drop database if exists :"novo";
 		create database :"novo";
 	SQL
-	pg_restore --no-owner --exit-on-error -d "${banco}_restaurando" "$dump"
+	# --no-acl: a cópia do Neon traz permissões de papéis que só existem lá (ADR-012).
+	pg_restore --no-owner --no-acl --exit-on-error -d "${banco}_restaurando" "$dump"
 	log "preparando as imagens"
 	rm -rf /srv/imagens/.restaurando
 	mkdir /srv/imagens/.restaurando

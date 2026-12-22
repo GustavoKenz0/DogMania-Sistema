@@ -69,6 +69,28 @@ Com as contas prontas, o Claude aplica as migrações, cria dados fictícios e p
 
 Se não passar, o ADR-012 volta para revisão.
 
-## 4. Domínio
+## 4. Backup diário (GitHub Actions + Backblaze B2)
+
+`.github/workflows/backup.yml` roda todo dia às 03:17 (Brasília). O GitHub pode atrasar. Ele copia o banco e as fotos em uso, cifra com restic, guarda por 30 dias e **restaura a cópia num banco descartável para conferir**. Se falhar, o GitHub avisa por e-mail. Para rodar na hora: *Actions → Backup → Run workflow*.
+
+**No Backblaze B2:** um bucket **Private** só para isto e uma *Application Key* limitada a ele, com leitura e escrita.
+
+**No GitHub**, em *Settings → Secrets and variables → Actions*, cinco segredos:
+
+| Segredo | Valor |
+|---|---|
+| `DOGMANIA_DATABASE_URL` | o endereço do `.env.prototipo` (**sem** `-pooler`) |
+| `RESTIC_REPOSITORY` | `s3:https://` + *Endpoint* do bucket + `/` + nome do bucket |
+| `RESTIC_PASSWORD` | senha longa, inventada só para isto |
+| `BACKUP_S3_CHAVE_ID` | *keyID* |
+| `BACKUP_S3_CHAVE_SECRETA` | *applicationKey* (aparece uma vez só) |
+
+**Guarde a `RESTIC_PASSWORD` também fora do GitHub.** O GitHub não a mostra de novo e, sem ela, nenhuma cópia abre.
+
+O GitHub desliga agendamentos de repositório público após 60 dias sem commit. Ele avisa antes por e-mail: basta religar em *Actions*.
+
+A volta para um servidor próprio usa a mesma cópia: [restauracao.md](restauracao.md), com PostgreSQL 18. Falta o roteiro para devolver a cópia ao Neon e as fotos ao Vercel Blob.
+
+## 5. Domínio
 
 `dogmaniamaringa.com.br` só é ligado na publicação de verdade, depois das etapas 2 a 5 do ADR-012. Até lá, não mude o DNS no Registro.br.

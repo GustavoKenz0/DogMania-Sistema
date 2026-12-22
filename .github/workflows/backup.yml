@@ -1,0 +1,34 @@
+# Cópia diária do banco (Neon) e das fotos (Vercel Blob), com ensaio de restauração (ADR-012).
+# Se falhar, o GitHub manda e-mail ao dono do agendamento. Chaves: docs/operacao/vercel.md.
+name: Backup
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # 03:17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Cópia e ensaio de restauração
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: bash deploy/backup/nuvem.sh
+        env:
+          DOGMANIA_DATABASE_URL: ${{ secrets.DOGMANIA_DATABASE_URL }}
+          RESTIC_REPOSITORY: ${{ secrets.RESTIC_REPOSITORY }}
+          RESTIC_PASSWORD: ${{ secrets.RESTIC_PASSWORD }}
+          BACKUP_S3_CHAVE_ID: ${{ secrets.BACKUP_S3_CHAVE_ID }}
+          BACKUP_S3_CHAVE_SECRETA: ${{ secrets.BACKUP_S3_CHAVE_SECRETA }}
+          # Público: é o começo do endereço de toda foto do site.
+          URL_FOTOS: https://mfrdipx63vpn6kko.public.blob.vercel-storage.com
