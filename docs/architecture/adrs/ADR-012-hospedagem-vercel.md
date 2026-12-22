@@ -13,7 +13,7 @@ roles: [tech-lead, devops-sre, appsec-security]
 
 ## 1. Contexto
 
-Em 22/12/2026 o Kenzo decidiu hospedar na Vercel, no plano grátis (Hobby), sem VPS por enquanto. O objetivo é pagar só o domínio.
+Em 22/12/2026 o Kenzo decidiu hospedar na Vercel, no plano grátis (Hobby), sem VPS por enquanto. No mesmo dia, pediu que **todos os custos sejam zero**, inclusive o domínio. O endereço será um subdomínio grátis, como `dogmania.vercel.app`, se estiver livre.
 
 **Risco aceito pelo Kenzo:** os termos da Vercel (seção 4) limitam o Hobby a "personal or non-commercial use". A Dogmania é uma loja, então a conta pode ser suspensa. A conta e a publicação são do Kenzo. O desenho abaixo funciona igual no plano Pro (US$ 20 por mês), que permite uso comercial.
 
@@ -26,16 +26,21 @@ O sistema atual supõe uma máquina sempre ligada: disco para as fotos, worker c
 | Site (React) | Caddy | arquivos estáticos na Vercel |
 | API (FastAPI) | contêiner | uma função Python 3.13 na Vercel, no mesmo domínio, em `/api` |
 | PostgreSQL | contêiner | **Neon Free**, região São Paulo (`aws-sa-east-1`) |
-| Fotos | volume servido pelo Caddy | **Cloudflare R2** (10 GB grátis, sem cobrança de saída) |
+| Fotos | volume servido pelo Caddy | **Vercel Blob** (1 GB e 10 GB de tráfego por mês, sem cobrança ao passar) |
 | Expurgo de 14 dias (RN-38) | worker, a cada hora | agendamento diário da Vercel |
-| Backup diário (RN-42) | contêiner com restic | GitHub Actions diário: `pg_dump` + restic cifrado para um bucket separado no R2 |
+| Backup diário (RN-42) | contêiner com restic | GitHub Actions diário: `pg_dump` + restic cifrado para o **Backblaze B2** (10 GB grátis) |
 | Alertas (RN-40) | worker, a cada minuto | monitor externo para o site (1 minuto) + verificação do banco e do backup a cada hora |
-| E-mail | SMTP (Resend) | igual |
+| E-mail | SMTP (Resend) | SMTP do Gmail, com uma conta da loja: o Resend precisa de domínio próprio para escrever a qualquer destinatário |
 | HTTPS e cabeçalhos | Caddy | Vercel, com a mesma CSP no `vercel.json` |
 
 **Por que Neon e não Supabase:** o Supabase pausa projetos grátis após 1 semana com pouca atividade e a loja sairia do ar até alguém reativá-la. O Neon declara que não pausa por inatividade. Ele também tem `unaccent` e `pg_trgm`, que a busca usa, e não pede cartão.
 
-**Por que R2 e não Vercel Blob:** o Blob grátis tem 1 GB e 10 GB de tráfego por mês; ao passar, o acesso fica bloqueado por 30 dias e todas as fotos somem. Além disso, com as fotos fora da Vercel, uma suspensão da conta não leva as fotos junto.
+**Por que Vercel Blob e não Cloudflare R2:** o R2 é maior, mas cobra ao passar da cota, e servir as fotos em produção pede um domínio próprio. O Blob nunca cobra. Em troca:
+
+- ao passar da cota, o acesso fica bloqueado por 30 dias e **as fotos somem do site**. Com fotos de cerca de 40 KB, como as do teste de carga, 10 GB dão por volta de 20 mil aberturas do catálogo por mês. A foto será gravada em tamanho menor que hoje para caber nisso;
+- uma suspensão da conta da Vercel leva as fotos junto. Por isso elas entram no backup diário.
+
+Com um domínio próprio no futuro, o R2 volta a ser a melhor opção.
 
 ### Caminho de volta
 
@@ -50,7 +55,8 @@ Consultados em 22/12/2026 nas páginas oficiais. Mudam sem aviso.
 | Vercel Hobby | 1 milhão de execuções; 4 h de CPU; 360 GB-hora de memória; 100 GB de tráfego | na maioria dos casos, espera de 30 dias |
 | Vercel, por pedido | 4,5 MB no corpo; 300 s | erro no pedido |
 | Neon Free | 1 GB de dados; 100 CU-hora; 5 GB de tráfego | **banco suspenso até o mês seguinte: a loja sai do ar** |
-| Cloudflare R2 | 10 GB; 1 milhão de gravações; 10 milhões de leituras | cobrança |
+| Vercel Blob | 1 GB; 10 GB de tráfego; 2 mil gravações | fotos bloqueadas por 30 dias |
+| Backblaze B2 | 10 GB | sem cartão cadastrado não há como cobrar (a confirmar) |
 
 **CPU da Vercel, estimativa:** no teste de carga de 22/12/2026 a API gastou cerca de 14 ms de CPU por pedido. Com cerca de 25 pedidos por visita, 4 h dão por volta de 40 mil visitas por mês. É outra máquina, então precisa ser medido lá.
 
@@ -62,7 +68,7 @@ Consultados em 22/12/2026 nas páginas oficiais. Mudam sem aviso.
 ## 4. O que muda no código
 
 - **Banco:** conexão pelo pooler do Neon, sem pool próprio na função e sem comandos preparados entre conexões. Migrações pela conexão direta, disparadas à mão.
-- **Fotos:** adaptador novo de `ArmazenamentoImagemPort` para R2. A tela reduz no navegador as fotos acima de 4 MB antes de enviar, e o limite de 5 MB da RN-14 continua valendo para quem usa.
+- **Fotos:** adaptador novo de `ArmazenamentoImagemPort` para o Vercel Blob. A tela reduz no navegador as fotos acima de 4 MB antes de enviar, e o limite de 5 MB da RN-14 continua valendo para quem usa.
 - **Worker:** o laço contínuo vira duas rotas internas (expurgo e verificação), protegidas por segredo (`CRON_SECRET`) e seguras para repetir. O estado do monitor fica só no banco.
 - **IP do visitante:** o limite de tentativas de login usa o IP. Atrás da Vercel ele vem em cabeçalho e só pode ser aceito da própria Vercel. Errar aqui bloqueia todos os clientes juntos ou deixa burlar o limite.
 - **Publicação:** a Vercel publica a cada push por padrão. Isso fica **desligado**: a publicação é manual, para manter a regra "nunca deploy em produção sem o ok do Kenzo".
@@ -77,7 +83,8 @@ Consultados em 22/12/2026 nas páginas oficiais. Mudam sem aviso.
 | Cota do Neon esgotada | loja fora do ar até o mês seguinte | regras da seção 3 e aviso por e-mail perto do limite |
 | Nenhum dos serviços grátis promete 99,5% | meta da RN-42 sem garantia | decisão D-2 |
 | Agendamentos do GitHub podem atrasar ou parar em repositório sem atividade | backup não roda | a verificação de hora em hora acusa backup velho; se ela também parar, o monitor externo avisa |
-| Segredos em mais lugares (Vercel, GitHub, Neon, Cloudflare) | mais superfície de ataque | uma chave por serviço, só com a permissão necessária; o bucket do backup tem chave própria |
+| Segredos em mais lugares (Vercel, GitHub, Neon, Backblaze, Gmail) | mais superfície de ataque | uma chave por serviço, só com a permissão necessária; o bucket do backup tem chave própria |
+| Endereço `.vercel.app` | parece menos profissional; mudar depois quebra links, QR codes e a posição no Google | decidir sobre o domínio antes de divulgar o endereço |
 
 ## 6. Decisões que faltam (Kenzo)
 
@@ -88,19 +95,19 @@ Consultados em 22/12/2026 nas páginas oficiais. Mudam sem aviso.
 ## 7. Plano
 
 1. **Protótipo:** site e API na Vercel, com Neon e dados fictícios. Mede o primeiro acesso, as páginas e o consumo das cotas. **Se não passar, paramos aqui** e o ADR volta para revisão.
-2. Fotos no R2 e redução no navegador.
+2. Fotos no Vercel Blob e redução no navegador.
 3. Expurgo e verificação de hora em hora.
 4. Backup pelo GitHub Actions e ensaio de restauração.
 5. Segurança: cabeçalhos, IP do visitante, segredos, nova varredura ZAP.
 6. Teste de carga menor, dentro das cotas e dos termos dos serviços, e publicação com o ok do Kenzo.
 
-O Kenzo cria as contas (Vercel, Neon, Cloudflare, Resend, monitor externo) e registra o domínio.
+O Kenzo cria as contas (Vercel, Neon, Backblaze, Gmail da loja, monitor externo), sem cadastrar cartão em nenhuma. Serviço que exigir cartão é trocado.
 
 ## 8. Não confirmado
 
 - São Paulo no plano grátis: a página do Neon lista a região, sem separar por plano. Na Vercel, o Hobby permite escolher uma região, mas a lista não foi conferida.
 - Termos do Neon para uso comercial no plano grátis: nenhuma restrição achada na página de termos, mas o contrato principal, que é outro documento, não foi lido.
-- Se o R2 grátis pede cartão, e o que é preciso para servir as fotos num endereço próprio.
+- Se o Backblaze B2 grátis pede cartão; os limites de envio do Gmail; a regra atual do Resend sem domínio; a exigência de domínio próprio no R2.
 - Se Pillow, argon2 e psycopg funcionam na função da Vercel. O protótipo responde.
 - "Services", o recurso da Vercel para site e API no mesmo domínio, está em beta.
 
