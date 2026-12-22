@@ -73,6 +73,8 @@ Se não passar, o ADR-012 volta para revisão.
 
 `.github/workflows/backup.yml` roda todo dia às 03:17 (Brasília). O GitHub pode atrasar. Ele copia o banco e as fotos em uso, cifra com restic, guarda por 30 dias e **restaura a cópia num banco descartável para conferir**. Se falhar, o GitHub avisa por e-mail. Para rodar na hora: *Actions → Backup → Run workflow*.
 
+**Primeira cópia no Backblaze em 22/12/2026**, com a restauração conferida (ainda sem produtos nem fotos).
+
 **No Backblaze B2:** um bucket **Private** só para isto e uma *Application Key* limitada a ele, com leitura e escrita.
 
 **No GitHub**, em *Settings → Secrets and variables → Actions*, cinco segredos:
