@@ -47,7 +47,11 @@ jobs:
       - run: mypy
       - run: pytest --cov --cov-report=term-missing --cov-fail-under=85
       - name: pip-audit (dependências com CVE conhecida)
-        run: pip-audit --skip-editable
+        # CVE-2026-137940 (Pillow <= 13.0.0, sem versão corrigida em 22/12/2026): divisão no ImageMath,
+        # que o projeto não usa. O grep garante isso; tirar a exceção quando sair o Pillow corrigido.
+        run: |
+          if grep -rn "ImageMath" src; then echo "ImageMath em uso: a exceção da CVE não vale"; exit 1; fi
+          pip-audit --skip-editable --ignore-vuln CVE-2026-137940
 
   frontend:
     name: Frontend (lint, tipos, Vitest, build, npm audit)
