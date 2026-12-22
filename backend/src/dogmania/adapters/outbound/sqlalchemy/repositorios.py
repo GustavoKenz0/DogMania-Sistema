@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Sequence
 from datetime import datetime
 from typing import Any
@@ -40,6 +41,7 @@ from dogmania.application.ports.outbound.acesso import (
 from dogmania.application.ports.outbound.repositorios import (
     AuditoriaPort,
     CategoriaRepositoryPort,
+    ContagemProdutos,
     ProdutoRepositoryPort,
 )
 from dogmania.domain.auditoria import RegistroAuditoria
@@ -315,6 +317,18 @@ class ProdutoRepositorySql(ProdutoRepositoryPort):
                 select(func.count()).where(produtos.c.subcategoria_id == subcategoria_id)
             ).scalar_one()
         )
+
+    def contar_por_classificacao(self) -> ContagemProdutos:
+        por_categoria: Counter[UUID] = Counter()
+        por_subcategoria: Counter[UUID] = Counter()
+        chaves = (produtos.c.categoria_id, produtos.c.subcategoria_id)
+        for categoria_id, subcategoria_id, total in self._c.execute(
+            select(*chaves, func.count()).group_by(*chaves)
+        ):
+            por_categoria[categoria_id] += total
+            if subcategoria_id is not None:
+                por_subcategoria[subcategoria_id] += total
+        return ContagemProdutos(por_categoria, por_subcategoria)
 
 
 class AuditoriaSql(AuditoriaPort):

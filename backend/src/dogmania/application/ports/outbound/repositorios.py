@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Mapping
+from dataclasses import dataclass
 from uuid import UUID
 
 from dogmania.domain.auditoria import RegistroAuditoria
@@ -46,6 +48,20 @@ class CategoriaRepositoryPort(ABC):
         antes de ler o que vai ser alterado."""
 
 
+@dataclass(frozen=True)
+class ContagemProdutos:
+    """Produtos vinculados a cada categoria e subcategoria. Quem não tem produto não aparece."""
+
+    por_categoria: Mapping[UUID, int]
+    por_subcategoria: Mapping[UUID, int]
+
+    def da_categoria(self, categoria_id: UUID) -> int:
+        return self.por_categoria.get(categoria_id, 0)
+
+    def da_subcategoria(self, subcategoria_id: UUID) -> int:
+        return self.por_subcategoria.get(subcategoria_id, 0)
+
+
 class ProdutoRepositoryPort(ABC):
     @abstractmethod
     def obter(self, produto_id: UUID) -> Produto | None: ...
@@ -75,6 +91,10 @@ class ProdutoRepositoryPort(ABC):
 
     @abstractmethod
     def contar_por_subcategoria(self, subcategoria_id: UUID) -> int: ...
+
+    @abstractmethod
+    def contar_por_classificacao(self) -> ContagemProdutos:
+        """Todas as contagens numa leitura só, para listas (ADR-011)."""
 
 
 class AuditoriaPort(ABC):

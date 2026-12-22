@@ -238,3 +238,7 @@ Resultados locais após a correção: backend 417 passaram, 55 pulados (integra�
 | RF-COM-04: gravação confirmada não avisava as outras abas | `TelaCategorias.tsx` chama `avisarMudancaCatalogo("categorias")` (assinatura de `canalCatalogo.ts` inalterada) só depois de cada gravação confirmada: criar, renomear e excluir categoria; criar, editar e excluir subcategoria. Falha (409) e resultado incerto não avisam. O teste espiona o aviso e falhou antes da mudança (0 chamadas) |
 
 Resultados locais (16/12/2026): Vitest 271/271 em 21 arquivos (31 do F03), `npm run lint` e `npm run typecheck` verdes. Integração e regressão: CI verde em 16/12/2026 com PostgreSQL (run 49742870221).
+
+## T-10 (22/12/2026): consultas da lista admin
+
+A lista do painel fazia 84 consultas, uma contagem por categoria e por subcategoria; agora faz 4, e o número não cresce com os itens. Contagens e regras de classificação iguais. Causa, medição e testes na [ADR-011](../../architecture/adrs/ADR-011-contagem-agrupada-de-produtos.md). Backend: 807 testes verdes com PostgreSQL.

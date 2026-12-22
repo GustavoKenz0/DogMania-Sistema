@@ -81,6 +81,7 @@ As duas funções aceitam ligação registrada numa ponta só (robustez) e ignor
 | Anti-IDOR | A subcategoria precisa ser da categoria do caminho; senão 404 | Não alterar item por id cruzado |
 | Ordem de nova categoria/subcategoria | Fim da lista (`max(ordem) + 1`) | As regras não definem reordenação |
 | Contagens da lista admin | `contar_por_categoria` / `contar_por_subcategoria` por item, na mesma transação (≈81 consultas indexadas com a taxonomia inicial) | Evita porta nova compartilhada nesta onda; trocar por uma consulta agrupada se a medição do Lote 4 apontar lentidão |
+| ↳ desde 22/12/2026 | Substituída pela contagem agrupada da [ADR-011](ADR-011-contagem-agrupada-de-produtos.md) | 84 consultas viraram 4 |
 
 ### 2.7 Escritas concorrentes (revisão independente de 15/12/2026)
 

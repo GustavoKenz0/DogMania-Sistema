@@ -97,6 +97,10 @@ class TestRepositorios:
         with UnitOfWorkEmMemoria(banco) as uow:
             assert uow.produtos.contar_por_categoria(caes.id) == 2
             assert uow.produtos.contar_por_subcategoria(racao.id) == 1
+            contagem = uow.produtos.contar_por_classificacao()
+        assert contagem.por_categoria == {caes.id: 2}
+        assert contagem.por_subcategoria == {racao.id: 1}
+        assert contagem.da_subcategoria(caes.subcategorias[1].id) == 0
 
 
 class TestCatalogoPublico:

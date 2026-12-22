@@ -5,10 +5,13 @@ from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
+from typing import Any
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import Engine, text
+from sqlalchemy import Engine, event, text
 
 from dogmania.adapters.outbound.memoria import RelogioFixo
 from dogmania.adapters.outbound.sqlalchemy.migracoes import aplicar_migracoes, desfazer_migracoes
@@ -17,7 +20,7 @@ from dogmania.application.use_cases.categorias import GerirCategorias, ListarCat
 from dogmania.domain.categoria import Categoria, Subcategoria, ligar
 from dogmania.domain.erros import RegraVioladaError
 from dogmania.domain.taxonomia_inicial import id_categoria_inicial, id_subcategoria_inicial
-from dogmania.domain.valores import NomeCategoria, NomeSubcategoria
+from dogmania.domain.valores import Disponibilidade, NomeCategoria, NomeSubcategoria
 from tests.fabricas import ADMIN, AGORA, produto
 
 CAES = id_categoria_inicial("Cães")
@@ -302,3 +305,66 @@ class TestMigracao0003:
         )
         aplicar_migracoes(url)
         assert _contar(banco_limpo, "select count(*) from ligacoes_subcategorias") == 19
+
+
+@contextmanager
+def _consultas(motor: Engine) -> Iterator[list[str]]:
+    """Guarda cada comando que chega ao banco enquanto o bloco roda."""
+    comandos: list[str] = []
+
+    def anotar(_c: Any, _cur: Any, comando: str, *_resto: Any) -> None:
+        comandos.append(comando)
+
+    event.listen(motor, "before_cursor_execute", anotar)
+    try:
+        yield comandos
+    finally:
+        event.remove(motor, "before_cursor_execute", anotar)
+
+
+class TestConsultasDaListaAdmin:
+    """T-10 (ADR-011): a lista do painel não conta produtos item por item."""
+
+    def test_numero_de_consultas_nao_cresce_com_os_itens(
+        self, gerir: GerirCategorias, banco_limpo: Engine
+    ) -> None:
+        with _consultas(banco_limpo) as antes:
+            gerir.listar()
+        for i in range(3):
+            nova = gerir.criar_categoria(ADMIN, f"Extra {i}")
+            for j in range(4):
+                gerir.criar_subcategoria(ADMIN, nova.id, f"Sub {j}", [])
+        with _consultas(banco_limpo) as depois:
+            assert len(gerir.listar()) == 11
+        # categorias, subcategorias, ligações e uma única contagem agrupada
+        assert len(antes) == 4, antes
+        assert len(depois) == 4, depois
+
+    def test_contagens_iguais_as_do_banco_item_a_item(
+        self, gerir: GerirCategorias, uow: FabricaUnitOfWorkSql
+    ) -> None:
+        with uow() as u:
+            categorias = {c.id: c for c in u.categorias.listar()}
+            for _ in range(2):
+                u.produtos.adicionar(produto(categorias[CAES], subcategoria_id=RACAO_CAES))
+            u.produtos.adicionar(produto(categorias[CAES], subcategoria_id=BELEZA_CAES))
+            u.produtos.adicionar(
+                produto(
+                    categorias[CAES],
+                    subcategoria_id=RACAO_CAES,
+                    disponibilidade=Disponibilidade.SEM_ESTOQUE,
+                )
+            )
+            u.produtos.adicionar(produto(categorias[RACOES], subcategoria_id=PARA_CAES))
+            u.produtos.adicionar(produto(categorias[RACOES]))  # sem subcategoria (RN-11)
+            u.commit()
+        lista = gerir.listar()
+        por_categoria = {c.id: c.quantidade_produtos for c in lista}
+        por_sub = {s.id: s.quantidade_produtos for c in lista for s in c.subcategorias}
+        with uow() as u:
+            assert por_categoria == {i: u.produtos.contar_por_categoria(i) for i in por_categoria}
+            assert por_sub == {i: u.produtos.contar_por_subcategoria(i) for i in por_sub}
+        assert (por_categoria[CAES], por_categoria[RACOES], por_categoria[HIGIENE]) == (4, 2, 0)
+        # Subcategorias ligadas (RN-12) não somam os produtos uma da outra.
+        assert (por_sub[RACAO_CAES], por_sub[PARA_CAES], por_sub[BELEZA_CAES]) == (3, 1, 1)
+        assert sum(por_sub.values()) == 5

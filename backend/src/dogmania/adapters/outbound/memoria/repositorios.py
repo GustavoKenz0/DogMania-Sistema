@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+from collections import Counter
 from datetime import datetime
 from uuid import UUID
 
@@ -12,6 +13,7 @@ from dogmania.application.ports.outbound.acesso import (
 from dogmania.application.ports.outbound.repositorios import (
     AuditoriaPort,
     CategoriaRepositoryPort,
+    ContagemProdutos,
     ProdutoRepositoryPort,
 )
 from dogmania.domain.auditoria import RegistroAuditoria
@@ -128,6 +130,13 @@ class ProdutoRepositoryEmMemoria(ProdutoRepositoryPort):
 
     def contar_por_subcategoria(self, subcategoria_id: UUID) -> int:
         return sum(1 for p in self._banco.produtos.values() if p.subcategoria_id == subcategoria_id)
+
+    def contar_por_classificacao(self) -> ContagemProdutos:
+        itens = self._banco.produtos.values()
+        return ContagemProdutos(
+            por_categoria=Counter(p.categoria_id for p in itens),
+            por_subcategoria=Counter(p.subcategoria_id for p in itens if p.subcategoria_id),
+        )
 
 
 class AuditoriaEmMemoria(AuditoriaPort):

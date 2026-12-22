@@ -232,12 +232,11 @@ class GerirCategorias(GerirCategoriasPort):
     def listar(self) -> list[CategoriaVista]:
         with infraestrutura("listar categorias (admin)"), self._uow() as uow:
             taxonomia = _Taxonomia(uow.categorias.listar())
-            return [
-                taxonomia.vista(
-                    c, uow.produtos.contar_por_categoria, uow.produtos.contar_por_subcategoria
-                )
-                for c in taxonomia.categorias
-            ]
+            contagem = uow.produtos.contar_por_classificacao()
+        return [
+            taxonomia.vista(c, contagem.da_categoria, contagem.da_subcategoria)
+            for c in taxonomia.categorias
+        ]
 
     # ---------- categorias ----------
 
