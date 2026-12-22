@@ -68,11 +68,11 @@ Consultados em 22/12/2026 nas páginas oficiais. Mudam sem aviso.
 ## 4. O que muda no código
 
 - **Banco:** nada muda no código. A função usa o endereço com `-pooler` do Neon e mantém o pool atual com `pool_pre_ping`, como o guia do Neon indica; o sistema só usa `SET LOCAL` e travas de transação, que o pooler aceita. Migrações pelo endereço direto, disparadas à mão.
-- **Fotos:** adaptador novo de `ArmazenamentoImagemPort` para o Vercel Blob. A tela reduz no navegador as fotos acima de 4 MB antes de enviar, e o limite de 5 MB da RN-14 continua valendo para quem usa.
+- **Fotos:** adaptador novo de `ArmazenamentoImagemPort` para o Vercel Blob, com o SDK oficial `vercel-blob`. Liga sozinho quando existe `BLOB_STORE_ID`, que a Vercel cria. A tela reduz no navegador as fotos acima de 4 MB para 1.600 px antes de enviar, e o limite de 5 MB da RN-14 continua valendo para quem usa.
 - **Worker:** o laço contínuo vira duas rotas internas (expurgo e verificação), protegidas por segredo (`CRON_SECRET`) e seguras para repetir. O desenho dos alertas está em aberto (abaixo).
 - **IP do visitante:** o limite de tentativas de login usa o IP. Na Vercel ele vem em `X-Forwarded-For`, que ela sobrescreve para impedir falsificação. O cabeçalho só é lido quando `DOGMANIA_CABECALHO_IP` está definida. Errar aqui bloqueia todos os clientes juntos ou deixa burlar o limite.
 - **Alertas (a definir antes da etapa 3):** o código atual não serve para rodar de hora em hora. Ele exige duas falhas seguidas e zera a conta a cada processo novo, então o aviso de banco fora do ar poderia nunca sair. Faltam: o que dispara a verificação (o agendamento grátis da Vercel é só diário), onde guardar o estado fora do banco para não repetir e-mails (RN-40), duas tentativas dentro da mesma verificação, validade maior que 1 hora no painel e um aviso quando a própria verificação parar.
-- **Limite de tentativas:** hoje fica na memória de cada instância. A Vercel pode abrir várias, e cada uma contaria do zero. **Antes do lançamento**, a contagem passa para o banco, como o ADR-003 já previa.
+- **Limite de tentativas:** a Vercel pode abrir várias instâncias, e na memória cada uma contaria do zero. A contagem passou para o banco (tabela `tentativas`), como o ADR-003 já previa. A tabela guarda só um resumo do IP e do e-mail, por até 1 dia. Pedidos simultâneos ainda podem passar um pouco do limite.
 - **Expurgo (RN-38):** uma vez por dia, um registro pode ficar guardado até 1 dia além dos 14. A consulta já não o mostra (ADR-009).
 - **Publicação:** pela linha de comando da Vercel. O repositório não é ligado a ela e o `vercel.json` desliga a publicação por push, para manter a regra "nunca deploy em produção sem o ok do Kenzo".
 - **Contrato OpenAPI público:** sem mudança prevista.

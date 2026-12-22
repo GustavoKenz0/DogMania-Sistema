@@ -20,6 +20,7 @@ from dogmania.adapters.outbound.imagens import (
     ArmazenamentoImagemNaoConfigurado,
     ProcessadorImagemPillow,
 )
+from dogmania.adapters.outbound.imagens_blob import ArmazenamentoImagemVercelBlob
 from dogmania.adapters.outbound.memoria import (
     ArmazenamentoImagemEmMemoria,
     BancoEmMemoria,
@@ -40,6 +41,7 @@ from dogmania.adapters.outbound.sonda_site import SondaSiteHttp
 from dogmania.adapters.outbound.sqlalchemy.catalogo import CatalogoPublicoSql
 from dogmania.adapters.outbound.sqlalchemy.consultas_admin import ConsultaProdutosAdminSql
 from dogmania.adapters.outbound.sqlalchemy.consultas_auditoria import ConsultaAuditoriaSql
+from dogmania.adapters.outbound.sqlalchemy.limitador import LimitadorTentativasSql
 from dogmania.adapters.outbound.sqlalchemy.monitoramento import MonitoramentoSql
 from dogmania.adapters.outbound.sqlalchemy.sessoes import SessaoAdminSql
 from dogmania.adapters.outbound.sqlalchemy.unidade_de_trabalho import FabricaUnitOfWorkSql
@@ -73,6 +75,7 @@ from dogmania.application.ports.inbound.produtos import (
     GerirProdutosPort,
     ListarProdutosAdminPort,
 )
+from dogmania.application.ports.outbound.acesso import LimitadorTentativasPort
 from dogmania.application.ports.outbound.consultas import (
     CatalogoPublicoPort,
     ConsultaAuditoriaPort,
@@ -195,9 +198,10 @@ def _sessoes_em_memoria(
     return sessoes
 
 
-def _em_disco(config: Configuracoes) -> ArmazenamentoImagemPort | None:
-    pasta = config.diretorio_imagens
-    return ArmazenamentoImagemEmDisco(pasta) if pasta else None
+def _imagens(config: Configuracoes) -> ArmazenamentoImagemPort | None:
+    if config.diretorio_imagens:
+        return ArmazenamentoImagemEmDisco(config.diretorio_imagens)
+    return ArmazenamentoImagemVercelBlob(config.loja_blob) if config.loja_blob else None
 
 
 def _estado_local(config: Configuracoes) -> EstadoLocalPort:
@@ -221,11 +225,11 @@ def _montar(
     consulta_admin: ConsultaProdutosAdminPort,
     auditoria: ConsultaAuditoriaPort,
     imagens: ArmazenamentoImagemPort,
+    limitador: LimitadorTentativasPort,
     monitoramento: MonitoramentoRepositoryPort,
     sonda_site: SondaSitePort,
 ) -> Container:
     hasher = HasherSenhaArgon2()
-    limitador = LimitadorTentativasEmMemoria()
     return Container(
         configuracoes=config,
         relogio=relogio,
@@ -281,7 +285,8 @@ def montar_container_em_memoria(
         CatalogoPublicoEmMemoria(banco_usado),
         ConsultaProdutosAdminEmMemoria(banco_usado),
         ConsultaAuditoriaEmMemoria(banco_usado),
-        _em_disco(config) or ArmazenamentoImagemEmMemoria(),
+        _imagens(config) or ArmazenamentoImagemEmMemoria(),
+        LimitadorTentativasEmMemoria(),
         banco_usado.monitoramento,
         SondaSiteFalsa(),
     )
@@ -301,7 +306,8 @@ def montar_container(config: Configuracoes) -> Container:
         CatalogoPublicoSql(motor),
         ConsultaProdutosAdminSql(motor),
         ConsultaAuditoriaSql(motor),
-        _em_disco(config) or ArmazenamentoImagemNaoConfigurado(),
+        _imagens(config) or ArmazenamentoImagemNaoConfigurado(),
+        LimitadorTentativasSql(motor),
         MonitoramentoSql(_motor_monitor(url)),
         SondaSiteHttp(config.url_monitorada or config.url_site),
     )

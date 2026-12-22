@@ -7,6 +7,7 @@ import {
   TIPOS_ACEITOS,
   formatarTamanho,
   lerComoDataUrl,
+  reduzirParaEnvio,
   urlSeguraParaPrevia,
   verificarArquivoImagem,
 } from "./imagem";
@@ -119,7 +120,9 @@ export function CampoImagem({ idArquivo, idUrl, valor, aoMudar, erro, desabilita
     setProgresso(0);
     aoMudar((anterior) => ({ ...anterior, envio: "enviando" }));
     try {
-      const enviada = await enviarImagem(sessao.csrf_token, local.arquivo, {
+      const arquivo = await reduzirParaEnvio(local.arquivo);
+      if (controle.signal.aborted) return;
+      const enviada = await enviarImagem(sessao.csrf_token, arquivo, {
         aoProgresso: setProgresso,
         sinal: controle.signal,
       });

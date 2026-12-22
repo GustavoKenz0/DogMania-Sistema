@@ -34,7 +34,7 @@ from dogmania.application.ports.outbound.servicos import (
 )
 from dogmania.application.ports.outbound.unidade_de_trabalho import UnitOfWorkPort
 from dogmania.application.tokens import gerar_token, hash_token
-from dogmania.application.use_cases.comum import barrar_se_excedeu
+from dogmania.application.use_cases.comum import barrar_se_excedeu, contar_tentativa
 from dogmania.domain.conta import (
     DURACAO_SESSAO,
     ContaAdmin,
@@ -110,7 +110,7 @@ class Entrar(EntrarPort):
     def executar(self, email: str, senha: str, origem: str) -> SessaoIniciada:
         chave_ip = f"login:ip:{origem}"
         barrar_se_excedeu(self._limitador, chave_ip, LIMITE_LOGIN_IP, self._relogio)
-        self._limitador.registrar(chave_ip, LIMITE_LOGIN_IP, self._relogio.agora())
+        contar_tentativa(self._limitador, chave_ip, LIMITE_LOGIN_IP, self._relogio)
 
         endereco = _email_ou_none(email)
         chave_email = f"login:email:{endereco.valor if endereco else email.strip().lower()}"
@@ -119,11 +119,11 @@ class Entrar(EntrarPort):
         with _infraestrutura("login"):
             conta = self._autenticar(endereco, senha)
         if conta is None:
-            self._limitador.registrar(chave_email, LIMITE_LOGIN_EMAIL, self._relogio.agora())
+            contar_tentativa(self._limitador, chave_email, LIMITE_LOGIN_EMAIL, self._relogio)
             raise CredenciaisInvalidas
-        self._limitador.limpar(chave_email)
         admin = conta.autenticado()
         with _infraestrutura("login"):
+            self._limitador.limpar(chave_email)
             sessao = self._sessoes.criar(admin, self._relogio.agora())
         return SessaoIniciada(admin=admin, sessao=sessao)
 
@@ -160,7 +160,7 @@ class PedirRecuperacaoSenha(PedirRecuperacaoSenhaPort):
     def executar(self, email: str, origem: str) -> None:
         chave_ip = f"recuperacao:ip:{origem}"
         barrar_se_excedeu(self._limitador, chave_ip, LIMITE_RECUPERACAO_IP, self._relogio)
-        self._limitador.registrar(chave_ip, LIMITE_RECUPERACAO_IP, self._relogio.agora())
+        contar_tentativa(self._limitador, chave_ip, LIMITE_RECUPERACAO_IP, self._relogio)
 
         endereco = _email_ou_none(email)
         if endereco is None:

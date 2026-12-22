@@ -32,9 +32,17 @@ def infraestrutura(operacao: str) -> Iterator[None]:
 def barrar_se_excedeu(
     limitador: LimitadorTentativasPort, chave: str, regra: JanelaLimite, relogio: RelogioPort
 ) -> None:
-    espera = limitador.espera(chave, regra, relogio.agora())
+    with infraestrutura("limite de tentativas"):
+        espera = limitador.espera(chave, regra, relogio.agora())
     if espera is not None:
         raise MuitasTentativas(espera)
+
+
+def contar_tentativa(
+    limitador: LimitadorTentativasPort, chave: str, regra: JanelaLimite, relogio: RelogioPort
+) -> None:
+    with infraestrutura("limite de tentativas"):
+        limitador.registrar(chave, regra, relogio.agora())
 
 
 def termo_de_busca(texto: str | None) -> str | None:

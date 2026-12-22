@@ -236,6 +236,16 @@ class TestMontagem:
         with pytest.raises(ServicoIndisponivel):
             montar_container(config).enviar_imagem.executar(ADMIN, arquivo("PNG"))
 
+    def test_limite_de_tentativas_sem_banco_responde_indisponivel(self) -> None:
+        """ADR-012: o limite fica no banco; a falha dele não pode virar erro 500 no login."""
+        container = montar_container(
+            Configuracoes(ambiente="teste", database_url=SecretStr("postgresql+psycopg://x@y/z"))
+        )
+        with pytest.raises(ServicoIndisponivel):
+            container.entrar.executar("a@exemplo.com", "senha-qualquer-1", "203.0.113.1")
+        with pytest.raises(ServicoIndisponivel):
+            container.pedir_recuperacao.executar("a@exemplo.com", "203.0.113.1")
+
 
 class TestDisco:
     def test_salva_confere_e_remove(self, tmp_path: Path) -> None:

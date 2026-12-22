@@ -108,6 +108,38 @@ export function urlSeguraParaPrevia(url: string): string | null {
   }
 }
 
+/** A Vercel recusa pedidos acima de 4,5 MB (ADR-012): acima de 4 MB, a foto vai reduzida. */
+export const TAMANHO_SEM_REDUCAO = 4 * 1024 * 1024;
+/** Mesmo lado máximo que o servidor guarda (ADR-008): reduzir aqui não perde nada. */
+const LADO_MAXIMO = 1600;
+
+/**
+ * Devolve a foto pronta para envio. Se o navegador não conseguir reduzir, devolve o original e o
+ * servidor decide. JPEG com fundo branco, porque nem todo navegador grava WebP.
+ */
+export async function reduzirParaEnvio(arquivo: File): Promise<File> {
+  if (arquivo.size <= TAMANHO_SEM_REDUCAO) return arquivo;
+  try {
+    const foto = await createImageBitmap(arquivo);
+    const escala = Math.min(1, LADO_MAXIMO / Math.max(foto.width, foto.height));
+    const tela = document.createElement("canvas");
+    tela.width = Math.max(1, Math.round(foto.width * escala));
+    tela.height = Math.max(1, Math.round(foto.height * escala));
+    const pincel = tela.getContext("2d");
+    if (!pincel) return arquivo;
+    pincel.fillStyle = "#fff";
+    pincel.fillRect(0, 0, tela.width, tela.height);
+    pincel.imageSmoothingQuality = "high";
+    pincel.drawImage(foto, 0, 0, tela.width, tela.height);
+    foto.close();
+    const reduzida = await new Promise<Blob | null>((resolver) => tela.toBlob(resolver, "image/jpeg", 0.92));
+    if (!reduzida || reduzida.size >= arquivo.size) return arquivo;
+    return new File([reduzida], arquivo.name.replace(/\.[^.]*$/, "") + ".jpg", { type: "image/jpeg" });
+  } catch {
+    return arquivo;
+  }
+}
+
 export function formatarTamanho(bytes: number): string {
   if (bytes < 1024) return `${bytes} bytes`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;

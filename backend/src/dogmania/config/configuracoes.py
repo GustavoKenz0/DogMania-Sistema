@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 from typing import Literal, Self
 
-from pydantic import SecretStr, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Ambiente = Literal["desenvolvimento", "teste", "producao"]
@@ -45,6 +45,9 @@ class Configuracoes(BaseSettings):
 
     # Onde guardar as imagens enviadas (ADR-008). Com banco e sem valor, o envio fica desligado.
     diretorio_imagens: Path | None = None
+    # Loja do Vercel Blob (ADR-012). A Vercel cria a variável, sem o nosso prefixo, ao ligar a loja
+    # ao projeto. O diretório, se houver, tem prioridade.
+    loja_blob: str | None = Field(default=None, validation_alias="BLOB_STORE_ID")
 
     @field_validator(
         "database_url",
@@ -55,6 +58,7 @@ class Configuracoes(BaseSettings):
         "smtp_usuario",
         "smtp_senha",
         "diretorio_imagens",
+        "loja_blob",
         mode="before",
     )
     @classmethod

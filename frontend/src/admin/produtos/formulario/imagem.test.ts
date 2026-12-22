@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   TAMANHO_MAXIMO_IMAGEM,
+  TAMANHO_SEM_REDUCAO,
   formatarTamanho,
   lerComoDataUrl,
+  reduzirParaEnvio,
   urlSeguraParaPrevia,
   verificarArquivoImagem,
 } from "./imagem";
@@ -128,5 +130,45 @@ describe("prévia local", () => {
     expect(formatarTamanho(512)).toBe("512 bytes");
     expect(formatarTamanho(300 * 1024)).toBe("300 KB");
     expect(formatarTamanho(Math.round(1.5 * 1024 * 1024))).toBe("1,5 MB");
+  });
+});
+
+describe("reduzirParaEnvio (limite de 4,5 MB por pedido na Vercel, ADR-012)", () => {
+  const grande = () => arquivo("racao.foto.png", "image/png", PNG, TAMANHO_SEM_REDUCAO + 1);
+
+  function navegador(largura: number, altura: number, saida: Blob | null) {
+    const telas: HTMLCanvasElement[] = [];
+    vi.stubGlobal("createImageBitmap", vi.fn().mockResolvedValue({ width: largura, height: altura, close: vi.fn() }));
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(function (this: HTMLCanvasElement) {
+      telas.push(this);
+      return { fillRect: vi.fn(), drawImage: vi.fn() } as unknown as CanvasRenderingContext2D;
+    } as never);
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((aoTerminar) => aoTerminar(saida));
+    return telas;
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("não mexe na foto até 4 MB", async () => {
+    const pequena = arquivo("a.png", "image/png", PNG, TAMANHO_SEM_REDUCAO);
+    expect(await reduzirParaEnvio(pequena)).toBe(pequena);
+  });
+
+  it("reduz a maior para 1600 px e troca a extensão", async () => {
+    const telas = navegador(4000, 3000, new Blob([new Uint8Array(JPEG)]));
+    const enviada = await reduzirParaEnvio(grande());
+    expect([telas[0].width, telas[0].height]).toEqual([1600, 1200]);
+    expect([enviada.name, enviada.type, enviada.size]).toEqual(["racao.foto.jpg", "image/jpeg", JPEG.length]);
+  });
+
+  it("envia o original se o navegador não conseguir reduzir", async () => {
+    navegador(4000, 3000, null);
+    const original = grande();
+    expect(await reduzirParaEnvio(original)).toBe(original);
+    vi.stubGlobal("createImageBitmap", vi.fn().mockRejectedValue(new Error("sem memória")));
+    expect(await reduzirParaEnvio(original)).toBe(original);
   });
 });

@@ -219,3 +219,15 @@ execucoes_backup = Table(
     Column("detalhe", Text, nullable=False),
     Index("ix_execucoes_backup_iniciado_em", "iniciado_em"),
 )
+
+# ---------- limite de tentativas (RF-COM-03 · ADR-012) ----------
+
+tentativas = Table(
+    "tentativas",
+    metadata,
+    Column("id", Uuid, primary_key=True, server_default=func.gen_random_uuid()),
+    Column("chave", String(64), nullable=False),
+    Column("ocorrido_em", DateTime(timezone=True), nullable=False),
+    Index("ix_tentativas_chave_ocorrido_em", "chave", "ocorrido_em"),
+    Index("ix_tentativas_ocorrido_em", "ocorrido_em"),
+)

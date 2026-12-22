@@ -43,6 +43,7 @@ from dogmania.application.ports.outbound.servicos import (
 from dogmania.application.ports.outbound.unidade_de_trabalho import UnitOfWorkPort
 from dogmania.application.use_cases.comum import (
     barrar_se_excedeu,
+    contar_tentativa,
     endereco_da_imagem,
     infraestrutura,
     termo_de_busca,
@@ -341,7 +342,7 @@ class EnviarImagem(EnviarImagemPort):
     def executar(self, admin: AdminAutenticado, conteudo: bytes) -> ImagemGuardada:
         chave_limite = f"imagem:conta:{admin.conta_id}"
         barrar_se_excedeu(self._limitador, chave_limite, LIMITE_ENVIOS_IMAGEM, self._relogio)
-        self._limitador.registrar(chave_limite, LIMITE_ENVIOS_IMAGEM, self._relogio.agora())
+        contar_tentativa(self._limitador, chave_limite, LIMITE_ENVIOS_IMAGEM, self._relogio)
         if len(conteudo) > TAMANHO_MAXIMO_IMAGEM:
             raise ArquivoGrande
         if not conteudo:
