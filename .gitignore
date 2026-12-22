@@ -19,3 +19,8 @@ frontend/desempenho.json
 
 # Grafo local do Graphify
 graphify-out/
+
+# Ligação local com a Vercel e variáveis baixadas por ela (ADR-012)
+.vercel/
+.env.*
+!.env.example

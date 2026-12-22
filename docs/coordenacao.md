@@ -16,7 +16,7 @@ Este quadro mostra só o trabalho atual. O detalhe fica nos documentos ligados: 
 | ID | Tarefa | Responsável | Estado | Referência |
 |---|---|---|---|---|
 | T-11 | Teste de carga antes do lançamento (RNF-05 a RNF-08, RN-42) | Claude | em andamento | [backlog, Lote 4](backlog/backlog.md) |
-| T-12 | Hospedar na Vercel, sem VPS: protótipo e adaptações | Claude | bloqueada: espera a aprovação do ADR | [ADR-012](architecture/adrs/ADR-012-hospedagem-vercel.md) |
+| T-12 | Hospedar na Vercel, sem VPS: protótipo e adaptações | Claude | em andamento: protótipo | [ADR-012](architecture/adrs/ADR-012-hospedagem-vercel.md) |
 | T-02 | Repetir as varreduras ZAP pública e do painel na versão corrigida | Claude | a fazer: o Docker voltou em 19/12/2026 | [varredura ZAP](backlog/varredura-zap-2026-12-18.md) |
 | T-03 | Corrigir as 11 pendências médias de acessibilidade | — | a fazer | [auditoria](backlog/auditoria-acessibilidade-2026-12-18.md) |
 | T-04 | Reduzir o salto de layout (CLS) no catálogo e no produto | — | a fazer | [desempenho](backlog/desempenho-2026-12-18.md) |
@@ -30,6 +30,7 @@ Só decisões de trabalho. Decisão de regra ou de arquitetura vai para o docume
 | Data | Decisão | Quem |
 |---|---|---|
 | 22/12/2026 | Hospedar na Vercel, no plano grátis e sem VPS por enquanto, com custo zero de hospedagem. Domínio comprado: `dogmaniamaringa.com.br`. Avisado de que os termos do plano não permitem uso comercial | Kenzo |
+| 22/12/2026 | [ADR-012](architecture/adrs/ADR-012-hospedagem-vercel.md) aprovado, com aviso de falha do banco e da cópia em até 1 hora e metas de 3 s e 99,5% sem garantia | Kenzo |
 | 19/12/2026 | Imagem antiga inválida: o produto continua à venda, sem foto ([ADR-008](architecture/adrs/ADR-008-cadastro-e-imagens.md)) | Kenzo |
 | 19/12/2026 | Claude e ChatGPT trabalham juntos; contradições são questionadas antes de executar | Kenzo |
 | 19/12/2026 | O repositório é a memória comum, com este quadro e o `AGENTS.md` | Kenzo |
@@ -43,7 +44,6 @@ Só decisões de trabalho. Decisão de regra ou de arquitetura vai para o docume
 | P-02 | Razão social, CNPJ e canal de privacidade, para publicar a [política de privacidade](backlog/user-stories/US-L4-politica-de-privacidade.md) | Kenzo | Backlog |
 | P-03 | Produto excluído perde a chave de idempotência: um reenvio tardio do mesmo cadastro o recriaria. Aceitar o risco ou guardar as chaves usadas (migração e ADR)? | Kenzo | [ADR-008](architecture/adrs/ADR-008-cadastro-e-imagens.md), seção 4 |
 | P-04 | A chave do bucket na VPS pode apagar todas as cópias. Retenção imutável no bucket, limpeza feita de fora ou aceitar o risco? | Kenzo | [ADR-010](architecture/adrs/ADR-010-alertas-backup-e-hospedagem.md), 2.6 |
-| P-05 | Aprovar o ADR da Vercel e as decisões D-1 a D-3 (alertas do banco em até 1 hora, metas sem garantia, texto da RN-43)? | Kenzo | [ADR-012](architecture/adrs/ADR-012-hospedagem-vercel.md), seção 6 |
 
 ## Dependências externas da publicação
 

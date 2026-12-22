@@ -1,7 +1,7 @@
 # Regras de negócio — Dogmania
 
-**Versão:** 2.1  
-**Data:** 15/12/2026  
+**Versão:** 2.2  
+**Data:** 22/12/2026  
 **Finalidade:** reunir em um só lugar as regras que orientam a loja digital, o catálogo e o trabalho administrativo.
 
 Esta versão incorpora as decisões tomadas pela loja em 14/12/2026 e as respostas de 15/12/2026 (horários, identidade visual, carrossel, produto fora do catálogo, subcategorias, sessão e edição simultânea). As decisões estão resumidas na seção 9. A Sala dos Agentes saiu do escopo do sistema.
@@ -207,6 +207,8 @@ Quando o sistema detectar uma falha de funcionamento (site fora do ar, banco de 
 
 O mesmo problema não deve gerar e-mails repetidos enquanto continuar sem solução; um novo e-mail é enviado quando ele for resolvido.
 
+**Prazo do aviso** (decisão do Kenzo em 22/12/2026): site fora do ar em cerca de 1 minuto; banco de dados ou cópia de segurança em até 1 hora.
+
 ### RN-44 — Sessão administrativa
 A sessão de um administrador **expira após 2 horas sem atividade**. Depois disso, qualquer ação administrativa exige novo login, e o painel não mostra mais dados administrativos.
 
@@ -221,8 +223,10 @@ O site deve funcionar em todos os aparelhos, com prioridade para **celulares e t
 ### RN-42 — Metas de qualidade
 A loja aceita as metas iniciais dos requisitos não funcionais: páginas utilizáveis em até 3 s, 99,5% de disponibilidade mensal, cópia de segurança diária guardada por 30 dias e recuperação em até 8 horas.
 
+Enquanto a hospedagem for grátis, os 3 s e os 99,5% são **objetivo, sem garantia** (decisão do Kenzo em 22/12/2026). As metas da cópia de segurança e da recuperação continuam valendo.
+
 ### RN-43 — Hospedagem
-A hospedagem prevista é uma VPS (servidor virtual privado). A decisão final ainda está em avaliação e não altera as regras deste documento.
+A loja fica na **Vercel, no plano grátis, sem VPS por enquanto**, no endereço `dogmaniamaringa.com.br` (decisão do Kenzo em 22/12/2026, [ADR-012](architecture/adrs/ADR-012-hospedagem-vercel.md)). O único gasto é o domínio.
 
 ### RN-46 — Identidade visual
 A logo oficial é o arquivo [assets/marca/logo-dogmania.png](assets/marca/logo-dogmania.png): cabeça de cachorro em traço azul, "Dog" em amarelo, "mania" em azul e "Pet Shop" em amarelo. As cores da marca são o **azul-marinho** e o **amarelo** da logo.
@@ -279,6 +283,7 @@ Lista pré-definida com que o sistema começa. Pode ser alterada pelos administr
 | 19 | Edição simultânea (15/12) | Vale a última gravação; auditoria guarda as duas | RN-45 |
 | 20 | Classificação compartilhada (15/12) | Ligação automática entre subcategorias, definida pelo admin; produto cadastrado uma vez | RN-12 |
 | 21 | Busca no Google (15/12) | Não é prioridade agora | ADR-001 |
+| 22 | Hospedagem (22/12) | Vercel grátis, sem VPS; aviso de falha do banco e da cópia em até 1 hora; 3 s e 99,5% sem garantia | RN-40, RN-42, RN-43 |
 
 ### Fora do escopo
 - Sala dos Agentes (visualização de atividade de agentes).

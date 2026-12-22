@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from ipaddress import ip_address
 from typing import Annotated
 
 from fastapi import Depends, Header, Request, status
@@ -65,7 +66,17 @@ def token_da_requisicao(requisicao: Request) -> str | None:
 
 
 def origem_da_requisicao(requisicao: Request) -> str:
-    """IP de quem chama (o Uvicorn já aplica X-Forwarded-For vindo do Caddy)."""
+    """IP de quem chama, usado no limite de tentativas (RF-COM-03).
+
+    Atrás do Caddy, o Uvicorn já aplica o X-Forwarded-For. Na Vercel não há Uvicorn: o IP vem
+    no cabeçalho de ``DOGMANIA_CABECALHO_IP`` (ADR-012). Sem IP válido ali, todos os pedidos
+    dividem a origem da conexão: o limite fica mais severo, nunca mais frouxo."""
+    cabecalho = obter_container(requisicao).configuracoes.cabecalho_ip
+    if cabecalho:
+        try:
+            return str(ip_address(requisicao.headers.get(cabecalho, "").strip()))
+        except ValueError:
+            log.warning("IP ausente ou inválido no cabeçalho %s", cabecalho)
     return requisicao.client.host if requisicao.client else "desconhecida"
 
 

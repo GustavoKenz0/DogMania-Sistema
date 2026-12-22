@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Literal, Self
 
@@ -22,6 +23,10 @@ class Configuracoes(BaseSettings):
     # RN-40: destino dos e-mails de alerta. Usado a partir do Lote 3.
     email_alertas: SecretStr | None = None
     cookie_seguro: bool = True
+    # Cabeçalho com o IP de quem chama, quando a hospedagem o sobrescreve (na Vercel,
+    # "x-forwarded-for", ADR-012). Só defina se ela garantir isso: do contrário, o visitante
+    # escolheria o próprio IP e escaparia do limite de tentativas de login.
+    cabecalho_ip: str | None = None
     # Endereço público do site: base do link de recuperação de senha (ADR-003, 2.4).
     url_site: str = "http://localhost:8080"
     # SMTP do provedor transacional (Lote 3). Sem host, fora de produção, o e-mail vai ao log.
@@ -45,6 +50,7 @@ class Configuracoes(BaseSettings):
         "database_url",
         "token_admin_desenvolvimento",
         "email_alertas",
+        "cabecalho_ip",
         "smtp_host",
         "smtp_usuario",
         "smtp_senha",
@@ -66,6 +72,17 @@ class Configuracoes(BaseSettings):
         if self.email_alertas is None or not self.smtp_host:
             return None
         return self.email_alertas.get_secret_value()
+
+    @model_validator(mode="after")
+    def _vercel_exige_producao(self) -> Self:
+        """Sem isto, uma variável esquecida abriria a documentação da API e mandaria o link de
+        recuperação de senha ao log, ou poria todos os visitantes no mesmo limite de login."""
+        if os.environ.get("VERCEL"):
+            if not self.em_producao:
+                raise ValueError("DOGMANIA_AMBIENTE precisa ser producao na Vercel")
+            if self.cabecalho_ip != "x-forwarded-for":
+                raise ValueError("DOGMANIA_CABECALHO_IP precisa ser x-forwarded-for na Vercel")
+        return self
 
     @model_validator(mode="after")
     def _producao_exige_banco(self) -> Self:

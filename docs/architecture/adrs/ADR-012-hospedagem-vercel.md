@@ -2,14 +2,14 @@
 id: ADR-012
 title: Hospedagem na Vercel, sem VPS
 type: adr
-status: proposto
+status: aprovado
 date: 2026-12-22
 roles: [tech-lead, devops-sre, appsec-security]
 ---
 
 # ADR-012 — Hospedagem na Vercel, sem VPS
 
-**Status:** **Proposto.** Aguarda a aprovação do Kenzo (seção 6). Nenhum código muda antes disso. Se aprovado, troca as partes de hospedagem, worker e backup das [ADR-001](ADR-001-stack-e-arquitetura.md), [ADR-008](ADR-008-cadastro-e-imagens.md), [ADR-009](ADR-009-historico-e-expurgo.md) e [ADR-010](ADR-010-alertas-backup-e-hospedagem.md).
+**Status:** Aprovado pelo Kenzo em 22/12/2026, com D-1, D-2 e D-3 (seção 6). Troca as partes de hospedagem, worker e backup das [ADR-001](ADR-001-stack-e-arquitetura.md), [ADR-008](ADR-008-cadastro-e-imagens.md), [ADR-009](ADR-009-historico-e-expurgo.md) e [ADR-010](ADR-010-alertas-backup-e-hospedagem.md).
 
 ## 1. Contexto
 
@@ -19,7 +19,7 @@ Em 22/12/2026 o Kenzo decidiu hospedar na Vercel, no plano grátis (Hobby), sem 
 
 O sistema atual supõe uma máquina sempre ligada: disco para as fotos, worker contínuo e backup em contêiner. Na Vercel, o código só roda durante um pedido, não há disco permanente e o agendamento grátis é de uma vez por dia.
 
-## 2. Decisão proposta
+## 2. Decisão
 
 | Peça | Hoje (Docker Compose) | Proposta |
 |---|---|---|
@@ -63,15 +63,18 @@ Consultados em 22/12/2026 nas páginas oficiais. Mudam sem aviso.
 **CU-hora do Neon, o limite mais apertado:** o banco dorme após 5 minutos parado. Se a menor máquina for de 0,25 CU (a confirmar), 100 CU-hora dão cerca de 400 horas acordado, ou 13 horas por dia. Consequências:
 
 - **Nenhum monitor pode consultar o banco a cada minuto.** Isso o manteria acordado o mês inteiro (cerca de 180 CU-hora). O monitor externo confere só a página estática; o banco é conferido de hora em hora.
-- O catálogo aberto se atualiza a cada 60 s (RF-COM-04) e também mantém o banco acordado. As leituras públicas passam a ter cache curto na borda da Vercel (até 30 s). Um produto marcado Sem estoque pode demorar esse tempo a mais para sair do site.
+- O catálogo aberto se atualiza a cada 60 s (RF-COM-04) e também mantém o banco acordado. Guardar as leituras em cache pouparia o banco, mas a RN-19 exige que Sem estoque saia do site na hora. Por isso **não há cache do catálogo**; se o protótipo mostrar que a cota não basta, a escolha volta ao Kenzo.
 
 ## 4. O que muda no código
 
-- **Banco:** conexão pelo pooler do Neon, sem pool próprio na função e sem comandos preparados entre conexões. Migrações pela conexão direta, disparadas à mão.
+- **Banco:** nada muda no código. A função usa o endereço com `-pooler` do Neon e mantém o pool atual com `pool_pre_ping`, como o guia do Neon indica; o sistema só usa `SET LOCAL` e travas de transação, que o pooler aceita. Migrações pelo endereço direto, disparadas à mão.
 - **Fotos:** adaptador novo de `ArmazenamentoImagemPort` para o Vercel Blob. A tela reduz no navegador as fotos acima de 4 MB antes de enviar, e o limite de 5 MB da RN-14 continua valendo para quem usa.
-- **Worker:** o laço contínuo vira duas rotas internas (expurgo e verificação), protegidas por segredo (`CRON_SECRET`) e seguras para repetir. O estado do monitor fica só no banco.
-- **IP do visitante:** o limite de tentativas de login usa o IP. Atrás da Vercel ele vem em cabeçalho e só pode ser aceito da própria Vercel. Errar aqui bloqueia todos os clientes juntos ou deixa burlar o limite.
-- **Publicação:** a Vercel publica a cada push por padrão. Isso fica **desligado**: a publicação é manual, para manter a regra "nunca deploy em produção sem o ok do Kenzo".
+- **Worker:** o laço contínuo vira duas rotas internas (expurgo e verificação), protegidas por segredo (`CRON_SECRET`) e seguras para repetir. O desenho dos alertas está em aberto (abaixo).
+- **IP do visitante:** o limite de tentativas de login usa o IP. Na Vercel ele vem em `X-Forwarded-For`, que ela sobrescreve para impedir falsificação. O cabeçalho só é lido quando `DOGMANIA_CABECALHO_IP` está definida. Errar aqui bloqueia todos os clientes juntos ou deixa burlar o limite.
+- **Alertas (a definir antes da etapa 3):** o código atual não serve para rodar de hora em hora. Ele exige duas falhas seguidas e zera a conta a cada processo novo, então o aviso de banco fora do ar poderia nunca sair. Faltam: o que dispara a verificação (o agendamento grátis da Vercel é só diário), onde guardar o estado fora do banco para não repetir e-mails (RN-40), duas tentativas dentro da mesma verificação, validade maior que 1 hora no painel e um aviso quando a própria verificação parar.
+- **Limite de tentativas:** hoje fica na memória de cada instância. A Vercel pode abrir várias, e cada uma contaria do zero. **Antes do lançamento**, a contagem passa para o banco, como o ADR-003 já previa.
+- **Expurgo (RN-38):** uma vez por dia, um registro pode ficar guardado até 1 dia além dos 14. A consulta já não o mostra (ADR-009).
+- **Publicação:** pela linha de comando da Vercel. O repositório não é ligado a ela e o `vercel.json` desliga a publicação por push, para manter a regra "nunca deploy em produção sem o ok do Kenzo".
 - **Contrato OpenAPI público:** sem mudança prevista.
 
 ## 5. Riscos
@@ -82,11 +85,11 @@ Consultados em 22/12/2026 nas páginas oficiais. Mudam sem aviso.
 | Primeiro acesso depois de um tempo parado (função e banco dormindo) | pode passar dos 3 s da RN-42 | medir no protótipo, antes do resto |
 | Cota do Neon esgotada | loja fora do ar até o mês seguinte | regras da seção 3 e aviso por e-mail perto do limite |
 | Nenhum dos serviços grátis promete 99,5% | meta da RN-42 sem garantia | decisão D-2 |
-| Agendamentos do GitHub podem atrasar ou parar em repositório sem atividade | backup não roda | a verificação de hora em hora acusa backup velho; se ela também parar, o monitor externo avisa |
+| Agendamentos do GitHub podem atrasar ou parar em repositório sem atividade | backup não roda | a verificação de hora em hora acusa backup velho; o aviso de que ela mesma parou faz parte do desenho dos alertas (seção 4) |
 | Segredos em mais lugares (Vercel, GitHub, Neon, Backblaze, Resend) | mais superfície de ataque | uma chave por serviço, só com a permissão necessária; o bucket do backup tem chave própria |
 | Domínio vencido ou conta do Registro.br invadida | site e e-mail fora do ar, ou nas mãos de outra pessoa | verificação em duas etapas no Registro.br e renovação em dia |
 
-## 6. Decisões que faltam (Kenzo)
+## 6. Decisões do Kenzo (aprovadas em 22/12/2026)
 
 - **D-1 (RN-40):** queda do site avisada em cerca de 1 minuto, mas falha do banco ou do backup em até 1 hora. Hoje as duas são de 1 minuto.
 - **D-2 (RN-42):** manter os 3 s e os 99,5% como objetivo, sem garantia enquanto os planos forem grátis.
@@ -96,19 +99,19 @@ Consultados em 22/12/2026 nas páginas oficiais. Mudam sem aviso.
 
 1. **Protótipo:** site e API na Vercel, com Neon e dados fictícios. Mede o primeiro acesso, as páginas e o consumo das cotas. **Se não passar, paramos aqui** e o ADR volta para revisão.
 2. Fotos no Vercel Blob e redução no navegador.
-3. Expurgo e verificação de hora em hora.
+3. Desenho dos alertas, expurgo e verificação de hora em hora.
 4. Backup pelo GitHub Actions e ensaio de restauração.
-5. Segurança: cabeçalhos, IP do visitante, segredos, nova varredura ZAP.
+5. Segurança: limite de tentativas no banco, cabeçalhos, IP do visitante, segredos, banco separado para as prévias, nova varredura ZAP.
 6. Teste de carga menor, dentro das cotas e dos termos dos serviços, e publicação com o ok do Kenzo.
 
 O Kenzo cria as contas (Vercel, Neon, Backblaze, Resend, monitor externo), sem cadastrar cartão em nenhuma. Serviço que exigir cartão é trocado.
 
 ## 8. Não confirmado
 
-- São Paulo no plano grátis: a página do Neon lista a região, sem separar por plano. Na Vercel, o Hobby permite escolher uma região, mas a lista não foi conferida.
+- São Paulo no plano grátis do Neon: a página lista a região, sem separar por plano. Na Vercel, `gru1` está na lista e o Hobby permite uma região.
 - Termos do Neon para uso comercial no plano grátis: nenhuma restrição achada na página de termos, mas o contrato principal, que é outro documento, não foi lido.
 - Se o Backblaze B2 grátis pede cartão; se o domínio já responde no DNS.
-- Se Pillow, argon2 e psycopg funcionam na função da Vercel. O protótipo responde.
+- Se Pillow, argon2 e psycopg funcionam na função da Vercel. O protótipo responde. Se não funcionarem, a Vercel também aceita um serviço por `Dockerfile`, e o da API já existe.
 - "Services", o recurso da Vercel para site e API no mesmo domínio, está em beta.
 
 ## 9. Fontes

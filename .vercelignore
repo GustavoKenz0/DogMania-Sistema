@@ -1,0 +1,22 @@
+# Só o necessário sobe para a Vercel. O resto, inclusive qualquer .env, fica fora.
+/*
+!/vercel.json
+!/frontend
+!/backend
+.env*
+.venv
+node_modules
+__pycache__
+*.egg-info
+.coverage
+htmlcov
+.mypy_cache
+.pytest_cache
+.ruff_cache
+/backend/tests
+/backend/Dockerfile
+/frontend/dist
+/frontend/e2e
+/frontend/scripts
+/frontend/test-results
+/frontend/playwright-report

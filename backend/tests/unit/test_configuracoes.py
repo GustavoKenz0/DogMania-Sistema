@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 import pytest
 from pydantic import ValidationError
 
@@ -70,3 +72,37 @@ def test_destino_dos_alertas_exige_email_e_smtp(
     config = Configuracoes(ambiente="teste", email_alertas=email, smtp_host=smtp)
     assert config.destino_alertas == esperado
     assert "dono@exemplo.com" not in repr(config)
+
+
+class TestNaVercel:
+    """ADR-012: variável esquecida na Vercel derruba a subida, em vez de abrir uma brecha."""
+
+    BASE: ClassVar[dict[str, str]] = {
+        "VERCEL": "1",
+        "DOGMANIA_AMBIENTE": "producao",
+        "DOGMANIA_DATABASE_URL": BANCO,
+        "DOGMANIA_URL_SITE": "https://loja.example",
+        "DOGMANIA_CABECALHO_IP": "x-forwarded-for",
+    }
+
+    def test_completa_sobe(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        for nome, valor in self.BASE.items():
+            monkeypatch.setenv(nome, valor)
+        assert Configuracoes().cabecalho_ip == "x-forwarded-for"
+
+    @pytest.mark.parametrize(
+        ("nome", "valor"),
+        [
+            ("DOGMANIA_AMBIENTE", "desenvolvimento"),
+            ("DOGMANIA_CABECALHO_IP", ""),
+            ("DOGMANIA_CABECALHO_IP", "x-fowarded-for"),
+        ],
+    )
+    def test_variavel_errada_nao_sobe(
+        self, monkeypatch: pytest.MonkeyPatch, nome: str, valor: str
+    ) -> None:
+        for chave, certo in self.BASE.items():
+            monkeypatch.setenv(chave, certo)
+        monkeypatch.setenv(nome, valor)
+        with pytest.raises(ValidationError, match=nome):
+            Configuracoes()
