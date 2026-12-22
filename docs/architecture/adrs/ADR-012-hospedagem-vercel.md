@@ -13,7 +13,7 @@ roles: [tech-lead, devops-sre, appsec-security]
 
 ## 1. Contexto
 
-Em 22/12/2026 o Kenzo decidiu hospedar na Vercel, no plano grátis (Hobby), sem VPS por enquanto. No mesmo dia, pediu que **todos os custos sejam zero**, inclusive o domínio. O endereço será um subdomínio grátis, como `dogmania.vercel.app`, se estiver livre.
+Em 22/12/2026 o Kenzo decidiu hospedar na Vercel, no plano grátis (Hobby), sem VPS por enquanto. No mesmo dia, pediu custo zero de hospedagem e comprou o domínio **`dogmaniamaringa.com.br`**, que será o endereço da loja. O único gasto é a renovação do domínio.
 
 **Risco aceito pelo Kenzo:** os termos da Vercel (seção 4) limitam o Hobby a "personal or non-commercial use". A Dogmania é uma loja, então a conta pode ser suspensa. A conta e a publicação são do Kenzo. O desenho abaixo funciona igual no plano Pro (US$ 20 por mês), que permite uso comercial.
 
@@ -30,17 +30,17 @@ O sistema atual supõe uma máquina sempre ligada: disco para as fotos, worker c
 | Expurgo de 14 dias (RN-38) | worker, a cada hora | agendamento diário da Vercel |
 | Backup diário (RN-42) | contêiner com restic | GitHub Actions diário: `pg_dump` + restic cifrado para o **Backblaze B2** (10 GB grátis) |
 | Alertas (RN-40) | worker, a cada minuto | monitor externo para o site (1 minuto) + verificação do banco e do backup a cada hora |
-| E-mail | SMTP (Resend) | SMTP do Gmail, com uma conta da loja: o Resend precisa de domínio próprio para escrever a qualquer destinatário |
+| E-mail | SMTP (Resend) | **Resend** grátis (3 mil por mês, 100 por dia), enviando por `dogmaniamaringa.com.br`, com SPF e DKIM no DNS. O código já usa SMTP |
 | HTTPS e cabeçalhos | Caddy | Vercel, com a mesma CSP no `vercel.json` |
 
 **Por que Neon e não Supabase:** o Supabase pausa projetos grátis após 1 semana com pouca atividade e a loja sairia do ar até alguém reativá-la. O Neon declara que não pausa por inatividade. Ele também tem `unaccent` e `pg_trgm`, que a busca usa, e não pede cartão.
 
-**Por que Vercel Blob e não Cloudflare R2:** o R2 é maior, mas cobra ao passar da cota, e servir as fotos em produção pede um domínio próprio. O Blob nunca cobra. Em troca:
+**Por que Vercel Blob e não Cloudflare R2:** o R2 é maior e o domínio próprio já existe, mas ele cobra ao passar da cota, o que contraria o custo zero. O Blob nunca cobra. Em troca:
 
 - ao passar da cota, o acesso fica bloqueado por 30 dias e **as fotos somem do site**. Com fotos de cerca de 40 KB, como as do teste de carga, 10 GB dão por volta de 20 mil aberturas do catálogo por mês. A foto será gravada em tamanho menor que hoje para caber nisso;
 - uma suspensão da conta da Vercel leva as fotos junto. Por isso elas entram no backup diário.
 
-Com um domínio próprio no futuro, o R2 volta a ser a melhor opção.
+Se o Kenzo aceitar um serviço que pode cobrar ao passar de 10 GB, o R2 volta a ser a melhor opção.
 
 ### Caminho de volta
 
@@ -83,8 +83,8 @@ Consultados em 22/12/2026 nas páginas oficiais. Mudam sem aviso.
 | Cota do Neon esgotada | loja fora do ar até o mês seguinte | regras da seção 3 e aviso por e-mail perto do limite |
 | Nenhum dos serviços grátis promete 99,5% | meta da RN-42 sem garantia | decisão D-2 |
 | Agendamentos do GitHub podem atrasar ou parar em repositório sem atividade | backup não roda | a verificação de hora em hora acusa backup velho; se ela também parar, o monitor externo avisa |
-| Segredos em mais lugares (Vercel, GitHub, Neon, Backblaze, Gmail) | mais superfície de ataque | uma chave por serviço, só com a permissão necessária; o bucket do backup tem chave própria |
-| Endereço `.vercel.app` | parece menos profissional; mudar depois quebra links, QR codes e a posição no Google | decidir sobre o domínio antes de divulgar o endereço |
+| Segredos em mais lugares (Vercel, GitHub, Neon, Backblaze, Resend) | mais superfície de ataque | uma chave por serviço, só com a permissão necessária; o bucket do backup tem chave própria |
+| Domínio vencido ou conta do Registro.br invadida | site e e-mail fora do ar, ou nas mãos de outra pessoa | verificação em duas etapas no Registro.br e renovação em dia |
 
 ## 6. Decisões que faltam (Kenzo)
 
@@ -101,13 +101,13 @@ Consultados em 22/12/2026 nas páginas oficiais. Mudam sem aviso.
 5. Segurança: cabeçalhos, IP do visitante, segredos, nova varredura ZAP.
 6. Teste de carga menor, dentro das cotas e dos termos dos serviços, e publicação com o ok do Kenzo.
 
-O Kenzo cria as contas (Vercel, Neon, Backblaze, Gmail da loja, monitor externo), sem cadastrar cartão em nenhuma. Serviço que exigir cartão é trocado.
+O Kenzo cria as contas (Vercel, Neon, Backblaze, Resend, monitor externo), sem cadastrar cartão em nenhuma. Serviço que exigir cartão é trocado.
 
 ## 8. Não confirmado
 
 - São Paulo no plano grátis: a página do Neon lista a região, sem separar por plano. Na Vercel, o Hobby permite escolher uma região, mas a lista não foi conferida.
 - Termos do Neon para uso comercial no plano grátis: nenhuma restrição achada na página de termos, mas o contrato principal, que é outro documento, não foi lido.
-- Se o Backblaze B2 grátis pede cartão; os limites de envio do Gmail; a regra atual do Resend sem domínio; a exigência de domínio próprio no R2.
+- Se o Backblaze B2 grátis pede cartão; se o domínio já responde no DNS.
 - Se Pillow, argon2 e psycopg funcionam na função da Vercel. O protótipo responde.
 - "Services", o recurso da Vercel para site e API no mesmo domínio, está em beta.
 

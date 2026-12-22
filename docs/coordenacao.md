@@ -29,7 +29,7 @@ Só decisões de trabalho. Decisão de regra ou de arquitetura vai para o docume
 
 | Data | Decisão | Quem |
 |---|---|---|
-| 22/12/2026 | Hospedar na Vercel, no plano grátis e sem VPS por enquanto, com custo zero (sem domínio pago). Avisado de que os termos do plano não permitem uso comercial | Kenzo |
+| 22/12/2026 | Hospedar na Vercel, no plano grátis e sem VPS por enquanto, com custo zero de hospedagem. Domínio comprado: `dogmaniamaringa.com.br`. Avisado de que os termos do plano não permitem uso comercial | Kenzo |
 | 19/12/2026 | Imagem antiga inválida: o produto continua à venda, sem foto ([ADR-008](architecture/adrs/ADR-008-cadastro-e-imagens.md)) | Kenzo |
 | 19/12/2026 | Claude e ChatGPT trabalham juntos; contradições são questionadas antes de executar | Kenzo |
 | 19/12/2026 | O repositório é a memória comum, com este quadro e o `AGENTS.md` | Kenzo |
@@ -51,9 +51,9 @@ Só o Kenzo pode contratar ou criar; nada foi contratado. Detalhe no [roteiro](o
 
 | Item | Estado |
 |---|---|
-| Endereço grátis `.vercel.app` | não configurado |
+| Domínio `dogmaniamaringa.com.br` | comprado em 22/12/2026; DNS não configurado |
 | Contas na Vercel, no Neon e na Backblaze (se o ADR-012 for aprovado) | não configurado |
-| Gmail da loja para enviar os e-mails, e o destino dos alertas | não configurado |
+| Conta no Resend com SPF e DKIM no domínio, e o destino dos alertas | não configurado |
 | Bucket do backup, chave e senha do restic guardada fora do servidor | não configurado |
 | Monitor externo de 1 minuto | não configurado |
 | Papéis do banco sem superusuário (tarefa de código, antes da publicação) | a fazer |
