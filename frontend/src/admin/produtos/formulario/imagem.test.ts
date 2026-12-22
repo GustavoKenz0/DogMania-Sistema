@@ -160,7 +160,7 @@ describe("reduzirParaEnvio (limite de 4,5 MB por pedido na Vercel, ADR-012)", ()
   it("reduz a maior para 1600 px e troca a extensão", async () => {
     const telas = navegador(4000, 3000, new Blob([new Uint8Array(JPEG)]));
     const enviada = await reduzirParaEnvio(grande());
-    expect([telas[0].width, telas[0].height]).toEqual([1600, 1200]);
+    expect([telas[0]?.width, telas[0]?.height]).toEqual([1600, 1200]);
     expect([enviada.name, enviada.type, enviada.size]).toEqual(["racao.foto.jpg", "image/jpeg", JPEG.length]);
   });
 
