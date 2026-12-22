@@ -18,7 +18,6 @@ Este quadro mostra só o trabalho atual. O detalhe fica nos documentos ligados: 
 | T-02 | Repetir as varreduras ZAP pública e do painel na versão corrigida | Claude | a fazer: o Docker voltou em 19/12/2026 | [varredura ZAP](backlog/varredura-zap-2026-12-18.md) |
 | T-03 | Corrigir as 11 pendências médias de acessibilidade | — | a fazer | [auditoria](backlog/auditoria-acessibilidade-2026-12-18.md) |
 | T-04 | Reduzir o salto de layout (CLS) no catálogo e no produto | — | a fazer | [desempenho](backlog/desempenho-2026-12-18.md) |
-| T-09 | CI da `main` vermelho desde 19/12/2026: Trivy na imagem do site e E2E; desde 22/12, também o pip-audit (Pillow 13.0.0, CVE-2026-137940, ainda sem versão corrigida). Bloqueia a publicação | — | a fazer | `.github/workflows/ci.yml` |
 
 Ordem sugerida pelo Claude, ainda não aprovada pelo Kenzo: T-02, T-03 e T-04.
 
@@ -59,8 +58,8 @@ Só o Kenzo pode contratar ou criar; nada foi contratado. Detalhe no [roteiro](o
 
 | Data | Tarefa | Commit |
 |---|---|---|
+| 22/12/2026 | T-09: CI da `main` verde de novo (Trivy, E2E em 320 px, pip-audit) | `fff0ed1` |
 | 22/12/2026 | T-08: alertas, monitor, backup, ensaio de restauração e roteiros (nada publicado) | `cfb1d9d` |
 | 21/12/2026 | T-07: backend do histórico e expurgo de 14 dias (worker) | `3ae1717` |
 | 20/12/2026 | T-06: backend da lista, da disponibilidade e da exclusão de produto | `9ea18c9` |
 | 20/12/2026 | T-05: backend do cadastro, da edição e da imagem de produto | `68d8180` |
-| 19/12/2026 | T-01: correções da varredura OWASP ZAP | `5435d8f` |
