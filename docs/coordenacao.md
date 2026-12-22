@@ -58,7 +58,7 @@ Só o Kenzo pode contratar ou criar; nada foi contratado. Detalhe no [roteiro](o
 
 | Data | Tarefa | Commit |
 |---|---|---|
-| 22/12/2026 | T-08: alertas, monitor, backup, ensaio de restauração e roteiros (nada publicado) | COMMIT |
+| 22/12/2026 | T-08: alertas, monitor, backup, ensaio de restauração e roteiros (nada publicado) | `cfb1d9d` |
 | 21/12/2026 | T-07: backend do histórico e expurgo de 14 dias (worker) | `3ae1717` |
 | 20/12/2026 | T-06: backend da lista, da disponibilidade e da exclusão de produto | `9ea18c9` |
 | 20/12/2026 | T-05: backend do cadastro, da edição e da imagem de produto | `68d8180` |
