@@ -7,6 +7,13 @@
   padding-block: 28px;
 }
 
+/* Em 320 px, "FUNCIONAMENTO" não cabe em meia largura com as fontes mais largas (Linux, Android). */
+@media (max-width: 359px) {
+  .rodape__grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .rodape__titulo {
   display: flex;
   align-items: flex-start;
