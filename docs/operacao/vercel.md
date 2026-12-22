@@ -5,7 +5,7 @@ Só o Kenzo cria contas e digita senhas. **Não cadastre cartão em nenhum servi
 ## 1. Neon (banco)
 
 1. Crie a conta em [neon.com](https://neon.com), plano **Free**.
-2. Crie o projeto `dogmania-prototipo`: PostgreSQL **16**, região **AWS South America (São Paulo)**. A região não muda depois.
+2. Crie o projeto `dogmania-prototipo`: PostgreSQL 16 ou 18 (os testes de banco passam nos dois), região **AWS South America (São Paulo)**. A região não muda depois.
 3. Em *Connect*, copie os dois endereços:
    - **com** *Connection pooling* (tem `-pooler` no nome): usado pelo site;
    - **sem** *Connection pooling*: usado só pelas migrações.
