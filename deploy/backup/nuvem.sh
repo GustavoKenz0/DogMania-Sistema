@@ -25,6 +25,11 @@ limpar() {
 }
 trap limpar EXIT
 
+# Colar um segredo no GitHub pode trazer espaço ou quebra de linha junto; nenhum valor daqui tem.
+for nome in DOGMANIA_DATABASE_URL RESTIC_REPOSITORY RESTIC_PASSWORD BACKUP_S3_CHAVE_ID BACKUP_S3_CHAVE_SECRETA; do
+	valor="${!nome:-}"
+	printf -v "$nome" '%s' "${valor//[[:space:]]/}"
+done
 for nome in DOGMANIA_DATABASE_URL RESTIC_REPOSITORY RESTIC_PASSWORD URL_FOTOS; do
 	[ -n "${!nome:-}" ] || { log "falta a variável $nome"; exit 1; }
 done
@@ -35,6 +40,11 @@ semesquema="${DOGMANIA_DATABASE_URL#*://}"
 credencial="${semesquema%%@*}"
 destino="${semesquema#*@}"
 caminho="${destino#*/}"
+if [ -n "${GITHUB_ACTIONS:-}" ]; then # o GitHub só esconde o segredo inteiro, não as partes dele
+	echo "::add-mask::${destino%%/*}"
+	echo "::add-mask::${credencial%%:*}"
+	echo "::add-mask::${credencial#*:}"
+fi
 umask 077
 cat >"$T/origem.env" <<EOF
 PGHOST=${destino%%/*}
@@ -68,6 +78,14 @@ extra=()
 [ -z "${VOLUME_RESTIC:-}" ] || extra=(-v "$VOLUME_RESTIC:/repositorio")
 rodar() { docker run --rm "${extra[@]}" "$@"; }
 
+tentar() { # a conexão com o Neon às vezes cai no meio; repetir é seguro nas consultas
+	for _ in 1 2; do
+		if "$@"; then return 0; fi
+		sleep 5
+	done
+	"$@"
+}
+
 contagem() { # $1 arquivo de ambiente  [opções do docker]
 	local ambiente=$1
 	shift
@@ -78,7 +96,7 @@ contagem() { # $1 arquivo de ambiente  [opções do docker]
 log "fotos em uso"
 docker volume create "$ENSAIO-fotos" >/dev/null
 # shellcheck disable=SC2016 # as variáveis são do contêiner
-rodar --env-file "$T/origem.env" -e "URL_FOTOS=${URL_FOTOS%/}" -v "$ENSAIO-fotos:/srv/imagens" \
+tentar rodar --env-file "$T/origem.env" -e "URL_FOTOS=${URL_FOTOS%/}" -v "$ENSAIO-fotos:/srv/imagens" \
 	--entrypoint sh dogmania-backup:nuvem -euc '
 	psql -X -qAt -v ON_ERROR_STOP=1 -c "select distinct imagem_chave from produtos where imagem_chave is not null" >/tmp/chaves
 	while read -r chave; do
@@ -89,7 +107,7 @@ rodar --env-file "$T/origem.env" -e "URL_FOTOS=${URL_FOTOS%/}" -v "$ENSAIO-fotos
 
 log "cópia"
 rodar --env-file "$T/origem.env" --env-file "$T/restic.env" -v "$ENSAIO-fotos:/srv/imagens" dogmania-backup:nuvem agora
-antes=$(contagem "$T/origem.env")
+antes=$(tentar contagem "$T/origem.env")
 
 log "ensaio de restauração"
 docker network create "$ENSAIO" >/dev/null

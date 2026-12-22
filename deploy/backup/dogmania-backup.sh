@@ -46,6 +46,27 @@ falhou() { # $1 detalhe  $2 início
 	return 1
 }
 
+# Traduz o erro do restic sem repetir o texto dele, que pode trazer endereço ou chave.
+motivo_do_restic() { # $1 arquivo com a saída de erro
+	if grep -qiE 'malformed access key|InvalidAccessKeyId|access key id you provided|key.*is not valid' "$1"; then
+		echo "o ID da chave (BACKUP_S3_CHAVE_ID) não é aceito"
+	elif grep -qi 'signature' "$1"; then
+		echo "o segredo da chave (BACKUP_S3_CHAVE_SECRETA) não confere com o ID"
+	elif grep -qiE 'access denied|not entitled|unauthorized|forbidden' "$1"; then
+		echo "a chave não tem acesso a esse bucket (nome do bucket ou permissão da chave)"
+	elif grep -qiE 'bucket name|bucket.*(not exist|invalid)|NoSuchBucket|invalid bucket' "$1"; then
+		echo "o nome do bucket em RESTIC_REPOSITORY está errado ou faltando"
+	elif grep -qiE 'no such host|lookup |dial tcp|tls:|x509|certificate|invalid (endpoint|url)|endpoint' "$1"; then
+		echo "o endereço (endpoint) em RESTIC_REPOSITORY está errado"
+	elif grep -qiE 'wrong password|no key found' "$1"; then
+		echo "a RESTIC_PASSWORD não é a que criou as cópias"
+	elif grep -qiE 'invalid backend|parsing repository' "$1"; then
+		echo "RESTIC_REPOSITORY precisa ter a forma s3:https://ENDPOINT/NOME-DO-BUCKET"
+	else
+		echo "motivo não reconhecido"
+	fi
+}
+
 fazer_backup() {
 	inicio=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
 	if ! configurado; then
@@ -59,12 +80,12 @@ fazer_backup() {
 	pg_dump -Fc -f "$TRABALHO/dogmania.dump" || { falhou "pg_dump falhou" "$inicio"; return 1; }
 	# Sem o limite, o restic insiste por 15 minutos com o armazenamento fora do ar.
 	codigo=0
-	timeout 60 restic cat config >/dev/null 2>&1 || codigo=$?
+	timeout 60 restic cat config >/dev/null 2>"$TRABALHO/erro" || codigo=$?
 	if [ "$codigo" -eq 10 ]; then # 10 = o bucket responde, mas ainda não há repositório
 		timeout 60 restic init >/dev/null || { falhou "criação do repositório de cópias falhou" "$inicio"; return 1; }
 		log "repositório criado"
 	elif [ "$codigo" -ne 0 ]; then
-		falhou "repositório de cópias inacessível" "$inicio"
+		falhou "repositório de cópias inacessível: $(motivo_do_restic "$TRABALHO/erro")" "$inicio"
 		return 1
 	fi
 	# Só remove travas velhas, de um backup interrompido.
