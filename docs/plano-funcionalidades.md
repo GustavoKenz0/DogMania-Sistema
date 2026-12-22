@@ -243,7 +243,7 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 
 ## F15 — Alertas operacionais
 
-**Na referência:** Condicional. **Nova construção:** frontend pronto; backend pendente. A tela de Alertas (`/dogmania-painel/alertas`, [US-F15](backlog/user-stories/US-F15.md)) foi feita contra o contrato `GET /api/admin/alertas` com respostas simuladas (Vitest e E2E); faltam a rota no servidor (hoje 501), o monitor externo, o envio de e-mail sem repetição e a configuração na VPS (Lote 3).
+**Na referência:** Condicional. **Nova construção:** frontend e backend prontos (T-08); faltam os serviços externos. A tela de Alertas (`/dogmania-painel/alertas`, [US-F15](backlog/user-stories/US-F15.md)) foi feita contra o contrato `GET /api/admin/alertas` com respostas simuladas (Vitest e E2E); o servidor, o monitor do worker e o e-mail sem repetição estão no [ADR-010](architecture/adrs/ADR-010-alertas-backup-e-hospedagem.md). Falta configurar o monitor externo e o e-mail na VPS.
 
 **Prompt:** Admin consulta estado, hora e eventos recentes de falha/recuperação. Distinguir normal, falha, repouso, desconhecido, não configurado e indisponível. Atualizar sem tratar resposta ambígua como normal/recuperada. Falhas e recuperações aparecem na tela de Alertas e geram e-mail para o responsável; o endereço é configuração, não código. Não repetir e-mail do mesmo problema aberto; avisar quando resolver (RN-40). Monitor periódico não cobre cada acesso.
 
@@ -275,7 +275,7 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 
 ## F18 — Saúde e suporte operacional
 
-**Na referência:** Checagem existe; alertas condicionais. **Nova construção:** pendente.
+**Na referência:** Checagem existe; alertas condicionais. **Nova construção:** saúde, backup diário, restauração ensaiada e roteiros prontos ([publicação](operacao/publicacao.md), [restauração](operacao/restauracao.md)); falta a VPS.
 
 **Prompt:** Equipe distingue serviço respondendo de catálogo pronto, sem detalhes privados. Falha gera indisponibilidade, nunca normalidade. O responsável recebe os alertas por e-mail (RN-40); documentar instruções de comunicação. Documentar estados e como reagir.
 

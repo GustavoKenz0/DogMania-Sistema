@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-import threading
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
@@ -32,7 +30,6 @@ from dogmania.domain.auditoria import (
 from dogmania.domain.erros import ValorInvalido
 from dogmania.domain.taxonomia_inicial import id_categoria_inicial
 from dogmania.domain.valores import Disponibilidade
-from dogmania.worker import BATIMENTO_PADRAO, Worker, main
 from tests.fabricas import ADMIN, AGORA
 
 
@@ -195,83 +192,6 @@ def test_historico_traz_produtos_e_categorias(c: Cenario) -> None:
     ]
     assert itens[0].antes is not None and itens[0].depois is not None
     assert (itens[0].antes["preco"], itens[0].depois["preco"]) == ("300.00", "280.00")
-
-
-class TestWorker:
-    def test_expurga_ao_subir_e_a_cada_intervalo(self, tmp_path: Path) -> None:
-        chamadas: list[int] = []
-        parar = threading.Event()
-        esperas: list[float] = []
-
-        def esperar(segundos: float) -> bool:
-            esperas.append(segundos)
-            return len(chamadas) >= 3
-
-        worker = Worker(lambda: chamadas.append(1) or 0, tmp_path / "batimento", esperar, parar)
-        worker.rodar()
-        assert len(chamadas) == 3
-        assert esperas[:2] == [worker.intervalo.total_seconds()] * 2
-        assert (tmp_path / "batimento").read_text(encoding="utf-8").startswith("ok")
-
-    def test_falha_nao_derruba_e_tenta_de_novo_mais_cedo(self, tmp_path: Path) -> None:
-        resultados: list[str] = []
-        esperas: list[float] = []
-
-        def expurgar() -> int:
-            resultados.append("x")
-            if len(resultados) == 1:
-                raise ServicoIndisponivel
-            return 2
-
-        batimento = tmp_path / "batimento"
-        existia_apos_falha: list[bool] = []
-
-        def esperar(segundos: float) -> bool:
-            esperas.append(segundos)
-            existia_apos_falha.append(batimento.exists())
-            return len(resultados) >= 2
-
-        worker = Worker(expurgar, batimento, esperar, threading.Event())
-        worker.rodar()
-        assert resultados == ["x", "x"]
-        assert esperas == [worker.nova_tentativa.total_seconds(), worker.intervalo.total_seconds()]
-        assert worker.nova_tentativa < worker.intervalo
-        # A falha não conta como batimento: só o expurgo que deu certo renova o arquivo.
-        assert existia_apos_falha == [False, True]
-        assert batimento.read_text(encoding="utf-8").startswith("ok")
-
-    def test_com_o_caso_de_uso_e_relogio_14_dias_a_frente(self, tmp_path: Path) -> None:
-        c = Cenario()
-        antigo, recente = registro(AGORA), registro(AGORA + timedelta(days=3))
-        c.semear(antigo, recente)
-        c.relogio.avancar(RETENCAO_AUDITORIA + timedelta(days=1))
-        parar = threading.Event()
-        Worker(c.expurgar.executar, tmp_path / "b", lambda _: True, parar).rodar()
-        assert c.banco.auditoria == [recente]
-
-    def test_para_quando_pedem(self, tmp_path: Path) -> None:
-        parar = threading.Event()
-        parar.set()
-        chamadas: list[int] = []
-        Worker(lambda: chamadas.append(1) or 0, tmp_path / "b", parar.wait, parar).rodar()
-        assert chamadas == []
-
-
-def test_compose_sobe_o_worker_com_healthcheck() -> None:
-    compose = (Path(__file__).parents[3] / "docker-compose.yml").read_text(encoding="utf-8")
-    bloco = compose.split("\n  worker:\n", 1)[1].split("\n\n", 1)[0]
-    assert 'command: ["python", "-m", "dogmania.worker"]' in bloco
-    assert "DOGMANIA_DATABASE_URL:" in bloco
-    assert "DOGMANIA_URL_SITE:" in bloco  # exigido em produção pelas configurações
-    assert BATIMENTO_PADRAO.as_posix() in bloco
-    assert "condition: service_completed_successfully" in bloco
-    assert "restart: unless-stopped" in bloco
-
-
-def test_worker_sem_banco_nao_sobe(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("DOGMANIA_DATABASE_URL", raising=False)
-    with pytest.raises(SystemExit, match="DOGMANIA_DATABASE_URL"):
-        main()
 
 
 def test_retencao_e_de_14_dias() -> None:

@@ -54,3 +54,19 @@ def test_senha_smtp_nao_aparece() -> None:
     config = Configuracoes(smtp_host="smtp.example", smtp_senha="senha-smtp-secreta")
     assert "senha-smtp-secreta" not in repr(config)
     assert config.smtp_porta == 587
+
+
+@pytest.mark.parametrize(
+    ("email", "smtp", "esperado"),
+    [
+        ("dono@exemplo.com", None, None),
+        (None, "smtp.example", None),
+        ("dono@exemplo.com", "smtp.example", "dono@exemplo.com"),
+    ],
+)
+def test_destino_dos_alertas_exige_email_e_smtp(
+    email: str | None, smtp: str | None, esperado: str | None
+) -> None:
+    config = Configuracoes(ambiente="teste", email_alertas=email, smtp_host=smtp)
+    assert config.destino_alertas == esperado
+    assert "dono@exemplo.com" not in repr(config)

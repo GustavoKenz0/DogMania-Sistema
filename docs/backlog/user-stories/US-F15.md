@@ -11,15 +11,15 @@ requisitos: ["RF-OPS-01", "RF-OPS-NOV-01", "RNF-26", "RNF-27", "RNF-30"]
 tags: [alertas, monitoramento, painel, operacao]
 ports: ["[[NotificadorEmailPort]]", "[[RelogioPort]]"]
 classes: ["frontend: TelaAlertas, alertasApi, useAlertas"]
-tables: []
-tests: ["[[alertasApi.test.ts]]", "[[TelaAlertas.test.tsx]]", "[[historico-alertas.spec.ts]]"]
+tables: ["situacoes_monitor", "eventos_alerta", "execucoes_backup"]
+tests: ["[[alertasApi.test.ts]]", "[[TelaAlertas.test.tsx]]", "[[historico-alertas.spec.ts]]", "[[test_monitoramento.py]]", "[[test_estado_monitor.py]]", "[[test_sonda_site.py]]", "[[test_worker.py]]", "[[test_api_alertas.py]]", "[[test_monitoramento_sql.py]]"]
 ---
 
 # US-F15 — Alertas operacionais
 
 **Como** administrador da Dogmania, **quero** ver no painel se o site, o banco de dados e a cópia de segurança estão funcionando, quando foi a última verificação e os eventos recentes de falha e recuperação, **para** saber de um problema e de sua solução mesmo sem abrir o e-mail (RN-40, RF-OPS-01).
 
-**Situação (16/12/2026): frontend pronto; backend pendente.** A tela `/dogmania-painel/alertas` foi feita contra o contrato congelado `GET /api/admin/alertas` (`PainelAlertas`), com respostas simuladas. Hoje a rota responde `501` e a tela mostra a falha genérica. Os cenários marcados **(backend: fase seguinte)** dependem do monitor externo, do envio de e-mail e da VPS (Lote 3, `devops-sre`).
+**Situação (22/12/2026): frontend e backend prontos; falta configurar os serviços externos.** O worker confere site, banco e backup a cada minuto, grava os eventos e avisa por e-mail ([ADR-010](../../architecture/adrs/ADR-010-alertas-backup-e-hospedagem.md)). O monitor externo, a conta de e-mail e o bucket dependem do Kenzo ([roteiro](../../operacao/publicacao.md)); até lá, o painel mostra "não configurado".
 
 ## Critérios de aceite (BDD em 4 dimensões)
 
@@ -117,21 +117,30 @@ Cenário: Primeira consulta falha
 
 ### Caos (falhas de infraestrutura, concorrência, repetição)
 ```gherkin
-Cenário: Monitor externo de 1 minuto detecta queda (backend: fase seguinte)
-  Quando o site fica fora do ar
+Cenário: Monitor de 1 minuto detecta queda
+  Quando o site falha em 2 verificações seguidas
   Então um evento "falha" do componente "site" é registrado e um e-mail é enviado
 
-Cenário: Sem e-mails repetidos (RN-40) (backend: fase seguinte)
+Cenário: Sem e-mails repetidos (RN-40)
   Dado uma falha em aberto
   Quando o monitor detecta a mesma falha de novo
   Então nenhum novo e-mail é enviado; na recuperação sai um novo e-mail
 
-Cenário: Falha no envio do e-mail (RF-OPS-NOV-01) (backend: fase seguinte)
+Cenário: Falha no envio do e-mail (RF-OPS-NOV-01)
   Quando o SMTP falha
   Então o evento aparece com email_enviado = false ("E-mail não enviado")
 
-Cenário: Endereço de destino é configuração (RN-40) (backend: fase seguinte)
+Cenário: Endereço de destino é configuração (RN-40)
   Então o endereço vem de variável de ambiente e nunca aparece na API nem no código
+
+Cenário: Banco fora do ar e worker reiniciado (RN-40)
+  Dado um e-mail de falha já enviado e o banco ainda fora
+  Quando o worker reinicia
+  Então nenhum e-mail se repete e os eventos são gravados quando o banco volta
+
+Cenário: Cópia de segurança falha ou atrasa (RNF-24)
+  Quando a última cópia falhou, ou nenhuma terminou nas últimas 26 horas
+  Então um evento "falha" do componente "backup" é registrado e um e-mail é enviado
 ```
 
 ## Definition of Ready
@@ -150,7 +159,8 @@ Decisões e limites do contrato:
 
 ## Definition of Done
 - [x] Testes do frontend escritos antes (vermelho) e agora verdes
-- [ ] Testes do backend/worker/VPS — fase seguinte
-- [ ] `code-reviewer` sem apontamentos bloqueantes (autorrevisão do frontend feita; revisão formal pendente)
+- [x] Testes do backend e do worker (unidade, contrato e PostgreSQL)
+- [ ] Monitor externo, e-mail e bucket configurados na VPS (Kenzo, na publicação)
+- [x] `code-reviewer`, `security-auditor` e `test-engineer` (T-08): achados importantes corrigidos; o resto está no backlog
 - [x] Rastreabilidade atualizada (linha F15)
 - [ ] Laudo do `quality-auditor` e checklist do `plano-funcionalidades.md` (após o backend)

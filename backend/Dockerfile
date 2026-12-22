@@ -20,8 +20,8 @@ RUN apt-get update \
     && python -m pip uninstall -y pip \
     && rm -rf /usr/local/lib/python3.13/ensurepip \
     && useradd --system --uid 10001 --no-create-home dogmania \
-    && install -d -o dogmania /srv/imagens
-# O volume de imagens herda este dono ao ser criado: a API grava sem root (ADR-008).
+    && install -d -o dogmania /srv/imagens /var/lib/dogmania-worker
+# Os volumes herdam este dono ao serem criados: API e worker gravam sem root (ADR-008, ADR-010).
 COPY --from=build /opt/venv /opt/venv
 
 USER dogmania

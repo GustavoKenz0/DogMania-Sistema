@@ -49,8 +49,9 @@ services:
         condition: service_completed_successfully
     restart: unless-stopped
 
-  # Tarefas agendadas (ADR-009): expurgo da auditoria após 14 dias (RN-38), ao subir e a cada
-  # hora. Banco fora do ar não derruba o worker: ele tenta de novo a cada 5 minutos.
+  # Tarefas agendadas (ADR-009, ADR-010): monitor do site, do banco e do backup a cada minuto,
+  # com alertas por e-mail (RN-40), e expurgo da auditoria após 14 dias (RN-38) a cada hora.
+  # Falha de uma tarefa não derruba o worker: ela tenta de novo mais cedo.
   worker:
     build: ./backend
     command: ["python", "-m", "dogmania.worker"]
@@ -59,17 +60,54 @@ services:
       DOGMANIA_DATABASE_URL: postgresql+psycopg://dogmania:${POSTGRES_PASSWORD}@postgres:5432/dogmania
       # Em produção as configurações exigem o endereço https do site, também no worker.
       DOGMANIA_URL_SITE: ${DOGMANIA_URL_SITE:-http://localhost:8080}
+      # O que o monitor confere. Local: o Caddy pela rede interna. VPS: o endereço https público.
+      DOGMANIA_URL_MONITORADA: ${DOGMANIA_URL_MONITORADA:-http://caddy}
+      DOGMANIA_EMAIL_ALERTAS: ${DOGMANIA_EMAIL_ALERTAS:-}
+      DOGMANIA_SMTP_HOST: ${DOGMANIA_SMTP_HOST:-}
+      DOGMANIA_SMTP_PORTA: ${DOGMANIA_SMTP_PORTA:-587}
+      DOGMANIA_SMTP_USUARIO: ${DOGMANIA_SMTP_USUARIO:-}
+      DOGMANIA_SMTP_SENHA: ${DOGMANIA_SMTP_SENHA:-}
+      DOGMANIA_SMTP_REMETENTE: ${DOGMANIA_SMTP_REMETENTE:-Dogmania <nao-responda@localhost>}
+      DOGMANIA_DIRETORIO_WORKER: /var/lib/dogmania-worker
+    volumes:
+      # Estado do monitor: um reinício com o banco fora não repete e-mails (RN-40).
+      - dados_worker:/var/lib/dogmania-worker
+    # Deixa o ciclo do monitor terminar antes de parar.
+    stop_grace_period: 60s
     healthcheck:
-      # Saudável = o último expurgo que deu certo tem menos de 75 minutos (batimento do worker).
+      # Saudável = cada tarefa deu certo há pouco: monitor < 5 min, expurgo < 75 min.
       test:
         - CMD
         - python
         - -c
-        - "import os,sys,time; f='/tmp/dogmania-worker-batimento'; sys.exit(0 if time.time()-os.path.getmtime(f)<4500 else 1)"
+        - "import os,sys,time; i=lambda n: time.time()-os.path.getmtime('/tmp/dogmania-worker-'+n); sys.exit(0 if i('monitor')<300 and i('expurgo')<4500 else 1)"
       interval: 60s
       timeout: 5s
       retries: 3
       start_period: 60s
+    depends_on:
+      migrar:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Backup diário (RNF-24, ADR-010): banco + imagens, criptografado com restic, num
+  # armazenamento compatível com S3 fora da VPS, por 30 dias. Sem RESTIC_REPOSITORY o serviço
+  # fica parado e o monitor do worker avisa que não há cópia. Restauração: docs/operacao/.
+  backup:
+    build: ./deploy/backup
+    environment:
+      PGHOST: postgres
+      PGUSER: dogmania
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: dogmania
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:-}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD:-}
+      AWS_ACCESS_KEY_ID: ${BACKUP_S3_CHAVE_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_S3_CHAVE_SECRETA:-}
+      BACKUP_HORA: ${BACKUP_HORA:-0330}
+    volumes:
+      # Leitura e escrita: a restauração também roda por este serviço.
+      - imagens:/srv/imagens
     depends_on:
       migrar:
         condition: service_completed_successfully
@@ -92,5 +130,6 @@ services:
 
 volumes:
   dados_postgres:
+  dados_worker:
   imagens:
   dados_caddy:

@@ -1,0 +1,16 @@
+# Só para o ensaio de restauração (scripts/ensaio-restauracao.sh, RNF-25). Acrescenta um
+# armazenamento compatível com S3 descartável (SeaweedFS) no lugar do provedor real.
+services:
+  s3:
+    image: chrislusf/seaweedfs@sha256:f26673b1a6c7545d8b68f70513ebe07b71d2c5d1173357039e5b679bcb5ea168
+    command: ["server", "-s3", "-dir=/data", "-s3.port=8333"]
+    volumes:
+      - dados_s3:/data
+
+  backup:
+    depends_on:
+      s3:
+        condition: service_started
+
+volumes:
+  dados_s3:

@@ -10,16 +10,17 @@ from dogmania.adapters.inbound.http.dependencias import (
     AdminDep,
     ContainerDep,
     EscritaAdmin,
-    nao_implementado,
     require_admin,
 )
 from dogmania.adapters.inbound.http.esquemas import (
     CategoriaAdmin,
     CategoriaEntrada,
     CategoriaRef,
+    ComponenteMonitorado,
     ContagemProdutos,
     DisponibilidadeEntrada,
     Erro,
+    EstadoMonitoramento,
     FiltroDisponibilidade,
     ImagemEnviada,
     ImagemPorArquivo,
@@ -31,7 +32,9 @@ from dogmania.adapters.inbound.http.esquemas import (
     ProdutoEntrada,
     SubcategoriaAdmin,
     SubcategoriaEntrada,
+    TipoEventoAlerta,
 )
+from dogmania.adapters.inbound.http.esquemas import EventoAlerta as EventoAlertaDto
 from dogmania.adapters.inbound.http.esquemas import RegistroAuditoria as RegistroAuditoriaDto
 from dogmania.adapters.inbound.http.rotas.sessao import RESPOSTA_MUITAS_TENTATIVAS
 from dogmania.application.ports.inbound.auditoria import ConsultaHistorico
@@ -436,5 +439,20 @@ def consultar_auditoria(
     tags=["admin-operacao"],
     summary="Estado do monitoramento e eventos de falha/recuperação (RN-40 · Lote 3)",
 )
-def painel_alertas() -> PainelAlertas:
-    raise nao_implementado("3")
+def painel_alertas(container: ContainerDep) -> PainelAlertas:
+    painel = container.consultar_alertas.executar()
+    return PainelAlertas(
+        estado=EstadoMonitoramento(painel.estado.value),
+        verificado_em=painel.verificado_em,
+        eventos=[
+            EventoAlertaDto(
+                id=e.id,
+                tipo=TipoEventoAlerta(e.tipo.value),
+                componente=ComponenteMonitorado(e.componente.value),
+                ocorrido_em=e.ocorrido_em,
+                descricao=e.descricao,
+                email_enviado=e.email_enviado,
+            )
+            for e in painel.eventos
+        ],
+    )

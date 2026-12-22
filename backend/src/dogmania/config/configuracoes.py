@@ -31,6 +31,13 @@ class Configuracoes(BaseSettings):
     smtp_senha: SecretStr | None = None
     smtp_remetente: str = "Dogmania <nao-responda@localhost>"
 
+    # Endereço que o monitor do worker confere a cada minuto (F15, ADR-010). Sem valor, usa o
+    # url_site; no Compose local é o Caddy pela rede interna.
+    url_monitorada: str | None = None
+    # Pasta do worker para a cópia local do estado do monitor (volume). Sem ela, um reinício com o
+    # banco fora do ar pode repetir o e-mail de um alerta aberto.
+    diretorio_worker: Path | None = None
+
     # Onde guardar as imagens enviadas (ADR-008). Com banco e sem valor, o envio fica desligado.
     diretorio_imagens: Path | None = None
 
@@ -52,6 +59,13 @@ class Configuracoes(BaseSettings):
     @property
     def em_producao(self) -> bool:
         return self.ambiente == "producao"
+
+    @property
+    def destino_alertas(self) -> str | None:
+        """RN-40: só há para onde avisar com destinatário e SMTP configurados."""
+        if self.email_alertas is None or not self.smtp_host:
+            return None
+        return self.email_alertas.get_secret_value()
 
     @model_validator(mode="after")
     def _producao_exige_banco(self) -> Self:

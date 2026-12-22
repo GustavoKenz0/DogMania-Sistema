@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from uuid import UUID
 
+from dogmania.adapters.outbound.memoria.monitoramento import MonitoramentoEmMemoria
 from dogmania.domain.auditoria import RegistroAuditoria
 from dogmania.domain.categoria import Categoria
 from dogmania.domain.conta import ContaAdmin
@@ -30,6 +31,8 @@ class BancoEmMemoria:
     contas: dict[UUID, ContaAdmin] = field(default_factory=dict)
     # Chave: hash do token do link (o token em claro nunca é guardado).
     recuperacoes: dict[str, RecuperacaoEmMemoria] = field(default_factory=dict)
+    # Alertas (F15): fora da unidade de trabalho, como no PostgreSQL (o worker grava sozinho).
+    monitoramento: MonitoramentoEmMemoria = field(default_factory=MonitoramentoEmMemoria)
     falhar_proximo_commit: bool = False
     indisponivel: bool = False
 

@@ -7,13 +7,14 @@ from dataclasses import dataclass
 from datetime import timedelta
 from uuid import UUID
 
-from sqlalchemy import create_engine
+from sqlalchemy import Engine, NullPool, create_engine
 
 from dogmania.adapters.outbound.email import (
     NotificadorEmailNaoConfigurado,
     NotificadorEmailNoLog,
     NotificadorEmailSmtp,
 )
+from dogmania.adapters.outbound.estado_monitor import EstadoLocalEmArquivo
 from dogmania.adapters.outbound.imagens import (
     ArmazenamentoImagemEmDisco,
     ArmazenamentoImagemNaoConfigurado,
@@ -22,8 +23,10 @@ from dogmania.adapters.outbound.imagens import (
 from dogmania.adapters.outbound.memoria import (
     ArmazenamentoImagemEmMemoria,
     BancoEmMemoria,
+    EstadoLocalEmMemoria,
     LimitadorTentativasEmMemoria,
     SessaoAdminEmMemoria,
+    SondaSiteFalsa,
     UnitOfWorkEmMemoria,
 )
 from dogmania.adapters.outbound.memoria.consultas import (
@@ -33,9 +36,11 @@ from dogmania.adapters.outbound.memoria.consultas import (
 )
 from dogmania.adapters.outbound.relogio import RelogioDoSistema
 from dogmania.adapters.outbound.senha_argon2 import HasherSenhaArgon2
+from dogmania.adapters.outbound.sonda_site import SondaSiteHttp
 from dogmania.adapters.outbound.sqlalchemy.catalogo import CatalogoPublicoSql
 from dogmania.adapters.outbound.sqlalchemy.consultas_admin import ConsultaProdutosAdminSql
 from dogmania.adapters.outbound.sqlalchemy.consultas_auditoria import ConsultaAuditoriaSql
+from dogmania.adapters.outbound.sqlalchemy.monitoramento import MonitoramentoSql
 from dogmania.adapters.outbound.sqlalchemy.sessoes import SessaoAdminSql
 from dogmania.adapters.outbound.sqlalchemy.unidade_de_trabalho import FabricaUnitOfWorkSql
 from dogmania.application.ports.inbound.acesso import (
@@ -59,6 +64,10 @@ from dogmania.application.ports.inbound.categorias import (
     ListarCategoriasPort,
 )
 from dogmania.application.ports.inbound.fundacao import ObterDadosLojaPort, VerificarProntidaoPort
+from dogmania.application.ports.inbound.monitoramento import (
+    ConsultarAlertasPort,
+    VerificarSistemaPort,
+)
 from dogmania.application.ports.inbound.produtos import (
     EnviarImagemPort,
     GerirProdutosPort,
@@ -68,6 +77,11 @@ from dogmania.application.ports.outbound.consultas import (
     CatalogoPublicoPort,
     ConsultaAuditoriaPort,
     ConsultaProdutosAdminPort,
+)
+from dogmania.application.ports.outbound.monitoramento import (
+    EstadoLocalPort,
+    MonitoramentoRepositoryPort,
+    SondaSitePort,
 )
 from dogmania.application.ports.outbound.relogio import RelogioPort
 from dogmania.application.ports.outbound.servicos import (
@@ -91,6 +105,7 @@ from dogmania.application.use_cases.catalogo import (
 )
 from dogmania.application.use_cases.categorias import GerirCategorias, ListarCategorias
 from dogmania.application.use_cases.fundacao import ObterDadosLoja, VerificarProntidao
+from dogmania.application.use_cases.monitoramento import ConsultarAlertas, VerificarSistema
 from dogmania.application.use_cases.produtos import (
     EnviarImagem,
     GerirProdutos,
@@ -137,6 +152,9 @@ class Container:
     # Lote 2C — histórico de alterações e expurgo de 14 dias (F14)
     consultar_historico: ConsultarHistoricoPort
     expurgar_auditoria: ExpurgarAuditoriaPort
+    # Lote 3 — alertas operacionais (F15)
+    consultar_alertas: ConsultarAlertasPort
+    verificar_sistema: VerificarSistemaPort
 
 
 def _notificador(config: Configuracoes) -> NotificadorEmailPort:
@@ -182,6 +200,17 @@ def _em_disco(config: Configuracoes) -> ArmazenamentoImagemPort | None:
     return ArmazenamentoImagemEmDisco(pasta) if pasta else None
 
 
+def _estado_local(config: Configuracoes) -> EstadoLocalPort:
+    pasta = config.diretorio_worker
+    return EstadoLocalEmArquivo(pasta / "monitor.json") if pasta else EstadoLocalEmMemoria()
+
+
+def _motor_monitor(url: str) -> Engine:
+    """Conexão nova a cada consulta e com prazo: com o banco travado, uma conexão reaproveitada
+    esperaria para sempre e o alerta de banco inacessível nunca sairia."""
+    return create_engine(url, poolclass=NullPool, connect_args={"connect_timeout": 5})
+
+
 def _montar(
     config: Configuracoes,
     uow_factory: Callable[[], UnitOfWorkPort],
@@ -192,6 +221,8 @@ def _montar(
     consulta_admin: ConsultaProdutosAdminPort,
     auditoria: ConsultaAuditoriaPort,
     imagens: ArmazenamentoImagemPort,
+    monitoramento: MonitoramentoRepositoryPort,
+    sonda_site: SondaSitePort,
 ) -> Container:
     hasher = HasherSenhaArgon2()
     limitador = LimitadorTentativasEmMemoria()
@@ -219,6 +250,17 @@ def _montar(
         listar_produtos_admin=ListarProdutosAdmin(uow_factory, consulta_admin, imagens.url_publica),
         consultar_historico=ConsultarHistorico(auditoria, relogio),
         expurgar_auditoria=ExpurgarAuditoria(auditoria, relogio),
+        consultar_alertas=ConsultarAlertas(
+            monitoramento, relogio, email_configurado=config.destino_alertas is not None
+        ),
+        verificar_sistema=VerificarSistema(
+            monitoramento,
+            sonda_site,
+            notificador,
+            relogio,
+            config.destino_alertas,
+            _estado_local(config),
+        ),
     )
 
 
@@ -240,15 +282,16 @@ def montar_container_em_memoria(
         ConsultaProdutosAdminEmMemoria(banco_usado),
         ConsultaAuditoriaEmMemoria(banco_usado),
         _em_disco(config) or ArmazenamentoImagemEmMemoria(),
+        banco_usado.monitoramento,
+        SondaSiteFalsa(),
     )
 
 
 def montar_container(config: Configuracoes) -> Container:
     if config.database_url is None:
         return montar_container_em_memoria(config)
-    motor = create_engine(
-        config.database_url.get_secret_value(), pool_pre_ping=True, pool_size=5, max_overflow=5
-    )
+    url = config.database_url.get_secret_value()
+    motor = create_engine(url, pool_pre_ping=True, pool_size=5, max_overflow=5)
     return _montar(
         config,
         FabricaUnitOfWorkSql(motor),
@@ -259,4 +302,6 @@ def montar_container(config: Configuracoes) -> Container:
         ConsultaProdutosAdminSql(motor),
         ConsultaAuditoriaSql(motor),
         _em_disco(config) or ArmazenamentoImagemNaoConfigurado(),
+        MonitoramentoSql(_motor_monitor(url)),
+        SondaSiteHttp(config.url_monitorada or config.url_site),
     )

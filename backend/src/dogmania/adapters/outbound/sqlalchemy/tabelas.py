@@ -179,3 +179,43 @@ registros_auditoria = Table(
     Index("ix_registros_auditoria_ocorrido_em", "ocorrido_em"),
     Index("ix_registros_auditoria_item_id", "item_id"),
 )
+
+# ---------- alertas operacionais (F15 · Lote 3 · ADR-010) ----------
+
+situacoes_monitor = Table(
+    "situacoes_monitor",
+    metadata,
+    Column("componente", String(20), primary_key=True),
+    Column("iniciada_em", DateTime(timezone=True), nullable=False),
+    Column("em_falha", Boolean, nullable=False),
+    Column("falhas_seguidas", Integer, nullable=False),
+    Column("desde", DateTime(timezone=True), nullable=True),
+    Column("verificado_em", DateTime(timezone=True), nullable=True),
+    CheckConstraint("componente in ('site', 'banco', 'backup')", name="componente_valido"),
+)
+
+eventos_alerta = Table(
+    "eventos_alerta",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("tipo", String(20), nullable=False),
+    Column("componente", String(20), nullable=False),
+    Column("ocorrido_em", DateTime(timezone=True), nullable=False),
+    Column("descricao", Text, nullable=False),
+    Column("email_enviado", Boolean, nullable=False),
+    CheckConstraint("tipo in ('falha', 'recuperacao')", name="tipo_valido"),
+    CheckConstraint("componente in ('site', 'banco', 'backup')", name="componente_valido"),
+    Index("ix_eventos_alerta_ocorrido_em", "ocorrido_em"),
+)
+
+# Gravada pelo serviço de backup (deploy/backup/backup.sh), lida pelo monitor do worker.
+execucoes_backup = Table(
+    "execucoes_backup",
+    metadata,
+    Column("id", Uuid, primary_key=True, server_default=func.gen_random_uuid()),
+    Column("iniciado_em", DateTime(timezone=True), nullable=False),
+    Column("terminado_em", DateTime(timezone=True), nullable=True),
+    Column("sucesso", Boolean, nullable=False),
+    Column("detalhe", Text, nullable=False),
+    Index("ix_execucoes_backup_iniciado_em", "iniciado_em"),
+)

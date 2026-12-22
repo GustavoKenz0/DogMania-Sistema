@@ -1,0 +1,9 @@
+# Só na VPS (ADR-010, docs/operacao/publicacao.md), junto com o docker-compose.yml:
+#   docker compose -f docker-compose.yml -f deploy/producao/docker-compose.producao.yml up -d
+# O Caddy atende 80 e 443 com HTTPS automático para SITE_ADDRESS (o domínio).
+services:
+  caddy:
+    ports: !override
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"

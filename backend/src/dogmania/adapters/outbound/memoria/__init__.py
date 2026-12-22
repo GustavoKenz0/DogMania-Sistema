@@ -6,6 +6,11 @@ from dogmania.adapters.outbound.memoria.consultas import (
     ConsultaAuditoriaEmMemoria,
     ConsultaProdutosAdminEmMemoria,
 )
+from dogmania.adapters.outbound.memoria.monitoramento import (
+    EstadoLocalEmMemoria,
+    MonitoramentoEmMemoria,
+    SondaSiteFalsa,
+)
 from dogmania.adapters.outbound.memoria.repositorios import (
     AuditoriaEmMemoria,
     CategoriaRepositoryEmMemoria,
@@ -32,13 +37,16 @@ __all__ = [
     "ConsultaAuditoriaEmMemoria",
     "ConsultaProdutosAdminEmMemoria",
     "ContaAdminRepositoryEmMemoria",
+    "EstadoLocalEmMemoria",
     "HasherSenhaFalso",
     "LimitadorTentativasEmMemoria",
+    "MonitoramentoEmMemoria",
     "NotificadorEmailEmMemoria",
     "ProdutoRepositoryEmMemoria",
     "RecuperacaoEmMemoria",
     "RecuperacaoSenhaEmMemoria",
     "RelogioFixo",
     "SessaoAdminEmMemoria",
+    "SondaSiteFalsa",
     "UnitOfWorkEmMemoria",
 ]

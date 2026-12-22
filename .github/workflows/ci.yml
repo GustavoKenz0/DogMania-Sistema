@@ -115,6 +115,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: docker build -t dogmania-api:ci backend
       - run: docker build -t dogmania-caddy:ci -f deploy/caddy/Dockerfile .
+      - run: docker build -t dogmania-backup:ci deploy/backup
       - name: Cabeçalhos de segurança do site (sem a API, inclusive nos erros)
         run: |
           docker run -d --name caddy-ci -p 127.0.0.1:8091:80 dogmania-caddy:ci
