@@ -15,6 +15,8 @@ Este quadro mostra só o trabalho atual. O detalhe fica nos documentos ligados: 
 
 | ID | Tarefa | Responsável | Estado | Referência |
 |---|---|---|---|---|
+| T-11 | Teste de carga antes do lançamento (RNF-05 a RNF-08, RN-42) | Claude | em andamento | [backlog, Lote 4](backlog/backlog.md) |
+| T-12 | Hospedar na Vercel, sem VPS: protótipo e adaptações | Claude | bloqueada: espera a aprovação do ADR | [ADR-012](architecture/adrs/ADR-012-hospedagem-vercel.md) |
 | T-02 | Repetir as varreduras ZAP pública e do painel na versão corrigida | Claude | a fazer: o Docker voltou em 19/12/2026 | [varredura ZAP](backlog/varredura-zap-2026-12-18.md) |
 | T-03 | Corrigir as 11 pendências médias de acessibilidade | — | a fazer | [auditoria](backlog/auditoria-acessibilidade-2026-12-18.md) |
 | T-04 | Reduzir o salto de layout (CLS) no catálogo e no produto | — | a fazer | [desempenho](backlog/desempenho-2026-12-18.md) |
@@ -27,6 +29,7 @@ Só decisões de trabalho. Decisão de regra ou de arquitetura vai para o docume
 
 | Data | Decisão | Quem |
 |---|---|---|
+| 22/12/2026 | Hospedar na Vercel, no plano grátis e sem VPS por enquanto; pagar só o domínio. Avisado de que os termos do plano não permitem uso comercial | Kenzo |
 | 19/12/2026 | Imagem antiga inválida: o produto continua à venda, sem foto ([ADR-008](architecture/adrs/ADR-008-cadastro-e-imagens.md)) | Kenzo |
 | 19/12/2026 | Claude e ChatGPT trabalham juntos; contradições são questionadas antes de executar | Kenzo |
 | 19/12/2026 | O repositório é a memória comum, com este quadro e o `AGENTS.md` | Kenzo |
@@ -40,7 +43,7 @@ Só decisões de trabalho. Decisão de regra ou de arquitetura vai para o docume
 | P-02 | Razão social, CNPJ e canal de privacidade, para publicar a [política de privacidade](backlog/user-stories/US-L4-politica-de-privacidade.md) | Kenzo | Backlog |
 | P-03 | Produto excluído perde a chave de idempotência: um reenvio tardio do mesmo cadastro o recriaria. Aceitar o risco ou guardar as chaves usadas (migração e ADR)? | Kenzo | [ADR-008](architecture/adrs/ADR-008-cadastro-e-imagens.md), seção 4 |
 | P-04 | A chave do bucket na VPS pode apagar todas as cópias. Retenção imutável no bucket, limpeza feita de fora ou aceitar o risco? | Kenzo | [ADR-010](architecture/adrs/ADR-010-alertas-backup-e-hospedagem.md), 2.6 |
-| P-05 | Qual VPS contratar? Recomendação: Magalu Cloud BV 2-4-40, R$ 102,99 por mês | Kenzo | [Preços](operacao/hospedagem-precos.md) |
+| P-05 | Aprovar o ADR da Vercel e as decisões D-1 a D-3 (alertas do banco em até 1 hora, metas sem garantia, texto da RN-43)? | Kenzo | [ADR-012](architecture/adrs/ADR-012-hospedagem-vercel.md), seção 6 |
 
 ## Dependências externas da publicação
 
@@ -48,9 +51,10 @@ Só o Kenzo pode contratar ou criar; nada foi contratado. Detalhe no [roteiro](o
 
 | Item | Estado |
 |---|---|
-| VPS e domínio com DNS | não configurado |
+| Domínio com DNS | não configurado |
+| Contas na Vercel, no Neon e na Cloudflare (se o ADR-012 for aprovado) | não configurado |
 | Conta de e-mail com SPF e DKIM, e o destino dos alertas | não configurado |
-| Bucket do backup, chave e senha do restic guardada fora da VPS | não configurado |
+| Bucket do backup, chave e senha do restic guardada fora do servidor | não configurado |
 | Monitor externo de 1 minuto | não configurado |
 | Papéis do banco sem superusuário (tarefa de código, antes da publicação) | a fazer |
 

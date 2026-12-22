@@ -1,0 +1,112 @@
+---
+id: ADR-012
+title: Hospedagem na Vercel, sem VPS
+type: adr
+status: proposto
+date: 2026-12-22
+roles: [tech-lead, devops-sre, appsec-security]
+---
+
+# ADR-012 — Hospedagem na Vercel, sem VPS
+
+**Status:** **Proposto.** Aguarda a aprovação do Kenzo (seção 6). Nenhum código muda antes disso. Se aprovado, troca as partes de hospedagem, worker e backup das [ADR-001](ADR-001-stack-e-arquitetura.md), [ADR-008](ADR-008-cadastro-e-imagens.md), [ADR-009](ADR-009-historico-e-expurgo.md) e [ADR-010](ADR-010-alertas-backup-e-hospedagem.md).
+
+## 1. Contexto
+
+Em 22/12/2026 o Kenzo decidiu hospedar na Vercel, no plano grátis (Hobby), sem VPS por enquanto. O objetivo é pagar só o domínio.
+
+**Risco aceito pelo Kenzo:** os termos da Vercel (seção 4) limitam o Hobby a "personal or non-commercial use". A Dogmania é uma loja, então a conta pode ser suspensa. A conta e a publicação são do Kenzo. O desenho abaixo funciona igual no plano Pro (US$ 20 por mês), que permite uso comercial.
+
+O sistema atual supõe uma máquina sempre ligada: disco para as fotos, worker contínuo e backup em contêiner. Na Vercel, o código só roda durante um pedido, não há disco permanente e o agendamento grátis é de uma vez por dia.
+
+## 2. Decisão proposta
+
+| Peça | Hoje (Docker Compose) | Proposta |
+|---|---|---|
+| Site (React) | Caddy | arquivos estáticos na Vercel |
+| API (FastAPI) | contêiner | uma função Python 3.13 na Vercel, no mesmo domínio, em `/api` |
+| PostgreSQL | contêiner | **Neon Free**, região São Paulo (`aws-sa-east-1`) |
+| Fotos | volume servido pelo Caddy | **Cloudflare R2** (10 GB grátis, sem cobrança de saída) |
+| Expurgo de 14 dias (RN-38) | worker, a cada hora | agendamento diário da Vercel |
+| Backup diário (RN-42) | contêiner com restic | GitHub Actions diário: `pg_dump` + restic cifrado para um bucket separado no R2 |
+| Alertas (RN-40) | worker, a cada minuto | monitor externo para o site (1 minuto) + verificação do banco e do backup a cada hora |
+| E-mail | SMTP (Resend) | igual |
+| HTTPS e cabeçalhos | Caddy | Vercel, com a mesma CSP no `vercel.json` |
+
+**Por que Neon e não Supabase:** o Supabase pausa projetos grátis após 1 semana com pouca atividade e a loja sairia do ar até alguém reativá-la. O Neon declara que não pausa por inatividade. Ele também tem `unaccent` e `pg_trgm`, que a busca usa, e não pede cartão.
+
+**Por que R2 e não Vercel Blob:** o Blob grátis tem 1 GB e 10 GB de tráfego por mês; ao passar, o acesso fica bloqueado por 30 dias e todas as fotos somem. Além disso, com as fotos fora da Vercel, uma suspensão da conta não leva as fotos junto.
+
+### Caminho de volta
+
+O `docker-compose.yml` continua funcionando e testado no CI. As diferenças ficam em adaptadores novos atrás das portas que já existem (ADR-001). Se a Vercel suspender a conta, o sistema volta para uma VPS com o banco restaurado do backup.
+
+## 3. Limites dos planos grátis
+
+Consultados em 22/12/2026 nas páginas oficiais. Mudam sem aviso.
+
+| Serviço | Limite por mês | Ao passar |
+|---|---|---|
+| Vercel Hobby | 1 milhão de execuções; 4 h de CPU; 360 GB-hora de memória; 100 GB de tráfego | na maioria dos casos, espera de 30 dias |
+| Vercel, por pedido | 4,5 MB no corpo; 300 s | erro no pedido |
+| Neon Free | 1 GB de dados; 100 CU-hora; 5 GB de tráfego | **banco suspenso até o mês seguinte: a loja sai do ar** |
+| Cloudflare R2 | 10 GB; 1 milhão de gravações; 10 milhões de leituras | cobrança |
+
+**CPU da Vercel, estimativa:** no teste de carga de 22/12/2026 a API gastou cerca de 14 ms de CPU por pedido. Com cerca de 25 pedidos por visita, 4 h dão por volta de 40 mil visitas por mês. É outra máquina, então precisa ser medido lá.
+
+**CU-hora do Neon, o limite mais apertado:** o banco dorme após 5 minutos parado. Se a menor máquina for de 0,25 CU (a confirmar), 100 CU-hora dão cerca de 400 horas acordado, ou 13 horas por dia. Consequências:
+
+- **Nenhum monitor pode consultar o banco a cada minuto.** Isso o manteria acordado o mês inteiro (cerca de 180 CU-hora). O monitor externo confere só a página estática; o banco é conferido de hora em hora.
+- O catálogo aberto se atualiza a cada 60 s (RF-COM-04) e também mantém o banco acordado. As leituras públicas passam a ter cache curto na borda da Vercel (até 30 s). Um produto marcado Sem estoque pode demorar esse tempo a mais para sair do site.
+
+## 4. O que muda no código
+
+- **Banco:** conexão pelo pooler do Neon, sem pool próprio na função e sem comandos preparados entre conexões. Migrações pela conexão direta, disparadas à mão.
+- **Fotos:** adaptador novo de `ArmazenamentoImagemPort` para R2. A tela reduz no navegador as fotos acima de 4 MB antes de enviar, e o limite de 5 MB da RN-14 continua valendo para quem usa.
+- **Worker:** o laço contínuo vira duas rotas internas (expurgo e verificação), protegidas por segredo (`CRON_SECRET`) e seguras para repetir. O estado do monitor fica só no banco.
+- **IP do visitante:** o limite de tentativas de login usa o IP. Atrás da Vercel ele vem em cabeçalho e só pode ser aceito da própria Vercel. Errar aqui bloqueia todos os clientes juntos ou deixa burlar o limite.
+- **Publicação:** a Vercel publica a cada push por padrão. Isso fica **desligado**: a publicação é manual, para manter a regra "nunca deploy em produção sem o ok do Kenzo".
+- **Contrato OpenAPI público:** sem mudança prevista.
+
+## 5. Riscos
+
+| Risco | Efeito | Tratamento |
+|---|---|---|
+| Suspensão por uso comercial | loja fora do ar | aceito pelo Kenzo; caminho de volta na seção 2 |
+| Primeiro acesso depois de um tempo parado (função e banco dormindo) | pode passar dos 3 s da RN-42 | medir no protótipo, antes do resto |
+| Cota do Neon esgotada | loja fora do ar até o mês seguinte | regras da seção 3 e aviso por e-mail perto do limite |
+| Nenhum dos serviços grátis promete 99,5% | meta da RN-42 sem garantia | decisão D-2 |
+| Agendamentos do GitHub podem atrasar ou parar em repositório sem atividade | backup não roda | a verificação de hora em hora acusa backup velho; se ela também parar, o monitor externo avisa |
+| Segredos em mais lugares (Vercel, GitHub, Neon, Cloudflare) | mais superfície de ataque | uma chave por serviço, só com a permissão necessária; o bucket do backup tem chave própria |
+
+## 6. Decisões que faltam (Kenzo)
+
+- **D-1 (RN-40):** queda do site avisada em cerca de 1 minuto, mas falha do banco ou do backup em até 1 hora. Hoje as duas são de 1 minuto.
+- **D-2 (RN-42):** manter os 3 s e os 99,5% como objetivo, sem garantia enquanto os planos forem grátis.
+- **D-3 (RN-43):** trocar "hospedagem prevista é uma VPS" por "Vercel, sem VPS por enquanto".
+
+## 7. Plano
+
+1. **Protótipo:** site e API na Vercel, com Neon e dados fictícios. Mede o primeiro acesso, as páginas e o consumo das cotas. **Se não passar, paramos aqui** e o ADR volta para revisão.
+2. Fotos no R2 e redução no navegador.
+3. Expurgo e verificação de hora em hora.
+4. Backup pelo GitHub Actions e ensaio de restauração.
+5. Segurança: cabeçalhos, IP do visitante, segredos, nova varredura ZAP.
+6. Teste de carga menor, dentro das cotas e dos termos dos serviços, e publicação com o ok do Kenzo.
+
+O Kenzo cria as contas (Vercel, Neon, Cloudflare, Resend, monitor externo) e registra o domínio.
+
+## 8. Não confirmado
+
+- São Paulo no plano grátis: a página do Neon lista a região, sem separar por plano. Na Vercel, o Hobby permite escolher uma região, mas a lista não foi conferida.
+- Termos do Neon para uso comercial no plano grátis: nenhuma restrição achada na página de termos, mas o contrato principal, que é outro documento, não foi lido.
+- Se o R2 grátis pede cartão, e o que é preciso para servir as fotos num endereço próprio.
+- Se Pillow, argon2 e psycopg funcionam na função da Vercel. O protótipo responde.
+- "Services", o recurso da Vercel para site e API no mesmo domínio, está em beta.
+
+## 9. Fontes
+
+- Vercel: [termos](https://vercel.com/legal/terms), [Hobby](https://vercel.com/docs/plans/hobby), [limites das funções](https://vercel.com/docs/functions/limitations), [agendamento](https://vercel.com/docs/cron-jobs/usage-and-pricing), [Python](https://vercel.com/docs/functions/runtimes/python), [Services](https://vercel.com/docs/services), [Blob](https://vercel.com/docs/vercel-blob/usage-and-pricing)
+- Neon: [planos](https://neon.com/docs/introduction/plans), [regiões](https://neon.com/docs/introduction/regions), [extensões](https://neon.com/docs/extensions/pg-extensions)
+- Supabase: [preços](https://supabase.com/pricing)
+- Cloudflare: [R2](https://developers.cloudflare.com/r2/pricing/)
