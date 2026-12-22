@@ -45,9 +45,10 @@ class Configuracoes(BaseSettings):
 
     # Onde guardar as imagens enviadas (ADR-008). Com banco e sem valor, o envio fica desligado.
     diretorio_imagens: Path | None = None
-    # Loja do Vercel Blob (ADR-012). A Vercel cria a variável, sem o nosso prefixo, ao ligar a loja
-    # ao projeto. O diretório, se houver, tem prioridade.
-    loja_blob: str | None = Field(default=None, validation_alias="BLOB_STORE_ID")
+    # Loja do Vercel Blob (ADR-012). A Vercel cria as variáveis, sem o nosso prefixo, ao ligar a
+    # loja ao projeto: o ID, o token ou os dois. O diretório, se houver, tem prioridade.
+    id_loja_blob: str | None = Field(default=None, validation_alias="BLOB_STORE_ID")
+    token_blob: SecretStr | None = Field(default=None, validation_alias="BLOB_READ_WRITE_TOKEN")
 
     @field_validator(
         "database_url",
@@ -58,7 +59,8 @@ class Configuracoes(BaseSettings):
         "smtp_usuario",
         "smtp_senha",
         "diretorio_imagens",
-        "loja_blob",
+        "id_loja_blob",
+        "token_blob",
         mode="before",
     )
     @classmethod
@@ -69,6 +71,14 @@ class Configuracoes(BaseSettings):
     @property
     def em_producao(self) -> bool:
         return self.ambiente == "producao"
+
+    @property
+    def loja_blob(self) -> str | None:
+        """O token tem a forma ``vercel_blob_rw_<loja>_<segredo>``."""
+        if self.id_loja_blob or self.token_blob is None:
+            return self.id_loja_blob
+        partes = self.token_blob.get_secret_value().split("_")
+        return partes[3] if len(partes) >= 5 and partes[3] else None
 
     @property
     def destino_alertas(self) -> str | None:

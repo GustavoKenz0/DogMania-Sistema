@@ -127,6 +127,25 @@ def test_servico_fora_do_ar_nao_vira_arquivo_inexistente(
         loja.salvar(b"webp", FormatoImagem.WEBP)
 
 
-def test_loja_vem_da_variavel_da_vercel(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("BLOB_STORE_ID", "store_loja1")
-    assert Configuracoes().loja_blob == "store_loja1"
+class TestLojaNasVariaveisDaVercel:
+    """Pelo painel a Vercel cria BLOB_STORE_ID; pela linha de comando, só o token."""
+
+    @pytest.fixture(autouse=True)
+    def _sem_variaveis(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.delenv("BLOB_STORE_ID", raising=False)
+        monkeypatch.delenv("BLOB_READ_WRITE_TOKEN", raising=False)
+
+    def test_pelo_id(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("BLOB_STORE_ID", "store_loja1")
+        assert Configuracoes().loja_blob == "store_loja1"
+
+    def test_pelo_token_sem_mostrar_o_segredo(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("BLOB_READ_WRITE_TOKEN", "vercel_blob_rw_loja2_segredo")
+        config = Configuracoes()
+        assert config.loja_blob == "loja2"
+        assert "segredo" not in repr(config)
+
+    @pytest.mark.parametrize("token", ["", "quebrado", "vercel_blob_rw__segredo"])
+    def test_sem_loja(self, monkeypatch: pytest.MonkeyPatch, token: str) -> None:
+        monkeypatch.setenv("BLOB_READ_WRITE_TOKEN", token)
+        assert Configuracoes().loja_blob is None
