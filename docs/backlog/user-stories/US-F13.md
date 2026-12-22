@@ -62,6 +62,10 @@ Cenário: Tipo ou tamanho inválido na tela (RN-14)
     ou um "foto.png" cujo conteúdo não começa com a assinatura de PNG/JPEG/WebP
   Então a tela recusa com a mensagem no campo e não envia nada
 
+Cenário: Nome de um formato, conteúdo de outro (RN-14)
+  Quando escolho um "racao.jpg" ou "racao.png" que por dentro é WebP, como muitos sites entregam
+  Então a tela aceita, porque o conteúdo é de um formato aceito, e o servidor regrava em WebP
+
 Cenário: Servidor recusa
   Quando o servidor responde 413 ou 422
   Então a tela mostra "O arquivo passa de 5 MB." ou a mensagem do servidor no campo da imagem

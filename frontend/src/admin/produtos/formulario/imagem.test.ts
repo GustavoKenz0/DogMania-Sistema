@@ -38,6 +38,18 @@ describe("verificarArquivoImagem (RN-14)", () => {
     expect(await verificarArquivoImagem(arquivo(nome, tipo, inicio))).toBeUndefined();
   });
 
+  // Muitos sites entregam WebP com nome .jpg ou .png: o que vale é o conteúdo, como no servidor.
+  it.each([
+    ["webp-como-jpg.jpg", "image/jpeg", WEBP],
+    ["webp-como-jpeg.jpeg", "image/jpeg", WEBP],
+    ["webp-como-png.png", "image/png", WEBP],
+    ["png-como-jpg.jpg", "image/jpeg", PNG],
+    ["jpg-como-webp.webp", "image/webp", JPEG],
+    ["tipo-png-ext-jpg.jpg", "image/png", PNG],
+  ])("aceita imagem de outro formato aceito, apesar do nome: %s", async (nome, tipo, inicio) => {
+    expect(await verificarArquivoImagem(arquivo(nome, tipo, inicio))).toBeUndefined();
+  });
+
   it("aceita exatamente 5 MB", async () => {
     const f = arquivo("grande.png", "image/png", PNG, TAMANHO_MAXIMO_IMAGEM);
     expect(await verificarArquivoImagem(f)).toBeUndefined();
@@ -59,7 +71,7 @@ describe("verificarArquivoImagem (RN-14)", () => {
     ["doc.pdf", "application/pdf", [0x25, 0x50, 0x44, 0x46]],
     ["trocado.gif", "image/png", PNG],
     ["sem-tipo.gif", "", GIF],
-    ["tipo-png-ext-jpg.jpg", "image/png", PNG],
+    ["extensao-certa.png", "image/gif", PNG],
   ])("recusa tipo ou extensão fora da lista: %s", async (nome, tipo, inicio) => {
     expect(await verificarArquivoImagem(arquivo(nome, tipo, inicio))).toBe(
       "Use uma imagem JPG, PNG ou WebP.",
@@ -70,9 +82,8 @@ describe("verificarArquivoImagem (RN-14)", () => {
     ["pagina.png", "image/png", HTML],
     ["sem-tipo-html.png", "", HTML],
     ["gif.png", "image/png", GIF],
-    ["png-como-jpg.jpg", "image/jpeg", PNG],
     ["riff-nao-webp.webp", "image/webp", [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x41, 0x56, 0x49, 0x20]],
-  ])("recusa conteúdo que não bate com o tipo: %s", async (nome, tipo, inicio) => {
+  ])("recusa conteúdo que não é JPG, PNG nem WebP: %s", async (nome, tipo, inicio) => {
     expect(await verificarArquivoImagem(arquivo(nome, tipo, inicio))).toBe(
       "O conteúdo do arquivo não é uma imagem JPG, PNG ou WebP válida.",
     );

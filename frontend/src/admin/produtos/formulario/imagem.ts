@@ -57,19 +57,20 @@ function lerInicio(arquivo: File, bytes: number): Promise<Uint8Array> {
 }
 
 /**
- * Devolve a mensagem de erro, ou `undefined` se o arquivo pode ser enviado. O formato sai da
- * extensão; o tipo declarado, quando existe, tem de concordar (vazio é comum em alguns
- * aparelhos). Em todo caso, a assinatura do conteúdo decide.
+ * Devolve a mensagem de erro, ou `undefined` se o arquivo pode ser enviado. A extensão e o tipo
+ * declarado (vazio é comum em alguns aparelhos) só precisam ser de um formato aceito; quem decide
+ * é a assinatura do conteúdo. Os três não precisam combinar: muitos sites entregam WebP com nome
+ * .jpg ou .png, e o servidor também olha só o conteúdo (ADR-008).
  */
 export async function verificarArquivoImagem(arquivo: File): Promise<string | undefined> {
-  const formato = FORMATOS.find((f) => (f.extensoes as readonly string[]).includes(extensao(arquivo.name)));
-  const tipoConfere =
-    arquivo.type === "" || arquivo.type === formato?.tipo || (formato?.apelidos as readonly string[] | undefined)?.includes(arquivo.type);
-  if (!formato || !tipoConfere) return ERRO_TIPO;
+  const aceitos = TIPOS_ACEITOS.split(",");
+  if (!aceitos.includes(`.${extensao(arquivo.name)}`)) return ERRO_TIPO;
+  if (arquivo.type !== "" && !aceitos.includes(arquivo.type)) return ERRO_TIPO;
   if (arquivo.size === 0) return "O arquivo está vazio.";
   if (arquivo.size > TAMANHO_MAXIMO_IMAGEM) return ERRO_TAMANHO;
   try {
-    return formato.confere(await lerInicio(arquivo, 12)) ? undefined : ERRO_CONTEUDO;
+    const inicio = await lerInicio(arquivo, 12);
+    return FORMATOS.some((f) => f.confere(inicio)) ? undefined : ERRO_CONTEUDO;
   } catch {
     return "Não foi possível ler o arquivo. Escolha-o de novo.";
   }
