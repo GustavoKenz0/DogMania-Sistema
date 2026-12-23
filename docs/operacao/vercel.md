@@ -51,7 +51,7 @@ Usar o mesmo banco em *Preview* só vale no protótipo. Antes do lançamento, *P
 npx --yes vercel@latest blob create-store dogmania-fotos --access public --region gru1 --environment production
 ```
 
-A região não muda depois. Ela só vale na próxima publicação.
+O endereço da loja de fotos também está em `vercel.json` (cabeçalho `Link`) e em `.github/workflows/backup.yml` (`URL_FOTOS`): trocar os dois se a loja mudar. A região não muda depois. Ela só vale na próxima publicação.
 
 ## 3. Protótipo
 

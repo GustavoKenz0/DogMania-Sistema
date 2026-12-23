@@ -94,7 +94,7 @@ class TestProcessador:
 
     def test_reduz_sem_distorcer(self) -> None:
         novo = ProcessadorImagemPillow().regravar(arquivo("JPEG", (4000, 2000)))
-        assert abrir(novo).size == (1600, 800)
+        assert abrir(novo).size == (1000, 500)
 
     def test_mantem_transparencia(self) -> None:
         original = arquivo("PNG", modo="RGBA", cor=(255, 0, 0, 0))

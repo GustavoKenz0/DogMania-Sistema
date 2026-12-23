@@ -53,7 +53,7 @@ HTTPS completo, até 2.048 caracteres, sem usuário, senha, barra invertida, car
 - O Pillow abre só JPEG, PNG e WebP, pelo conteúdo. Extensão e `Content-Type` não contam.
 - Antes de decodificar, são recusados (422): JPEG com mais de 50 milhões de pixels, PNG ou WebP com mais de 25 milhões (não decodificam reduzido e ocupam mais memória) e JPEG com mais de 100 varreduras, que prenderia a CPU por minutos.
 - Uma imagem é processada por vez e até 4 esperam, no máximo 5 segundos. Com a fila cheia ou o prazo vencido, 503. Sem isso, quem espera ocuparia as threads que atendem o site público.
-- A imagem é girada conforme o EXIF, reduzida para caber em 1.600 × 1.600 pixels e regravada em WebP sem EXIF, XMP, ICC nem dados extras. De uma animação fica o primeiro quadro. O original nunca é guardado.
+- A imagem é girada conforme o EXIF, reduzida para caber em 1.000 × 1.000 pixels (eram 1.600 até 23/12/2026: na Vercel, a foto de 232 KB levava a página do produto a 3,7 s, acima da meta da RNF-05) e regravada em WebP sem EXIF, XMP, ICC nem dados extras. De uma animação fica o primeiro quadro. O original nunca é guardado.
 - A chave é gerada no servidor: `produtos/<32 hexadecimais>.webp`. O arquivo é escrito num temporário e renomeado, então nunca aparece pela metade.
 - Limite: 60 envios por conta a cada 10 minutos. Acima disso, 429 com `Retry-After`.
 

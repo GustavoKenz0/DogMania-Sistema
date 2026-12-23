@@ -29,7 +29,8 @@ PIXELS_MAXIMO = 25_000_000
 PIXELS_MAXIMO_JPEG = 50_000_000
 # Um JPEG progressivo comum tem cerca de 10 varreduras. Cada uma repassa a imagem inteira.
 VARREDURAS_MAXIMO = 100
-LADO_MAXIMO = 1_600
+# Num celular comum, a foto do produto ocupa cerca de 1.000 pixels de tela (RNF-05, ADR-008 2.5).
+LADO_MAXIMO = 1_000
 QUALIDADE_WEBP = 82
 PROCESSAMENTOS_SIMULTANEOS = 1
 # Quem espera ocupa uma thread que o site público também usa: fila curta e com prazo.

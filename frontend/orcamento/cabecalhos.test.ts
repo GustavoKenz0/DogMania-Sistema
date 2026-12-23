@@ -34,6 +34,13 @@ describe("cabeçalhos da Vercel iguais aos do Caddy", () => {
     for (const { key, value } of daApi) expect(doSite.find((h) => h.key === key)?.value).toBe(value);
   });
 
+  it("o navegador já conecta ao servidor das fotos, o mesmo que o backup copia", () => {
+    const backup = readFileSync(join(raiz, ".github/workflows/backup.yml"), "utf8");
+    const fotos = /URL_FOTOS: (https:\S+)/.exec(backup)?.[1];
+    expect(fotos).toBeTruthy();
+    expect(doSite.find((h) => h.key === "Link")?.value).toBe(`<${fotos}>; rel=preconnect`);
+  });
+
   it("push não publica sozinho: publicação só com o ok do Kenzo", () => {
     expect(vercel.git.deploymentEnabled).toBe(false);
   });
