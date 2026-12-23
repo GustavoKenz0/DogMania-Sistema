@@ -55,7 +55,7 @@ A região não muda depois. Ela só vale na próxima publicação.
 
 ## 3. Protótipo
 
-**Primeira publicação em 22/12/2026:** <https://dogmania-ebon.vercel.app>. API, banco, cabeçalhos e limite de login funcionaram. Um IP inventado no cabeçalho não escapa do limite. No celular simulado (8 rodadas, catálogo vazio), o maior conteúdo da página apareceu em 2,7 s na inicial (pior: 3,0 s) e 1,4 s no catálogo (pior: 2,5 s). O login deu 11 s nas 8 rodadas e cerca de 2 s em todas as repetições, sem causa achada: medir de novo.
+**Primeira publicação em 22/12/2026:** <https://dogmania-ebon.vercel.app>. API, banco, cabeçalhos e limite de login funcionaram. Um IP inventado no cabeçalho não escapa do limite. No celular simulado (8 rodadas, catálogo vazio), o maior conteúdo da página inicial apareceu em 2,7 s (pior: 3,0 s). Em 23/12/2026, com um produto e a primeira foto enviada pelo painel (1.600 px, 232 KB): catálogo em 1,7 s (pior: 2,6 s) e página do produto em **3,7 s (pior: 4,4 s), acima da meta de 3 s**. O login deu 11 s nas 8 rodadas e cerca de 2 s em todas as repetições, sem causa achada: medir de novo.
 
 
 Com as contas prontas, o Claude aplica as migrações, cria dados fictícios e pede o ok do Kenzo antes de publicar. O protótipo ainda não tem envio de fotos, e-mail, backup nem alertas.
