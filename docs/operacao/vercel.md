@@ -55,7 +55,7 @@ O endereço da loja de fotos também está em `.github/workflows/backup.yml` (`U
 
 ## 3. Protótipo
 
-**Primeira publicação em 22/12/2026:** <https://dogmania-ebon.vercel.app>. API, banco, cabeçalhos e limite de login funcionaram. Um IP inventado no cabeçalho não escapa do limite. No celular simulado (8 rodadas, catálogo vazio), o maior conteúdo da página inicial apareceu em 2,7 s (pior: 3,0 s). Em 23/12/2026, com um produto e a primeira foto enviada pelo painel (1.600 px, 232 KB): catálogo em 1,7 s (pior: 2,6 s) e página do produto em **3,7 s (pior: 4,4 s), acima da meta de 3 s**. Por isso as fotos novas passam a ter até 1.000 px. Com um arquivo de 114 KB no lugar da foto, a página ficou em 3,0 s (pior: 3,2 s; 7 rodadas). Abrir antes a conexão com o servidor das fotos (`preconnect`) não teve efeito e foi retirado. O login deu 11 s nas 8 rodadas e cerca de 2 s em todas as repetições, sem causa achada: medir de novo.
+**Primeira publicação em 22/12/2026:** <https://dogmania-ebon.vercel.app>. API, banco, cabeçalhos e limite de login funcionaram. Um IP inventado no cabeçalho não escapa do limite. No celular simulado (8 rodadas, catálogo vazio), o maior conteúdo da página inicial apareceu em 2,7 s (pior: 3,0 s). Em 23/12/2026, com um produto e a primeira foto enviada pelo painel (1.600 px, 232 KB): catálogo em 1,7 s (pior: 2,6 s) e página do produto em **3,7 s (pior: 4,4 s), acima da meta de 3 s**. Por isso as fotos novas passam a ter até 1.000 px. Com um arquivo de 114 KB no lugar da foto, a página ficou em 3,0 s (pior: 3,2 s; 7 rodadas). Com a foto reenviada pelo painel (564 × 1.000 px, 121 KB), duas séries de 8 rodadas deram 2,9 s e 3,2 s (piores: 4,5 s, com o backup rodando junto, e 3,5 s): **no limite da meta, sem folga**. Abrir antes a conexão com o servidor das fotos (`preconnect`) não teve efeito e foi retirado. O login deu 11 s nas 8 rodadas e cerca de 2 s em todas as repetições, sem causa achada: medir de novo.
 
 
 Com as contas prontas, o Claude aplica as migrações, cria dados fictícios e pede o ok do Kenzo antes de publicar. O protótipo ainda não tem envio de fotos, e-mail, backup nem alertas.
@@ -73,7 +73,7 @@ Se não passar, o ADR-012 volta para revisão.
 
 `.github/workflows/backup.yml` roda todo dia às 03:17 (Brasília). O GitHub pode atrasar. Ele copia o banco e as fotos em uso, cifra com restic, guarda por 30 dias e **restaura a cópia num banco descartável para conferir**. Se falhar, o GitHub avisa por e-mail. Para rodar na hora: *Actions → Backup → Run workflow*.
 
-**Primeira cópia no Backblaze em 22/12/2026**, com a restauração conferida (ainda sem produtos nem fotos).
+**Primeira cópia no Backblaze em 22/12/2026**, com a restauração conferida. Em 23/12/2026, conferida também com um produto e a foto dele.
 
 **No Backblaze B2:** um bucket **Private** só para isto e uma *Application Key* limitada a ele, com leitura e escrita.
 
