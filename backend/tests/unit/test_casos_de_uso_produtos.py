@@ -15,15 +15,22 @@ from dogmania.adapters.outbound.memoria import (
     RelogioFixo,
     UnitOfWorkEmMemoria,
 )
-from dogmania.application.erros import ArquivoGrande, MuitasTentativas, ServicoIndisponivel
+from dogmania.application.erros import (
+    ArquivoGrande,
+    MuitasTentativas,
+    ServicoIndisponivel,
+    TetoMensalDeFotos,
+)
 from dogmania.application.ports.inbound.produtos import (
     TAMANHO_MAXIMO_IMAGEM,
     EntradaImagem,
     EntradaProduto,
 )
+from dogmania.application.ports.outbound.acesso import JanelaLimite
 from dogmania.application.ports.outbound.servicos import FormatoImagem, ProcessadorImagemPort
 from dogmania.application.use_cases.produtos import (
     LIMITE_ENVIOS_IMAGEM,
+    LIMITE_ENVIOS_LOJA,
     EnviarImagem,
     GerirProdutos,
 )
@@ -253,3 +260,50 @@ class TestEnviarImagem:
         enviar.executar(DONO, b"x")
         c.relogio.avancar(LIMITE_ENVIOS_IMAGEM.janela)
         enviar.executar(ADMIN, b"x")
+
+    def test_teto_do_mes_soma_todas_as_contas(self, c: Cenario, enviar: EnviarImagem) -> None:
+        """ADR-013 2.5: 1.800 em 31 dias, abaixo dos 2.000 grátis da Vercel."""
+        assert JanelaLimite(1800, timedelta(days=31)) == LIMITE_ENVIOS_LOJA
+        for n in range(LIMITE_ENVIOS_LOJA.limite):
+            if n % LIMITE_ENVIOS_IMAGEM.limite == 0:
+                c.relogio.avancar(LIMITE_ENVIOS_IMAGEM.janela)
+            enviar.executar(DONO if n % 2 else ADMIN, b"x")
+        c.relogio.avancar(LIMITE_ENVIOS_IMAGEM.janela)
+        for conta in (ADMIN, DONO):
+            with pytest.raises(TetoMensalDeFotos):
+                enviar.executar(conta, b"x")
+        assert len(c.imagens.arquivos) == LIMITE_ENVIOS_LOJA.limite
+        c.relogio.avancar(LIMITE_ENVIOS_LOJA.janela)
+        enviar.executar(ADMIN, b"x")
+
+    def test_arquivo_recusado_nao_gasta_o_teto(
+        self, c: Cenario, enviar: EnviarImagem, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(
+            "dogmania.application.use_cases.produtos.LIMITE_ENVIOS_LOJA",
+            JanelaLimite(1, timedelta(days=31)),
+        )
+        for conteudo in (b"", b"ruim"):
+            with pytest.raises(ValorInvalido):
+                enviar.executar(ADMIN, conteudo)
+        enviar.executar(ADMIN, b"x")
+        with pytest.raises(TetoMensalDeFotos):
+            enviar.executar(ADMIN, b"x")
+
+    def test_envio_que_falha_ao_guardar_conta_no_teto(
+        self, c: Cenario, enviar: EnviarImagem, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """O arquivo pode ter chegado à Vercel mesmo sem resposta: a cota já foi gasta."""
+
+        def falhar(*_: object) -> str:
+            raise OSError
+
+        monkeypatch.setattr(
+            "dogmania.application.use_cases.produtos.LIMITE_ENVIOS_LOJA",
+            JanelaLimite(1, timedelta(days=31)),
+        )
+        monkeypatch.setattr(c.imagens, "salvar", falhar)
+        with pytest.raises(ServicoIndisponivel):
+            enviar.executar(ADMIN, b"x")
+        with pytest.raises(TetoMensalDeFotos):
+            enviar.executar(ADMIN, b"x")

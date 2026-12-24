@@ -13,7 +13,7 @@ from datetime import timedelta
 from typing import Any
 from uuid import UUID
 
-from dogmania.application.erros import ArquivoGrande
+from dogmania.application.erros import ArquivoGrande, MuitasTentativas, TetoMensalDeFotos
 from dogmania.application.ports.inbound.catalogo import Referencia
 from dogmania.application.ports.inbound.produtos import (
     TAMANHO_MAXIMO_IMAGEM,
@@ -74,6 +74,9 @@ UowFactory = Callable[[], UnitOfWorkPort]
 UrlImagem = Callable[[str], str]
 
 LIMITE_ENVIOS_IMAGEM = JanelaLimite(limite=60, janela=timedelta(minutes=10))  # ADR-008 2.5
+# ADR-013 2.5: a cota grátis é de 2.000 envios por mês, e passar dela tira as fotos do ar.
+LIMITE_ENVIOS_LOJA = JanelaLimite(limite=1800, janela=timedelta(days=31))
+CHAVE_ENVIOS_LOJA = "imagem:loja"
 
 
 class _Coletor:
@@ -380,12 +383,20 @@ class EnviarImagem(EnviarImagemPort):
         chave_limite = f"imagem:conta:{admin.conta_id}"
         barrar_se_excedeu(self._limitador, chave_limite, LIMITE_ENVIOS_IMAGEM, self._relogio)
         contar_tentativa(self._limitador, chave_limite, LIMITE_ENVIOS_IMAGEM, self._relogio)
+        try:
+            barrar_se_excedeu(self._limitador, CHAVE_ENVIOS_LOJA, LIMITE_ENVIOS_LOJA, self._relogio)
+        except MuitasTentativas as erro:
+            log.warning("teto mensal de fotos atingido: conta=%s", admin.conta_id)
+            raise TetoMensalDeFotos(erro.espera) from erro
         if len(conteudo) > TAMANHO_MAXIMO_IMAGEM:
             raise ArquivoGrande
         if not conteudo:
             raise ValorInvalido("arquivo", "o arquivo está vazio.")
         with infraestrutura("enviar imagem"):
             webp = self._processador.regravar(conteudo)
+        # Conta antes de guardar: um envio que falha no meio também pode gastar a cota.
+        contar_tentativa(self._limitador, CHAVE_ENVIOS_LOJA, LIMITE_ENVIOS_LOJA, self._relogio)
+        with infraestrutura("enviar imagem"):
             chave = self._imagens.salvar(webp, FormatoImagem.WEBP)
         log.info("imagem guardada: conta=%s chave=%s", admin.conta_id, chave)
         return ImagemGuardada(chave=chave, url=self._imagens.url_publica(chave))

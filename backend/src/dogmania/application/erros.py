@@ -17,6 +17,10 @@ class MuitasTentativas(Exception):
         self.espera = espera
 
 
+class TetoMensalDeFotos(MuitasTentativas):
+    """A loja chegou ao teto de envios do mês (ADR-013 2.5). A espera é de dias, não de minutos."""
+
+
 class ArquivoGrande(Exception):
     """Imagem acima de 5 MB (RN-14). Vira 413."""
 

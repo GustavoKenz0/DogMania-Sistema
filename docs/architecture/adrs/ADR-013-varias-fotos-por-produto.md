@@ -49,7 +49,11 @@ Privacidade: a foto fica pública assim que é escolhida, e o X não apaga o arq
 
 ### 2.5 Cota gratuita do Blob
 
-O plano grátis aceita 2.000 envios por mês, perto de 330 produtos com 6 fotos. Passar da cota não cobra, mas bloqueia o armazenamento por 30 dias. O limite de 60 envios por conta a cada 10 minutos continua. Quem cadastrar muitos produtos no mesmo mês deve acompanhar o uso no painel da Vercel. Esse limite não protege a cota do mês contra uma conta de administrador invadida; um teto mensal da loja é decisão pendente do Kenzo.
+O plano grátis aceita 2.000 envios por mês, perto de 330 produtos com 6 fotos. Passar da cota não cobra, mas bloqueia o armazenamento por 30 dias. O limite de 60 envios por conta a cada 10 minutos continua. Quem cadastrar muitos produtos no mesmo mês deve acompanhar o uso no painel da Vercel.
+
+**Teto da loja (decisão do Kenzo em 24/12/2026):** no máximo 1.800 envios em 31 dias, somando todas as contas. A folga de 200 cobre os envios anteriores ao teto e o uso da loja de fotos pelo painel da Vercel. A janela tem 31 dias, e não 30, para nenhum mês passar da cota. Acima disso, 429 com "Limite de fotos do mês atingido. Libera em N dias."; o site e a foto por endereço HTTPS continuam. Só conta o arquivo aceito, um instante antes de ser guardado. A contagem fica na tabela `tentativas`, fora da limpeza de 1 dia que vale para IP e e-mail.
+
+Troca aceita: uma conta invadida pode gastar o teto e parar novos envios por até 31 dias, mas não tira do ar as fotos do site. Se a loja sair do plano grátis, o teto deve ser revisto.
 
 ### 2.6 Backup
 

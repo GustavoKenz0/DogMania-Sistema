@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from io import BytesIO
 from typing import Any, ClassVar
 from uuid import uuid4
@@ -9,6 +10,7 @@ from uuid import uuid4
 import pytest
 from PIL import Image
 
+from dogmania.application.ports.outbound.acesso import JanelaLimite
 from dogmania.domain.taxonomia_inicial import id_categoria_inicial, id_subcategoria_inicial
 from dogmania.domain.valores import ImagemProduto
 from tests.contract.conftest import Ambiente
@@ -227,6 +229,20 @@ class TestImagens:
         resposta = admin.cliente.post(IMAGENS, files={"arquivo": ("a.png", png())})
         assert resposta.status_code == 429
         assert int(resposta.headers["retry-after"]) > 0
+
+
+def test_teto_do_mes_diz_quando_libera(admin: Ambiente, monkeypatch: pytest.MonkeyPatch) -> None:
+    """ADR-013 2.5: "aguarde alguns minutos" enganaria quem precisa esperar dias."""
+    monkeypatch.setattr(
+        "dogmania.application.use_cases.produtos.LIMITE_ENVIOS_LOJA",
+        JanelaLimite(1, timedelta(days=31)),
+    )
+    assert admin.cliente.post(IMAGENS, files={"arquivo": ("a.png", png())}).status_code == 201
+    resposta = admin.cliente.post(IMAGENS, files={"arquivo": ("a.png", png())})
+    assert resposta.status_code == 429
+    assert resposta.json()["codigo"] == "muitas_tentativas"
+    assert resposta.json()["mensagem"] == "Limite de fotos do mês atingido. Libera em 31 dias."
+    assert resposta.headers["retry-after"] == str(31 * 24 * 3600)
 
 
 def test_imagem_invalida_no_banco_nao_derruba_o_site(admin: Ambiente) -> None:

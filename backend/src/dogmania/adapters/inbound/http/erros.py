@@ -21,6 +21,7 @@ from dogmania.application.erros import (
     LinkInvalido,
     MuitasTentativas,
     ServicoIndisponivel,
+    TetoMensalDeFotos,
 )
 from dogmania.domain.erros import (
     DadosInvalidos,
@@ -107,11 +108,16 @@ def registrar_tratadores(app: FastAPI) -> None:
     @app.exception_handler(MuitasTentativas)
     async def _tentativas(_: Request, erro: MuitasTentativas) -> JSONResponse:
         segundos = max(1, math.ceil(erro.espera.total_seconds()))
+        mensagem = "Muitas tentativas. Aguarde alguns minutos e tente de novo."
+        if isinstance(erro, TetoMensalDeFotos):
+            dias = math.ceil(segundos / 86_400)
+            prazo = "1 dia" if dias == 1 else f"{dias} dias"
+            mensagem = f"Limite de fotos do mês atingido. Libera em {prazo}."
         return _resposta(
             status.HTTP_429_TOO_MANY_REQUESTS,
             Erro(
                 codigo="muitas_tentativas",
-                mensagem="Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                mensagem=mensagem,
             ),
             {"Retry-After": str(segundos)},
         )

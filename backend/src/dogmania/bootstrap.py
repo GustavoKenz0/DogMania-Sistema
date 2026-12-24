@@ -110,6 +110,7 @@ from dogmania.application.use_cases.categorias import GerirCategorias, ListarCat
 from dogmania.application.use_cases.fundacao import ObterDadosLoja, VerificarProntidao
 from dogmania.application.use_cases.monitoramento import ConsultarAlertas, VerificarSistema
 from dogmania.application.use_cases.produtos import (
+    CHAVE_ENVIOS_LOJA,
     EnviarImagem,
     GerirProdutos,
     ListarProdutosAdmin,
@@ -307,7 +308,7 @@ def montar_container(config: Configuracoes) -> Container:
         ConsultaProdutosAdminSql(motor),
         ConsultaAuditoriaSql(motor),
         _imagens(config) or ArmazenamentoImagemNaoConfigurado(),
-        LimitadorTentativasSql(motor),
+        LimitadorTentativasSql(motor, chaves_longas=[CHAVE_ENVIOS_LOJA]),
         MonitoramentoSql(_motor_monitor(url)),
         SondaSiteHttp(config.url_monitorada or config.url_site),
     )

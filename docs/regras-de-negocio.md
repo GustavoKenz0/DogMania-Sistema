@@ -1,7 +1,7 @@
 # Regras de negócio — Dogmania
 
-**Versão:** 2.3  
-**Data:** 23/12/2026  
+**Versão:** 2.4  
+**Data:** 24/12/2026  
 **Finalidade:** reunir em um só lugar as regras que orientam a loja digital, o catálogo e o trabalho administrativo.
 
 Esta versão incorpora as decisões tomadas pela loja em 14/12/2026 e as respostas de 15/12/2026 (horários, identidade visual, carrossel, produto fora do catálogo, subcategorias, sessão e edição simultânea). As decisões estão resumidas na seção 9. A Sala dos Agentes saiu do escopo do sistema.
@@ -86,6 +86,8 @@ Um produto está **em promoção** quando o selo contém "promo", sem diferencia
 
 ### RN-14 — Imagem
 Todo produto publicado deve ter uma imagem representativa e pode ter **até 6 fotos** ao todo. A primeira é a principal, e só ela aparece na home e no catálogo; as outras aparecem na página do produto. Cada foto pode ser indicada por um endereço HTTPS ou enviada como arquivo JPG, PNG ou WebP de até 5 MB (decisão do Kenzo em 23/12/2026, [ADR-013](architecture/adrs/ADR-013-varias-fotos-por-produto.md)).
+
+Enquanto as fotos ficarem no plano grátis, a loja envia no máximo **1.800 fotos em 31 dias**, somando todas as contas. Ao chegar ao teto, o painel recusa novos envios e diz quando volta a aceitar (decisão do Kenzo em 24/12/2026).
 
 ### RN-15 — Cadastro de produto
 Ao criar um produto, o administrador deve conferir as informações antes de salvar. Se o estado não for informado, o produto começa À venda. A lista administrativa e o catálogo público devem refletir a mudança somente depois da confirmação do salvamento.

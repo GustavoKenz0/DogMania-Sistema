@@ -95,6 +95,12 @@ Cenário: Uma foto falha (ADR-013)
   Quando o envio de uma foto falha
   Então só ela mostra o motivo e "Tentar de novo"; as outras seguem
 
+Cenário: Teto de fotos do mês (RN-14, ADR-013 2.5)
+  Dado que a loja já enviou 1.800 fotos nos últimos 31 dias, somando as contas
+  Quando escolho mais uma
+  Então ela não é guardada e mostra "Limite de fotos do mês atingido. Libera em N dias."
+  E um arquivo recusado (vazio ou inválido) não gasta o teto
+
 Cenário: Sessão perdida no envio (RN-44)
   Quando POST /api/admin/imagens recebe 401
   Então o painel volta ao login
@@ -180,4 +186,6 @@ Pico de memória no pior caso: cerca de 450 MB (WebP com transparência, 25 milh
 | Suítes | Backend: 740 de unidade e contrato, 107 no PostgreSQL 18. Frontend: 741 no Vitest. E2E completo no Chrome: 372; repetidos os 48 dos arquivos alterados depois dos últimos ajustes |
 | Revisão, segurança e testes | Três revisões independentes, sem bloqueante. Corrigidos: aba antiga, miniaturas fora da tela no notebook, foco no X, conferência dos arquivos, aviso que não saía, item estranho no banco, `referrerPolicy` |
 
-Fica aberto: limpeza de arquivos sem uso (também por privacidade), teto mensal de envios da loja (decisão do Kenzo), consultas ao Blob com a linha do produto travada (até 6, aceitável neste volume).
+**Teto da loja (24/12/2026):** aprovado em revisão independente. `test_teto_do_mes_soma_todas_as_contas`, `test_arquivo_recusado_nao_gasta_o_teto`, `test_envio_que_falha_ao_guardar_conta_no_teto`, `test_teto_do_mes_diz_quando_libera` e, no PostgreSQL, `test_teto_mensal_sobrevive_a_limpeza_diaria` e `test_envio_de_foto_com_o_banco_conta_no_teto`. Envios simultâneos podem passar um pouco do teto; a folga de 200 cobre.
+
+Fica aberto: limpeza de arquivos sem uso (também por privacidade), consultas ao Blob com a linha do produto travada (até 6, aceitável neste volume).
