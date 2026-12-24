@@ -16,7 +16,7 @@ Este quadro mostra só o trabalho atual. O detalhe fica nos documentos ligados: 
 | ID | Tarefa | Responsável | Estado | Referência |
 |---|---|---|---|---|
 | T-11 | Teste de carga antes do lançamento (RNF-05 a RNF-08, RN-42) | Claude | em andamento | [backlog, Lote 4](backlog/backlog.md) |
-| T-12 | Hospedar na Vercel, sem VPS: protótipo e adaptações | Claude | em andamento: site no endereço da Vercel; limite de login no banco; backup diário com restauração conferida (22/12/2026). envio de foto testado e incluído no backup (23/12/2026). Falta: cadastrar produtos e ligar o domínio (ok do Kenzo) | [ADR-012](architecture/adrs/ADR-012-hospedagem-vercel.md) |
+| T-12 | Hospedar na Vercel, sem VPS: protótipo e adaptações | Claude | em andamento: site no endereço da Vercel; limite de login no banco; backup diário com restauração conferida (22/12/2026). envio de foto testado e incluído no backup (23/12/2026). Até 6 fotos por produto, com envio automático ([ADR-013](architecture/adrs/ADR-013-varias-fotos-por-produto.md), 23/12/2026). Falta: cadastrar produtos e ligar o domínio (ok do Kenzo) | [ADR-012](architecture/adrs/ADR-012-hospedagem-vercel.md) |
 | T-02 | Repetir as varreduras ZAP pública e do painel na versão corrigida | Claude | a fazer: o Docker voltou em 19/12/2026 | [varredura ZAP](backlog/varredura-zap-2026-12-18.md) |
 | T-03 | Corrigir as 11 pendências médias de acessibilidade | — | a fazer | [auditoria](backlog/auditoria-acessibilidade-2026-12-18.md) |
 | T-04 | Reduzir o salto de layout (CLS) no catálogo e no produto | — | a fazer | [desempenho](backlog/desempenho-2026-12-18.md) |

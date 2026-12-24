@@ -277,6 +277,9 @@ Cada requisito tem um identificador estável, um estado e critérios de aceite q
 - São aceitos arquivos JPG/JPEG, PNG ou WebP de até 5 MB.
 - Arquivos vazios, acima do limite ou de formato/conteúdo inválido são recusados.
 - O sistema só preenche a imagem do produto após confirmar o envio e receber o endereço final.
+- O produto aceita até 6 fotos. O administrador pode escolher várias de uma vez, e cada uma é enviada sozinha, sem botão de envio.
+- Cada foto mostra um X para excluir e uma opção para virar a principal. Fotos, ordem e exclusões só valem depois de salvar o produto.
+- A falha no envio de uma foto não afeta as outras e permite tentar de novo.
 - Se o armazenamento não estiver habilitado ou o envio falhar, o formulário informa o problema e permite usar outro endereço HTTPS.
 
 ### RF-ADM-11 — Alterar disponibilidade do produto

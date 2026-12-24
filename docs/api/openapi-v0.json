@@ -680,6 +680,14 @@
           "disponibilidade": {
             "$ref": "#/components/schemas/Disponibilidade"
           },
+          "fotos_extras": {
+            "description": "Endereços das fotos além da principal, em ordem (RN-14, ADR-013).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Fotos Extras",
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -707,6 +715,28 @@
             "description": "Vazio quando a imagem guardada é inválida: exibir sem foto (ADR-008).",
             "title": "Imagem Url",
             "type": "string"
+          },
+          "imagens_extras": {
+            "description": "Mesma ordem de fotos_extras, que traz vazio na foto inválida (ADR-013).",
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "arquivo": "#/components/schemas/ImagemPorArquivo",
+                  "url": "#/components/schemas/ImagemPorUrl"
+                },
+                "propertyName": "tipo"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ImagemPorUrl"
+                },
+                {
+                  "$ref": "#/components/schemas/ImagemPorArquivo"
+                }
+              ]
+            },
+            "title": "Imagens Extras",
+            "type": "array"
           },
           "nome": {
             "title": "Nome",
@@ -763,9 +793,11 @@
           "selo",
           "imagem_url",
           "descricao",
+          "fotos_extras",
           "disponibilidade",
           "subcategoria_legada",
           "imagem",
+          "imagens_extras",
           "criado_em",
           "atualizado_em"
         ],
@@ -781,6 +813,14 @@
           "descricao": {
             "title": "Descricao",
             "type": "string"
+          },
+          "fotos_extras": {
+            "description": "Endereços das fotos além da principal, em ordem (RN-14, ADR-013).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Fotos Extras",
+            "type": "array"
           },
           "id": {
             "format": "uuid",
@@ -835,7 +875,8 @@
           "subcategoria",
           "selo",
           "imagem_url",
-          "descricao"
+          "descricao",
+          "fotos_extras"
         ],
         "title": "ProdutoDetalhe",
         "type": "object"
@@ -874,6 +915,36 @@
               }
             ],
             "title": "Imagem"
+          },
+          "imagens_extras": {
+            "anyOf": [
+              {
+                "items": {
+                  "discriminator": {
+                    "mapping": {
+                      "arquivo": "#/components/schemas/ImagemPorArquivo",
+                      "url": "#/components/schemas/ImagemPorUrl"
+                    },
+                    "propertyName": "tipo"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ImagemPorUrl"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ImagemPorArquivo"
+                    }
+                  ]
+                },
+                "maxItems": 5,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As fotos além da principal, em ordem: substitui a lista inteira. Ausente ou nulo, a edição mantém as atuais (ADR-013).",
+            "title": "Imagens Extras"
           },
           "nome": {
             "maxLength": 150,

@@ -91,6 +91,11 @@ class _Vitrine:
             subcategoria=Referencia(sub.id, sub.nome.valor) if sub else None,
             selo=produto.selo.valor if produto.selo else None,
             imagem_url=imagem_url,
+            fotos_extras=tuple(
+                url
+                for extra in produto.imagens_extras
+                if (url := endereco_da_imagem(extra, self._url_imagem))
+            ),
         )
 
     def _publicos(

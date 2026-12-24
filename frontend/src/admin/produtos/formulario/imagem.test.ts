@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   TAMANHO_MAXIMO_IMAGEM,
   TAMANHO_SEM_REDUCAO,
-  formatarTamanho,
   lerComoDataUrl,
   reduzirParaEnvio,
   urlSeguraParaPrevia,
@@ -124,12 +123,6 @@ describe("prévia local", () => {
   it("lê o arquivo como data: do tipo validado (CSP img-src permite data:, não blob:)", async () => {
     const url = await lerComoDataUrl(arquivo("racao.png", "image/png", PNG));
     expect(url.startsWith("data:image/png;base64,")).toBe(true);
-  });
-
-  it("formata o tamanho para a tela", () => {
-    expect(formatarTamanho(512)).toBe("512 bytes");
-    expect(formatarTamanho(300 * 1024)).toBe("300 KB");
-    expect(formatarTamanho(Math.round(1.5 * 1024 * 1024))).toBe("1,5 MB");
   });
 });
 

@@ -66,7 +66,14 @@ def produto_de(linha: Row[Any]) -> Produto:
         disponibilidade=Disponibilidade(linha.disponibilidade),
         criado_em=linha.criado_em,
         atualizado_em=linha.atualizado_em,
+        imagens_extras=tuple(_extra_guardada(item) for item in linha.imagens_extras),
     )
+
+
+def _extra_guardada(item: object) -> ImagemProduto:
+    """Um item estranho no JSONB vira foto inválida, sem derrubar a leitura do catálogo."""
+    dados = item if isinstance(item, dict) else {}
+    return ImagemProduto.guardada(dados.get("url"), dados.get("chave"))
 
 
 def produto_para_linha(produto: Produto) -> dict[str, Any]:
@@ -81,6 +88,10 @@ def produto_para_linha(produto: Produto) -> dict[str, Any]:
         "selo": produto.selo.valor if produto.selo else None,
         "imagem_url": produto.imagem.url,
         "imagem_chave": produto.imagem.chave,
+        "imagens_extras": [
+            {"chave": i.chave} if i.chave is not None else {"url": i.url}
+            for i in produto.imagens_extras
+        ],
         "disponibilidade": produto.disponibilidade.value,
         "criado_em": produto.criado_em,
         "atualizado_em": produto.atualizado_em,

@@ -35,6 +35,9 @@ Cenário: Página do produto (RN-28, RF-CLI-06)
   Então vejo imagem, nome, descrição, preço, categoria, subcategoria e selo
   E o botão para conversar com a loja sobre ele
 
+Cenário: Produto com várias fotos (RN-14, ADR-013)
+  Então a página mostra a principal e as miniaturas; os detalhes estão na US-F13
+
 Cenário: Relacionados da mesma categoria (RN-29)
   Dado 6 outros produtos À venda na mesma categoria e 3 em outra
   Quando abro a página do produto

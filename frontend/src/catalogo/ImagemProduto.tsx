@@ -5,10 +5,12 @@ interface Props {
   alt: string;
   className?: string;
   prioridade?: boolean;
+  /** Carregou ou falhou. */
+  aoTerminar?: () => void;
 }
 
 /** Imagem do produto; se o endereço falhar, mostra um aviso e a tela continua utilizável (F05). */
-export function ImagemProduto({ src, alt, className = "", prioridade = false }: Props) {
+export function ImagemProduto({ src, alt, className = "", prioridade = false, aoTerminar }: Props) {
   const [falhou, setFalhou] = useState(false);
   // Endereço vazio: a loja guardou uma imagem inválida (ADR-008).
   if (falhou || !src) {
@@ -28,7 +30,12 @@ export function ImagemProduto({ src, alt, className = "", prioridade = false }: 
       height={400}
       loading={prioridade ? "eager" : "lazy"}
       decoding="async"
-      onError={() => setFalhou(true)}
+      referrerPolicy="no-referrer"
+      onLoad={aoTerminar}
+      onError={() => {
+        setFalhou(true);
+        aoTerminar?.();
+      }}
     />
   );
 }

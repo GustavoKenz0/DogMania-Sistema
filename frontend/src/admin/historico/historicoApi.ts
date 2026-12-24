@@ -264,6 +264,7 @@ const ROTULO_CAMPO: Record<string, string> = {
   selo: "Selo",
   imagem: "Imagem",
   imagem_url: "Imagem",
+  fotos_extras: "Outras fotos",
 };
 
 const ROTULO_DISPONIBILIDADE: Record<string, string> = {

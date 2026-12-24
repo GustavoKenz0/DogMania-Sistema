@@ -54,6 +54,8 @@ export function produto(extra: Partial<ProdutoAdmin> = {}): ProdutoAdmin {
     disponibilidade: "sem_estoque",
     subcategoria_legada: null,
     imagem: { tipo: "arquivo", chave: "produtos/racao.webp" },
+    imagens_extras: [],
+    fotos_extras: [],
     criado_em: "2026-12-01T10:00:00Z",
     atualizado_em: "2026-12-01T10:00:00Z",
     ...extra,
@@ -191,6 +193,7 @@ export function produtoDoCorpo(corpo: unknown): ProdutoAdmin {
     subcategoria: c.subcategoria_id ? { id: c.subcategoria_id, nome: "Sub" } : null,
     selo: c.selo ?? null,
     imagem: c.imagem,
+    imagens_extras: c.imagens_extras ?? [],
     disponibilidade: c.disponibilidade ?? "a_venda",
   });
 }

@@ -12,6 +12,8 @@ roles: [tech-lead, appsec-security, senior-development, qa-sdet, devops-sre]
 **Status:** Aprovado pelo Kenzo em 19/12/2026, junto com o plano da T-05 (backend do Lote 2B).
 **Papéis:** `tech-lead` (contrato e portas), `appsec-security` (upload), `senior-development`, `qa-sdet`, `devops-sre` (volume)
 
+> Alterado pelo [ADR-013](ADR-013-varias-fotos-por-produto.md) (23/12/2026): até 6 fotos por produto, com envio automático no painel.
+
 ## 1. Contexto
 
 O contrato v0 (ADR-002) já tinha as rotas de cadastro, consulta, edição e envio de imagem, mas faltavam decisões para implementá-las:

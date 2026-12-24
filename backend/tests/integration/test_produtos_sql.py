@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from pathlib import Path
 from threading import Barrier
 from uuid import UUID, uuid4
 
 import pytest
 from sqlalchemy import Engine, text
+from sqlalchemy.exc import IntegrityError
 
 from dogmania.adapters.outbound.memoria import ArmazenamentoImagemEmMemoria, RelogioFixo
 from dogmania.adapters.outbound.sqlalchemy.catalogo import CatalogoPublicoSql
@@ -16,6 +19,7 @@ from dogmania.adapters.outbound.sqlalchemy.repositorios import AuditoriaSql
 from dogmania.adapters.outbound.sqlalchemy.unidade_de_trabalho import FabricaUnitOfWorkSql
 from dogmania.application.erros import ServicoIndisponivel
 from dogmania.application.ports.inbound.produtos import EntradaImagem, EntradaProduto
+from dogmania.application.ports.outbound.servicos import FormatoImagem
 from dogmania.application.use_cases.produtos import GerirProdutos
 from dogmania.domain.erros import ValorInvalido
 from dogmania.domain.taxonomia_inicial import id_categoria_inicial
@@ -174,3 +178,57 @@ def test_imagem_invalida_guardada_nao_derruba_o_catalogo(
     [lido] = CatalogoPublicoSql(banco_limpo).destaques()
     assert not lido.imagem.valida
     assert gerir.obter(item).imagem_url == ""
+
+
+def test_fotos_extras_no_banco(gerir: GerirProdutos, banco_limpo: Engine) -> None:
+    """ADR-013: ordem preservada, edição substitui a lista e o banco recusa a sétima foto."""
+    extras = tuple(EntradaImagem(url=f"https://cdn.exemplo.com/{n}.jpg") for n in range(2, 7))
+    item = gerir.cadastrar(ADMIN, uuid4(), replace(ENTRADA, imagens_extras=extras)).id
+    assert gerir.obter(item).imagens_extras == extras
+    [lido] = CatalogoPublicoSql(banco_limpo).destaques()
+    assert [i.url for i in lido.imagens_extras] == [e.url for e in extras]
+    gerir.editar(ADMIN, item, replace(ENTRADA, imagens_extras=extras[:0:-1]))
+    assert gerir.obter(item).imagens_extras == extras[:0:-1]
+    with pytest.raises(IntegrityError), banco_limpo.begin() as conn:
+        conn.execute(text("update produtos set imagens_extras = '[1,2,3,4,5,6]'"))
+
+
+def test_extra_por_arquivo_e_lista_de_fotos_do_backup(banco_limpo: Engine) -> None:
+    """A foto enviada volta inteira do JSONB, e a consulta do backup não esquece nenhuma."""
+    fotos = ArmazenamentoImagemEmMemoria()
+    gerir = GerirProdutos(FabricaUnitOfWorkSql(banco_limpo), fotos, RelogioFixo(AGORA))
+    a, b, c = (fotos.salvar(conteudo, FormatoImagem.WEBP) for conteudo in (b"a", b"b", b"c"))
+    url = EntradaImagem(url="https://cdn.exemplo.com/x.jpg")
+    extras = (EntradaImagem(chave=b), url)
+    item = gerir.cadastrar(
+        ADMIN, uuid4(), replace(ENTRADA, imagem=EntradaImagem(chave=a), imagens_extras=extras)
+    ).id
+    assert gerir.obter(item).imagens_extras == extras
+    gerir.cadastrar(
+        ADMIN,
+        uuid4(),
+        replace(ENTRADA, imagens_extras=(EntradaImagem(chave=c), EntradaImagem(chave=a))),
+    )
+    script = (Path(__file__).parents[3] / "deploy/backup/nuvem.sh").read_text(encoding="utf-8")
+    achado = re.search(r'^CHAVES="(.+)"$', script, re.MULTILINE)
+    assert achado
+    with banco_limpo.begin() as conn:
+        assert sorted(conn.exec_driver_sql(achado[1]).scalars()) == sorted([a, b, c])
+        conn.execute(text("""update produtos set imagens_extras = '["x"]'"""))
+    lidos = CatalogoPublicoSql(banco_limpo).destaques()
+    assert [i.valida for p in lidos for i in p.imagens_extras] == [False, False]
+
+
+def test_codigo_anterior_grava_com_a_coluna_nova(banco_limpo: Engine) -> None:
+    """A migração 0007 roda antes da publicação: um INSERT sem a coluna continua valendo."""
+    with banco_limpo.begin() as conn:
+        extras = conn.execute(
+            text(
+                "insert into produtos (id, nome, descricao, preco, categoria_id, imagem_url,"
+                " disponibilidade, criado_em, atualizado_em) values (gen_random_uuid(), 'Antigo',"
+                " 'x', 1, :c, 'https://e.com/a.png', 'a_venda', now(), now())"
+                " returning imagens_extras"
+            ),
+            {"c": CAES},
+        ).scalar_one()
+    assert extras == []

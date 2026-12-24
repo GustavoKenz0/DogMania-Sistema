@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from io import BytesIO
-from typing import Any
+from typing import Any, ClassVar
 from uuid import uuid4
 
 import pytest
@@ -245,3 +245,51 @@ def test_imagem_invalida_no_banco_nao_derruba_o_site(admin: Ambiente) -> None:
             "Produto Bom": True,
         }
         assert "javascript" not in resposta.text
+
+
+class TestVariasFotos:
+    """RN-14 e ADR-013: a principal e até cinco extras."""
+
+    EXTRAS: ClassVar[list[dict[str, str]]] = [
+        {"tipo": "url", "url": f"https://cdn.exemplo.com/{n}.jpg"} for n in range(2, 7)
+    ]
+
+    def test_grava_e_mostra_so_na_pagina_do_produto(self, admin: Ambiente) -> None:
+        corpo = cadastrar(admin, imagens_extras=self.EXTRAS).json()
+        enderecos = [e["url"] for e in self.EXTRAS]
+        assert corpo["imagens_extras"] == self.EXTRAS
+        assert corpo["fotos_extras"] == enderecos
+        assert admin.cliente.get(f"/api/produtos/{corpo['id']}").json()["fotos_extras"] == enderecos
+        [resumo] = admin.cliente.get("/api/produtos").json()["itens"]
+        assert "fotos_extras" not in resumo
+
+    def test_put_substitui_a_lista(self, admin: Ambiente) -> None:
+        item = cadastrar(admin, imagens_extras=self.EXTRAS).json()["id"]
+        corpo = {**CORPO, "imagens_extras": self.EXTRAS[2:3]}
+        resposta = admin.cliente.put(f"{PRODUTOS}/{item}", json=corpo)
+        assert resposta.json()["imagens_extras"] == self.EXTRAS[2:3]
+        resposta = admin.cliente.put(f"{PRODUTOS}/{item}", json={**CORPO, "imagens_extras": []})
+        assert resposta.json()["imagens_extras"] == []
+
+    def test_aba_antiga_do_painel_nao_apaga_as_extras(self, admin: Ambiente) -> None:
+        """Uma aba aberta antes da publicação envia o PUT sem o campo novo."""
+        item = cadastrar(admin, imagens_extras=self.EXTRAS).json()["id"]
+        resposta = admin.cliente.put(f"{PRODUTOS}/{item}", json={**CORPO, "preco": "10.00"})
+        assert resposta.json()["imagens_extras"] == self.EXTRAS
+
+    def test_mais_de_seis(self, admin: Ambiente) -> None:
+        demais = [*self.EXTRAS, {"tipo": "url", "url": "https://cdn.exemplo.com/7.jpg"}]
+        assert set(campos(cadastrar(admin, imagens_extras=demais))) == {"imagens_extras"}
+
+    def test_extra_invalida_guardada_nao_vai_ao_visitante(self, admin: Ambiente) -> None:
+        item = produto(admin.banco.categorias[CAES])
+        item.imagens_extras = (
+            ImagemProduto.guardada("javascript:alert(1)", None),
+            ImagemProduto.por_url("https://cdn.exemplo.com/2.jpg"),
+        )
+        admin.banco.semear_produtos(item)
+        publico = admin.cliente.get(f"/api/produtos/{item.id}")
+        assert publico.json()["fotos_extras"] == ["https://cdn.exemplo.com/2.jpg"]
+        painel = admin.cliente.get(f"{PRODUTOS}/{item.id}").json()
+        assert painel["fotos_extras"] == ["", "https://cdn.exemplo.com/2.jpg"]
+        assert len(painel["imagens_extras"]) == 2

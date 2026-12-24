@@ -36,6 +36,8 @@ class EntradaProduto:
     selo: str | None
     imagem: EntradaImagem
     disponibilidade: Disponibilidade
+    # ``None`` = quem chama não conhece o campo: a edição mantém as fotos atuais (ADR-013 2.2).
+    imagens_extras: tuple[EntradaImagem, ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,6 +58,9 @@ class ProdutoVista:
     disponibilidade: Disponibilidade
     criado_em: datetime
     atualizado_em: datetime
+    # ADR-013: valores guardados e endereços para exibir, na mesma ordem.
+    imagens_extras: tuple[EntradaImagem, ...] = ()
+    fotos_extras: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

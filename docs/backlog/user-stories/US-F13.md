@@ -17,7 +17,7 @@ tests: ["[[imagem.test.ts]]", "[[produtosApi.test.ts]]", "[[TelaProduto.test.tsx
 
 # US-F13 — Imagem e prévia
 
-**Como** administrador da Dogmania, **quero** enviar uma foto JPG, PNG ou WebP de até 5 MB do meu aparelho, ou indicar um endereço HTTPS, e conferir a prévia antes de salvar, **para** que todo produto tenha uma imagem representativa e segura (RN-14, RF-ADM-09, RF-ADM-10).
+**Como** administrador da Dogmania, **quero** enviar até 6 fotos JPG, PNG ou WebP de até 5 MB cada, ou indicar endereços HTTPS, e conferir a prévia antes de salvar, **para** que todo produto tenha imagens representativas e seguras (RN-14, RF-ADM-09, RF-ADM-10).
 
 **Situação (20/12/2026):** frontend e backend prontos (T-05, ADR-008). Upload de arquivo é o ponto de maior risco do sistema: a tela filtra o que pode, mas **quem decide é o servidor** (conteúdo verificado e regravado em WebP com Pillow, ADR-001).
 
@@ -25,25 +25,32 @@ tests: ["[[imagem.test.ts]]", "[[produtosApi.test.ts]]", "[[TelaProduto.test.tsx
 
 ### Caminho feliz
 ```gherkin
-Cenário: Enviar arquivo com prévia (RF-ADM-10)
-  Quando escolho "Enviar arquivo" e seleciono "racao.png" (PNG válido, 300 KB)
-  Então a prévia local aparece antes de qualquer envio, com o nome e o tamanho do arquivo
-  Quando clico em "Enviar imagem"
-  Então a tela envia POST /api/admin/imagens (multipart, campo "arquivo") com X-CSRF-Token
-  E mostra o progresso; só depois do 201 diz "Imagem enviada" e o produto passa a usar
-    {"tipo": "arquivo", "chave": <chave devolvida>}
+Cenário: Escolher várias fotos já envia (RF-ADM-10, ADR-013)
+  Quando seleciono "a.png", "b.png" e "c.png" de uma vez
+  Então cada uma vai sozinha por POST /api/admin/imagens (multipart, campo "arquivo") com X-CSRF-Token,
+    uma por vez, com prévia e progresso, sem botão de envio
+  E só depois do 201 a foto passa a contar: a primeira em "imagem", as outras em "imagens_extras"
+
+Cenário: Excluir e trocar a principal (ADR-013)
+  Quando clico no X em cima da foto 2 e em "Tornar principal" na foto 3
+  Então a foto 2 some, a 3 vira a primeira, e o produto só muda quando eu salvo
+
+Cenário: Visitante vê as fotos (ADR-013)
+  Dado um produto À venda com 3 fotos
+  Então o catálogo e a home mostram só a principal
+  E a página do produto mostra a principal e 3 miniaturas, pedidas depois dela; tocar troca a foto grande
 
 Cenário: Endereço HTTPS com prévia (RF-ADM-09)
-  Quando escolho "Usar endereço (HTTPS)" e informo "https://cdn.exemplo.com/a.jpg"
+  Quando informo "https://cdn.exemplo.com/a.jpg" e clico em "Adicionar endereço" (ou Enter)
   Então a prévia aparece (sem enviar o endereço do painel ao site da imagem: referrerpolicy no-referrer)
   E o produto usa {"tipo": "url", "url": ...}; o servidor não baixa a URL (ADR-001, contra SSRF)
 ```
 
 ### Alternativo
 ```gherkin
-Cenário: Trocar o arquivo escolhido
-  Quando escolho outro arquivo ou clico em "Remover arquivo"
-  Então a prévia anterior some e o envio em andamento (se houver) é cancelado
+Cenário: Excluir durante o envio
+  Quando clico no X de uma foto que está sendo enviada ou espera na fila
+  Então ela some, o envio dela é cancelado e as outras seguem
 
 Cenário: Edição mantém a imagem atual
   Dado um produto com imagem enviada antes
@@ -75,9 +82,18 @@ Cenário: Endereço inseguro
     ou mais de 2.048 caracteres
   Então a tela recusa, não mostra prévia e não envia o endereço
 
-Cenário: Salvar sem imagem confirmada (RN-05)
-  Quando escolho um arquivo mas não o envio (ou o envio ainda não terminou) e clico em salvar
-  Então o erro "Envie a imagem escolhida antes de salvar." aparece no campo e nada é gravado
+Cenário: Salvar sem foto confirmada (RN-05)
+  Quando não há foto, um envio não terminou, uma foto falhou ou esqueci um endereço digitado, e clico em salvar
+  Então o erro diz o que fazer no campo das fotos e nada é gravado
+
+Cenário: Mais de 6 fotos ou foto repetida (RN-14, ADR-013)
+  Quando escolho 8 arquivos
+  Então 6 são enviados e a tela avisa que 2 ficaram de fora
+  E o servidor recusa (422, campo "imagens_extras") a sétima foto e a mesma foto duas vezes
+
+Cenário: Uma foto falha (ADR-013)
+  Quando o envio de uma foto falha
+  Então só ela mostra o motivo e "Tentar de novo"; as outras seguem
 
 Cenário: Sessão perdida no envio (RN-44)
   Quando POST /api/admin/imagens recebe 401
@@ -98,6 +114,8 @@ Cenário: Imagens grandes ou repetidas
   Quando a tela gera a prévia local
   Então a prévia é um data: (permitido pela CSP img-src 'self' https: data:), descartada ao trocar de arquivo
 ```
+
+> **23/12/2026 ([ADR-013](../../architecture/adrs/ADR-013-varias-fotos-por-produto.md)):** até 6 fotos, envio automático e X para excluir, pedidos pelo Kenzo. Os laudos abaixo anteriores a essa data descrevem a tela de uma foto só, com o botão "Enviar imagem".
 
 ## Definition of Ready
 - [x] RN-14 (JPG/PNG/WebP até 5 MB ou HTTPS), RF-ADM-09/10; contrato: `POST /api/admin/imagens` multipart `arquivo` → `ImagemEnviada {chave, url}` (201), 413, 422; `ImagemPorUrl.url` até 2.048; `ImagemPorArquivo.chave` até 255
@@ -148,3 +166,18 @@ A prévia recusa endereço com tab ou quebra de linha. O upload **não pode ser 
 | Imagem antiga inválida não derruba o catálogo | `test_imagem_invalida_guardada_nao_derruba_o_catalogo` |
 
 Pico de memória no pior caso: cerca de 450 MB (WebP com transparência, 25 milhões de pixels), uma imagem por vez. Considerar ao escolher a VPS e definir `mem_limit` (Lote 3). A limpeza de imagens sem uso fica para o Lote 3 (ADR-008 §4).
+
+## Laudo: até 6 fotos (ADR-013, 23/12/2026): aprovado
+
+| Verificação | Evidência |
+| --- | --- |
+| Envio automático, fila, X, principal, limite de 6, falha isolada, salvar ou sair durante a conferência | `TelaProduto.test.tsx` (seção "fotos do produto"), `estadoFormulario.test.ts`, `produto-formulario.spec.ts` |
+| Regra no servidor: até 6, repetida recusada, aba antiga não apaga as extras | `test_fotos_do_produto.py`, `test_api_produtos_admin.py` (`TestVariasFotos`) |
+| Banco: ordem, foto por arquivo, limite, código anterior com a coluna nova, item estranho | `test_produtos_sql.py` |
+| Backup: a consulta do próprio `nuvem.sh` devolve principal e extras, sem repetir | `test_extra_por_arquivo_e_lista_de_fotos_do_backup` |
+| Página do produto: miniaturas depois da principal, troca, principal que falha | `PaginaProduto.test.tsx`, `catalogo.spec.ts` |
+| Acessibilidade e telas | axe sem violações no formulário e na página do produto, no celular, tablet e computador; X com 44 px. Conferência visual achou a caixa das fotos passando do cartão no celular: corrigida e com teste |
+| Suítes | Backend: 740 de unidade e contrato, 107 no PostgreSQL 18. Frontend: 741 no Vitest. E2E completo no Chrome: 372; repetidos os 48 dos arquivos alterados depois dos últimos ajustes |
+| Revisão, segurança e testes | Três revisões independentes, sem bloqueante. Corrigidos: aba antiga, miniaturas fora da tela no notebook, foco no X, conferência dos arquivos, aviso que não saía, item estranho no banco, `referrerPolicy` |
+
+Fica aberto: limpeza de arquivos sem uso (também por privacidade), teto mensal de envios da loja (decisão do Kenzo), consultas ao Blob com a linha do produto travada (até 6, aceitável neste volume).

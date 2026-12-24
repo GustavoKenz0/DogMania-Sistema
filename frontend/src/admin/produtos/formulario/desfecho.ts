@@ -46,7 +46,9 @@ export function desfechoDaGravacao(erro: unknown, operacao: Operacao): DesfechoG
       const campos: ErrosCampos = {};
       let desconhecido = erro.campos.length === 0;
       for (const c of erro.campos) {
-        const nome = c.campo.split(".")[0] ?? c.campo;
+        const trecho = c.campo.split(".")[0] ?? c.campo;
+        // As fotos são um campo só na tela (ADR-013).
+        const nome = trecho === "imagens_extras" ? "imagem" : trecho;
         if (campoConhecido(nome)) campos[nome] ??= c.mensagem;
         else desconhecido = true;
       }

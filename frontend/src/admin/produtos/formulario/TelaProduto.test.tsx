@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -56,6 +56,9 @@ function abrir(caminho: string) {
   );
 }
 
+const CAMPO_FOTOS = "Escolher fotos (JPG, PNG ou WebP, até 5 MB cada)";
+const CAMPO_ENDERECO = "Ou use o endereço de uma foto (HTTPS)";
+
 const local = () => screen.getByTestId("local").textContent;
 
 beforeEach(() => {
@@ -73,11 +76,7 @@ async function preencherValido(usuario = userEvent.setup()) {
   await usuario.selectOptions(screen.getByLabelText("Categoria"), "Cães");
   await usuario.selectOptions(screen.getByLabelText("Subcategoria (opcional)"), "Ração");
   await usuario.type(screen.getByLabelText("Selo (opcional)"), "Oferta");
-  await usuario.click(screen.getByLabelText("Usar endereço (HTTPS)"));
-  await usuario.type(
-    screen.getByLabelText("Endereço da imagem (HTTPS)"),
-    "https://cdn.exemplo.com/racao.jpg",
-  );
+  await usuario.type(screen.getByLabelText(CAMPO_ENDERECO), "https://cdn.exemplo.com/racao.jpg{Enter}");
   return usuario;
 }
 
@@ -90,7 +89,7 @@ describe("cadastro de produto (F09)", () => {
     const opcoes = within(categoria).getAllByRole("option");
     expect(opcoes.map((o) => o.textContent)).toEqual(["Escolha a categoria", "Cães", "Gatos"]);
     expect(screen.getByLabelText("À venda")).toBeChecked();
-    expect(screen.getByLabelText("Enviar arquivo")).toBeChecked();
+    expect(screen.getByLabelText(CAMPO_FOTOS)).toHaveAttribute("multiple");
   });
 
   it("caminho feliz: POST com CSRF e Idempotency-Key, aviso e volta ao painel", async () => {
@@ -114,6 +113,7 @@ describe("cadastro de produto (F09)", () => {
       subcategoria_id: RACAO_CAES,
       selo: "Oferta",
       imagem: { tipo: "url", url: "https://cdn.exemplo.com/racao.jpg" },
+      imagens_extras: [],
       disponibilidade: "a_venda",
     });
     expect(aviso).toHaveBeenCalledWith("produtos");
@@ -156,7 +156,7 @@ describe("cadastro de produto (F09)", () => {
     expect(screen.getByLabelText("Selo (opcional)")).toHaveAccessibleDescription(
       expect.stringContaining("O selo pode ter no máximo 30 caracteres."),
     );
-    expect(screen.getByText("Escolha um arquivo de imagem ou use um endereço HTTPS.")).toBeVisible();
+    expect(screen.getByText("Escolha pelo menos uma foto do produto.")).toBeVisible();
     expect(chamadas.some((c) => c.chave === "POST /api/admin/produtos")).toBe(false);
   });
 
@@ -196,7 +196,7 @@ describe("cadastro de produto (F09)", () => {
     expect(preco).toHaveAccessibleDescription(
       expect.stringContaining("pode ser no máximo R$ 500.000,00."),
     );
-    expect(screen.getByLabelText("Endereço da imagem (HTTPS)")).toHaveAccessibleDescription(
+    expect(screen.getByLabelText(CAMPO_FOTOS)).toHaveAccessibleDescription(
       expect.stringContaining("use um endereço HTTPS completo."),
     );
     expect(screen.getByLabelText("Nome do produto")).toHaveValue("  Ração Premium  ");
@@ -369,74 +369,136 @@ describe("sair com alterações não salvas", () => {
   });
 });
 
-describe("imagem do produto (F13)", () => {
-  it("prévia local antes de enviar, progresso e uso da chave confirmada", async () => {
+describe("fotos do produto (F13, RN-14, ADR-013)", () => {
+  const enviada = (n: number) => ({ chave: `produtos/${n}.webp`, url: `/imagens/produtos/${n}.webp` });
+  const envio = async (n: number) => {
+    await waitFor(() => expect(XhrFalso.todos).toHaveLength(n));
+    return XhrFalso.ultimo;
+  };
+  const miniaturas = () => within(screen.getByRole("list", { name: "Fotos escolhidas" })).getAllByRole("listitem");
+
+  async function abrirNovo() {
     const chamadas = simularApi({
       "GET /api/admin/categorias": () => json(200, categorias()),
       "POST /api/admin/produtos": (corpo) => json(201, produtoDoCorpo(corpo)),
     });
     abrir(NOVO);
     const usuario = userEvent.setup();
-    await usuario.type(await screen.findByLabelText("Nome do produto"), "Ração");
+    const campo = await screen.findByLabelText(CAMPO_FOTOS);
+    return { chamadas, usuario, campo };
+  }
+
+  async function preencherTextos(usuario: ReturnType<typeof userEvent.setup>) {
+    await usuario.type(screen.getByLabelText("Nome do produto"), "Ração");
     await usuario.type(screen.getByLabelText("Descrição"), "Boa.");
     await usuario.type(screen.getByLabelText("Preço (R$)"), "10");
     await usuario.selectOptions(screen.getByLabelText("Categoria"), "Cães");
+  }
 
-    await usuario.upload(
-      screen.getByLabelText("Arquivo de imagem (JPG, PNG ou WebP, até 5 MB)"),
-      arquivoPng("racao.png", 300 * 1024),
-    );
-    const previa = await screen.findByAltText("Prévia da imagem do produto");
-    expect(previa.getAttribute("src")).toMatch(/^data:image\/png;base64,/);
-    expect(screen.getByText("racao.png · 300 KB · ainda não enviada")).toBeVisible();
-    expect(XhrFalso.todos).toHaveLength(0);
+  it("escolher já envia, uma por vez, e o produto leva todas em ordem", async () => {
+    const { chamadas, usuario, campo } = await abrirNovo();
+    await preencherTextos(usuario);
+    await usuario.upload(campo, [arquivoPng("a.png"), arquivoPng("b.png")]);
+    const primeiro = await envio(1);
+    expect(primeiro.url).toBe("/api/admin/imagens");
+    expect(primeiro.cabecalhos["X-CSRF-Token"]).toBe("csrf-123");
+    expect(screen.queryByRole("button", { name: "Enviar imagem" })).not.toBeInTheDocument();
+    primeiro.progresso(40, 100);
+    const barra = await screen.findByRole("progressbar", { name: "Envio da foto 1" });
+    await waitFor(() => expect(barra).toHaveAttribute("value", "40"));
+    expect(screen.getByAltText("Prévia da foto 1").getAttribute("src")).toMatch(/^data:image\/png;base64,/);
+    expect(screen.getByText("Na fila…")).toBeVisible();
 
-    // Salvar antes de enviar a imagem é recusado (RN-05).
+    // Salvar no meio do envio é recusado (RN-05).
     await usuario.click(screen.getByRole("button", { name: "Cadastrar produto" }));
-    expect(screen.getByText("Envie a imagem escolhida antes de salvar.")).toBeVisible();
+    expect(screen.getByText("Aguarde o envio das fotos terminar.")).toBeVisible();
     expect(chamadas.some((c) => c.chave === "POST /api/admin/produtos")).toBe(false);
 
-    await usuario.click(screen.getByRole("button", { name: "Enviar imagem" }));
-    const xhr = XhrFalso.ultimo;
-    expect(xhr.url).toBe("/api/admin/imagens");
-    expect(xhr.cabecalhos["X-CSRF-Token"]).toBe("csrf-123");
-    xhr.progresso(40, 100);
-    const barra = await screen.findByRole("progressbar", { name: "Progresso do envio" });
-    await waitFor(() => expect(barra).toHaveAttribute("value", "40"));
-    xhr.responder(201, { chave: "produtos/abc.webp", url: "/imagens/produtos/abc.webp" });
-    expect(await screen.findByText("Imagem enviada.")).toBeVisible();
-
+    primeiro.responder(201, enviada(1));
+    (await envio(2)).responder(201, enviada(2));
+    await waitFor(() => expect(screen.queryByRole("progressbar")).not.toBeInTheDocument());
+    expect(screen.queryByText("Aguarde o envio das fotos terminar.")).not.toBeInTheDocument();
     await usuario.click(screen.getByRole("button", { name: "Cadastrar produto" }));
     await waitFor(() => expect(local()).toMatch(/^\/dogmania-painel\|/));
-    const post = chamada(chamadas, "POST /api/admin/produtos");
-    expect((post.corpo as { imagem: unknown }).imagem).toEqual({
-      tipo: "arquivo",
-      chave: "produtos/abc.webp",
+    expect(chamada(chamadas, "POST /api/admin/produtos").corpo).toMatchObject({
+      imagem: { tipo: "arquivo", chave: "produtos/1.webp" },
+      imagens_extras: [{ tipo: "arquivo", chave: "produtos/2.webp" }],
     });
   });
 
-  it("arquivo de tipo não aceito é recusado na tela, sem envio", async () => {
-    simularApi({ "GET /api/admin/categorias": () => json(200, categorias()) });
-    abrir(NOVO);
-    const usuario = userEvent.setup({ applyAccept: false });
-    const entrada = await screen.findByLabelText("Arquivo de imagem (JPG, PNG ou WebP, até 5 MB)");
-    await usuario.upload(entrada, arquivoGif());
-    expect(await screen.findByText("Use uma imagem JPG, PNG ou WebP.")).toBeVisible();
-    expect(entrada).toHaveAttribute("aria-invalid", "true");
-    expect(screen.queryByAltText("Prévia da imagem do produto")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Enviar imagem" })).not.toBeInTheDocument();
+  it("salvar ou sair enquanto os arquivos são conferidos não perde nem envia fotos", async () => {
+    const { chamadas, usuario, campo } = await abrirNovo();
+    await preencherTextos(usuario);
+    fireEvent.change(campo, { target: { files: [arquivoPng("a.png")] } });
+    fireEvent.click(screen.getByRole("button", { name: "Cadastrar produto" }));
+    expect(screen.getByText("Aguarde o envio das fotos terminar.")).toBeVisible();
+    await envio(1);
+    fireEvent.change(campo, { target: { files: [arquivoPng("b.png")] } });
+    cleanup();
+    await new Promise((pronto) => setTimeout(pronto, 50));
+    expect(XhrFalso.todos).toHaveLength(1);
+    expect(XhrFalso.ultimo.abortado).toBe(true);
+    expect(chamadas.some((c) => c.chave === "POST /api/admin/produtos")).toBe(false);
   });
 
-  it("arquivo acima de 5 MB é recusado na tela", async () => {
-    simularApi({ "GET /api/admin/categorias": () => json(200, categorias()) });
-    abrir(NOVO);
-    await userEvent.upload(
-      await screen.findByLabelText("Arquivo de imagem (JPG, PNG ou WebP, até 5 MB)"),
-      arquivoPng("grande.png", 5 * 1024 * 1024 + 1),
-    );
-    expect(
-      await screen.findByText("O arquivo passa de 5 MB. Escolha uma imagem menor."),
-    ).toBeVisible();
+  it("o X exclui a foto, cancela o envio e passa o foco adiante", async () => {
+    const { usuario, campo } = await abrirNovo();
+    await usuario.upload(campo, [arquivoPng("a.png"), arquivoPng("b.png")]);
+    const primeiro = await envio(1);
+    await usuario.click(screen.getByRole("button", { name: "Excluir foto 1" }));
+    expect(primeiro.abortado).toBe(true);
+    expect(miniaturas()).toHaveLength(1);
+    // Na foto, não no X dela: segurar Enter não apaga em cadeia.
+    expect(miniaturas()[0]).toHaveFocus();
+    (await envio(2)).responder(201, enviada(2)); // a outra segue
+    expect(await screen.findByText("Principal")).toBeVisible();
+    await usuario.click(screen.getByRole("button", { name: "Excluir foto 1" }));
+    expect(campo).toHaveFocus();
+    expect(screen.queryByRole("list", { name: "Fotos escolhidas" })).not.toBeInTheDocument();
+  });
+
+  it("excluir uma foto que espera na fila não a envia", async () => {
+    const { usuario, campo } = await abrirNovo();
+    await usuario.upload(campo, [arquivoPng("a.png"), arquivoPng("b.png"), arquivoPng("c.png")]);
+    const primeiro = await envio(1);
+    await usuario.click(screen.getByRole("button", { name: "Excluir foto 2" }));
+    primeiro.responder(201, enviada(1));
+    const segundo = await envio(2);
+    expect(((segundo.corpo as FormData).get("arquivo") as File).name).toBe("c.png");
+  });
+
+  it("no máximo 6 fotos: envia as que cabem e avisa das outras", async () => {
+    const { usuario, campo } = await abrirNovo();
+    await usuario.upload(campo, Array.from({ length: 8 }, (_, i) => arquivoPng(`${i}.png`)));
+    expect(await screen.findByText("O produto aceita até 6 fotos: 2 ficaram de fora.")).toBeVisible();
+    expect(miniaturas()).toHaveLength(6);
+    await usuario.upload(campo, arquivoPng("mais.png"));
+    expect(await screen.findByText("O produto aceita até 6 fotos: 1 ficou de fora.")).toBeVisible();
+    await usuario.type(screen.getByLabelText(CAMPO_ENDERECO), "https://a.com/b.png{Enter}");
+    expect(screen.getByText(/Exclua uma para adicionar outra\.$/, { selector: ".campo__erro" })).toBeVisible();
+    expect(miniaturas()).toHaveLength(6);
+  });
+
+  it("duas escolhas seguidas, sem esperar a primeira, respeitam o limite de 6", async () => {
+    const { campo } = await abrirNovo();
+    const quatro = (n: string) => [1, 2, 3, 4].map((i) => arquivoPng(`${n}${i}.png`));
+    fireEvent.change(campo, { target: { files: quatro("a") } });
+    fireEvent.change(campo, { target: { files: quatro("b") } });
+    expect(await screen.findByText("O produto aceita até 6 fotos: 2 ficaram de fora.")).toBeVisible();
+    expect(miniaturas()).toHaveLength(6);
+  });
+
+  it("arquivo recusado na tela não impede os bons", async () => {
+    const { usuario, campo } = await abrirNovo();
+    fireEvent.change(campo, {
+      target: { files: [arquivoGif(), arquivoPng("grande.png", 5 * 1024 * 1024 + 1), arquivoPng("boa.png")] },
+    });
+    expect(await screen.findByText("anima.gif: Use uma imagem JPG, PNG ou WebP.")).toBeVisible();
+    expect(screen.getByText("grande.png: O arquivo passa de 5 MB. Escolha uma imagem menor.")).toBeVisible();
+    expect(miniaturas()).toHaveLength(1);
+    await envio(1);
+    await usuario.click(screen.getByRole("button", { name: "Excluir foto 1" }));
+    expect(screen.queryByText(/anima\.gif/)).not.toBeInTheDocument();
   });
 
   it.each([
@@ -444,71 +506,99 @@ describe("imagem do produto (F13)", () => {
     [422, "O arquivo não é uma imagem válida."],
     [501, "O envio de imagens não está disponível agora. Use um endereço HTTPS."],
     [503, "O envio de imagens não está disponível agora. Use um endereço HTTPS."],
-  ])("servidor recusa o envio com %i", async (status, mensagem) => {
-    simularApi({ "GET /api/admin/categorias": () => json(200, categorias()) });
-    abrir(NOVO);
-    const usuario = userEvent.setup();
-    await usuario.type(await screen.findByLabelText("Nome do produto"), "Mantido");
-    await usuario.upload(
-      screen.getByLabelText("Arquivo de imagem (JPG, PNG ou WebP, até 5 MB)"),
-      arquivoPng(),
-    );
-    await usuario.click(await screen.findByRole("button", { name: "Enviar imagem" }));
-    XhrFalso.ultimo.responder(status, {
+  ])("falha %i só na foto, com tentar de novo", async (status, mensagem) => {
+    const { usuario, campo } = await abrirNovo();
+    await preencherTextos(usuario);
+    await usuario.upload(campo, [arquivoPng("a.png"), arquivoPng("b.png")]);
+    (await envio(1)).responder(status, {
       codigo: "x",
       mensagem: status === 422 ? "O arquivo não é uma imagem válida." : "x",
       campos: [],
     });
     expect(await screen.findByText(mensagem)).toBeVisible();
-    expect(screen.getByLabelText("Nome do produto")).toHaveValue("Mantido");
-    expect(screen.queryByText("Imagem enviada.")).not.toBeInTheDocument();
+    (await envio(2)).responder(201, enviada(2));
+    await usuario.click(screen.getByRole("button", { name: "Cadastrar produto" }));
+    expect(screen.getByText("Uma foto não foi enviada. Tente de novo ou exclua essa foto.")).toBeVisible();
+    expect(screen.getByLabelText("Nome do produto")).toHaveValue("Ração");
+    await usuario.click(screen.getByRole("button", { name: "Tentar de novo a foto 1" }));
+    (await envio(3)).responder(201, enviada(1));
+    await waitFor(() => expect(screen.queryByText(mensagem)).not.toBeInTheDocument());
+    expect(screen.getByText("Principal")).toBeVisible();
   });
 
-  it("401 no envio da imagem volta ao login", async () => {
-    simularApi({ "GET /api/admin/categorias": () => json(200, categorias()) });
-    abrir(NOVO);
-    const usuario = userEvent.setup();
-    await usuario.upload(
-      await screen.findByLabelText("Arquivo de imagem (JPG, PNG ou WebP, até 5 MB)"),
-      arquivoPng(),
-    );
-    await usuario.click(await screen.findByRole("button", { name: "Enviar imagem" }));
-    XhrFalso.ultimo.responder(401, { codigo: "nao_autenticado", mensagem: "x", campos: [] });
+  it("401 no envio volta ao login", async () => {
+    const { usuario, campo } = await abrirNovo();
+    await usuario.upload(campo, arquivoPng());
+    (await envio(1)).responder(401, { codigo: "nao_autenticado", mensagem: "x", campos: [] });
     expect(await screen.findByText("Sua sessão expirou. Entre de novo.")).toBeVisible();
   });
 
-  it("remover o arquivo durante o envio cancela o envio", async () => {
-    simularApi({ "GET /api/admin/categorias": () => json(200, categorias()) });
-    abrir(NOVO);
-    const usuario = userEvent.setup();
-    await usuario.upload(
-      await screen.findByLabelText("Arquivo de imagem (JPG, PNG ou WebP, até 5 MB)"),
-      arquivoPng(),
-    );
-    await usuario.click(await screen.findByRole("button", { name: "Enviar imagem" }));
-    await usuario.click(screen.getByRole("button", { name: "Remover arquivo" }));
-    expect(XhrFalso.ultimo.abortado).toBe(true);
-    expect(screen.queryByAltText("Prévia da imagem do produto")).not.toBeInTheDocument();
+  it("tempo esgotado no envio tem mensagem própria", async () => {
+    const { usuario, campo } = await abrirNovo();
+    await usuario.upload(campo, arquivoPng());
+    (await envio(1)).expirar();
+    expect(await screen.findByText(/O envio da imagem demorou demais/)).toBeVisible();
   });
 
-  it("endereço HTTPS mostra prévia sem Referer; endereço inseguro não vira prévia", async () => {
-    simularApi({ "GET /api/admin/categorias": () => json(200, categorias()) });
-    abrir(NOVO);
-    const usuario = userEvent.setup();
-    await usuario.click(await screen.findByLabelText("Usar endereço (HTTPS)"));
-    const campo = screen.getByLabelText("Endereço da imagem (HTTPS)");
-    await usuario.type(campo, "javascript:alert(1)");
-    expect(screen.queryByAltText("Prévia da imagem do produto")).not.toBeInTheDocument();
-    await usuario.clear(campo);
-    await usuario.type(campo, "http://cdn.exemplo.com/a.jpg");
-    expect(screen.queryByAltText("Prévia da imagem do produto")).not.toBeInTheDocument();
+  it("endereço HTTPS vira miniatura sem Referer; inseguro, com senha ou repetido é recusado", async () => {
+    const { usuario } = await abrirNovo();
+    const campo = screen.getByLabelText(CAMPO_ENDERECO);
+    const adicionar = screen.getByRole("button", { name: "Adicionar endereço" });
+    for (const ruim of ["javascript:alert(1)", "http://cdn.exemplo.com/a.jpg", "https://u:s@cdn.exemplo.com/a.jpg"]) {
+      await usuario.clear(campo);
+      await usuario.type(campo, ruim);
+      await usuario.click(adicionar);
+      expect(campo).toHaveAttribute("aria-invalid", "true");
+      expect(screen.queryByAltText("Prévia da foto 1")).not.toBeInTheDocument();
+    }
     await usuario.clear(campo);
     await usuario.type(campo, "https://cdn.exemplo.com/a.jpg");
-    const previa = await screen.findByAltText("Prévia da imagem do produto");
+    // Endereço digitado e esquecido: salvar avisa em vez de perder a foto.
+    await usuario.click(screen.getByRole("button", { name: "Cadastrar produto" }));
+    expect(screen.getByText(/Clique em “Adicionar endereço”/)).toBeVisible();
+    await usuario.click(adicionar);
+    const previa = screen.getByAltText("Prévia da foto 1");
     expect(previa).toHaveAttribute("src", "https://cdn.exemplo.com/a.jpg");
     expect(previa).toHaveAttribute("referrerpolicy", "no-referrer");
+    await usuario.type(campo, "https://cdn.exemplo.com/a.jpg{Enter}");
+    expect(screen.getByText("Este endereço já está nas fotos.")).toBeVisible();
     fireEvent.error(previa);
     expect(await screen.findByText("A prévia não carregou. Confira o endereço.")).toBeVisible();
+  });
+
+  it("edição: troca a principal, exclui e só grava ao salvar", async () => {
+    const extra = (n: number) => ({ tipo: "arquivo" as const, chave: `produtos/${n}.webp` });
+    const chamadas = simularApi({
+      "GET /api/admin/categorias": () => json(200, categorias()),
+      [`GET /api/admin/produtos/${PRODUTO_ID}`]: () =>
+        json(200, produto({ imagens_extras: [extra(2), extra(3)], fotos_extras: ["/imagens/2.webp", "/imagens/3.webp"] })),
+      [`PUT /api/admin/produtos/${PRODUTO_ID}`]: (corpo) => json(200, produtoDoCorpo(corpo)),
+    });
+    abrir(EDITAR);
+    const usuario = userEvent.setup();
+    await usuario.click(await screen.findByRole("button", { name: "Tornar principal a foto 3" }));
+    expect(screen.getByAltText("Prévia da foto 1")).toHaveAttribute("src", "/imagens/3.webp");
+    await usuario.click(screen.getByRole("button", { name: "Excluir foto 2" }));
+    expect(chamadas.some((c) => c.chave.startsWith("PUT"))).toBe(false);
+    await usuario.click(screen.getByRole("button", { name: "Salvar alterações" }));
+    await waitFor(() => expect(local()).toMatch(/^\/dogmania-painel\|/));
+    expect(chamada(chamadas, `PUT /api/admin/produtos/${PRODUTO_ID}`).corpo).toMatchObject({
+      imagem: extra(3),
+      imagens_extras: [extra(2)],
+    });
+  });
+
+  it("422 em uma foto extra aparece no campo das fotos", async () => {
+    simularApi({
+      "GET /api/admin/categorias": () => json(200, categorias()),
+      [`GET /api/admin/produtos/${PRODUTO_ID}`]: () => json(200, produto()),
+      [`PUT /api/admin/produtos/${PRODUTO_ID}`]: () =>
+        erro(422, "dados_invalidos", "Confira.", [{ campo: "imagens_extras", mensagem: "foto 2: não existe mais." }]),
+    });
+    abrir(EDITAR);
+    await userEvent.click(await screen.findByRole("button", { name: "Salvar alterações" }));
+    expect(await screen.findByText("foto 2: não existe mais.")).toBeVisible();
+    expect(screen.getByLabelText(CAMPO_FOTOS)).toHaveFocus();
   });
 });
 
@@ -527,7 +617,7 @@ describe("edição de produto (F10)", () => {
     expect(screen.getByLabelText("Categoria")).toHaveValue(CAES);
     expect(screen.getByLabelText("Subcategoria (opcional)")).toHaveValue(RACAO_CAES);
     expect(screen.getByLabelText("Selo (opcional)")).toHaveValue("Oferta");
-    expect(screen.getByAltText("Prévia da imagem do produto")).toHaveAttribute(
+    expect(screen.getByAltText("Prévia da foto 1")).toHaveAttribute(
       "src",
       "/imagens/produtos/racao.webp",
     );
@@ -554,6 +644,7 @@ describe("edição de produto (F10)", () => {
       subcategoria_id: RACAO_CAES,
       selo: "Oferta",
       imagem: { tipo: "arquivo", chave: "produtos/racao.webp" },
+      imagens_extras: [],
       disponibilidade: "sem_estoque",
     });
     expect(aviso).toHaveBeenCalledWith("produtos");
@@ -788,31 +879,6 @@ describe("revisão independente (B1, B2 e sugestões)", () => {
     expect(screen.getByRole("group", { name: "Estado ao cadastrar" })).toHaveAccessibleDescription("valor inválido.");
   });
 
-  it("endereço com credenciais é recusado na tela", async () => {
-    const chamadas = simularApi({ "GET /api/admin/categorias": () => json(200, categorias()) });
-    abrir(NOVO);
-    const usuario = await preencherValido();
-    const campo = screen.getByLabelText("Endereço da imagem (HTTPS)");
-    await usuario.clear(campo);
-    await usuario.type(campo, "https://usuario:senha@cdn.exemplo.com/a.jpg");
-    await usuario.click(screen.getByRole("button", { name: "Cadastrar produto" }));
-    expect(campo).toHaveAccessibleDescription(expect.stringContaining("não pode ter usuário, senha"));
-    expect(chamadas.some((c) => c.chave === POST)).toBe(false);
-  });
-
-  it("prévia por endereço espera a digitação parar (ou a saída do campo)", async () => {
-    simularApi({ "GET /api/admin/categorias": () => json(200, categorias()) });
-    abrir(NOVO);
-    await userEvent.click(await screen.findByLabelText("Usar endereço (HTTPS)"));
-    const campo = screen.getByLabelText("Endereço da imagem (HTTPS)");
-    fireEvent.change(campo, { target: { value: "https://cdn.exemplo.com/a.jpg" } });
-    expect(screen.queryByAltText("Prévia da imagem do produto")).not.toBeInTheDocument();
-    expect(await screen.findByAltText("Prévia da imagem do produto")).toHaveAttribute("src", "https://cdn.exemplo.com/a.jpg");
-    fireEvent.change(campo, { target: { value: "https://cdn.exemplo.com/b.jpg" } });
-    fireEvent.blur(campo);
-    expect(screen.getByAltText("Prévia da imagem do produto")).toHaveAttribute("src", "https://cdn.exemplo.com/b.jpg");
-  });
-
   it("fechar a confirmação devolve o foco ao botão que a abriu", async () => {
     simularApi({ "GET /api/admin/categorias": () => json(200, categorias()) });
     abrir(NOVO);
@@ -824,16 +890,6 @@ describe("revisão independente (B1, B2 e sugestões)", () => {
     await usuario.click(screen.getByRole("button", { name: "Cancelar" }));
     await usuario.keyboard("{Escape}");
     expect(screen.getByRole("button", { name: "Cancelar" })).toHaveFocus();
-  });
-
-  it("tempo esgotado no envio da imagem tem mensagem própria", async () => {
-    simularApi({ "GET /api/admin/categorias": () => json(200, categorias()) });
-    abrir(NOVO);
-    const usuario = userEvent.setup();
-    await usuario.upload(await screen.findByLabelText("Arquivo de imagem (JPG, PNG ou WebP, até 5 MB)"), arquivoPng());
-    await usuario.click(await screen.findByRole("button", { name: "Enviar imagem" }));
-    XhrFalso.ultimo.expirar();
-    expect(await screen.findByText("O envio da imagem demorou demais. Confira a conexão e tente de novo.")).toBeVisible();
   });
 
   it("legada: trocar a categoria tira 'Manter a antiga' e avisa que ela deixa de valer", async () => {

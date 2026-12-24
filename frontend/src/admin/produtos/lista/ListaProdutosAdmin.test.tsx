@@ -54,6 +54,8 @@ function produto(
     selo: null,
     imagem_url: `https://cdn.exemplo.com/${id}.webp`,
     imagem: { tipo: "url", url: `https://cdn.exemplo.com/${id}.webp` },
+    imagens_extras: [],
+    fotos_extras: [],
     descricao: "Descrição.",
     disponibilidade,
     criado_em: "2026-12-10T10:00:00Z",

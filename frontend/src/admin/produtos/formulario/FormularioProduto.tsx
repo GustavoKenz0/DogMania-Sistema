@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import { avisarMudancaCatalogo } from "../../../sincronizacao/canalCatalogo";
 import type { CategoriaAdmin } from "../../categorias/categoriasApi";
 import { useSessaoAdmin } from "../../ContextoSessao";
-import { CampoImagem } from "./CampoImagem";
+import { CampoFotos } from "./CampoFotos";
 import { CampoRotulado } from "./CampoRotulado";
 import { ConfirmarSaida } from "./ConfirmarSaida";
 import { desfechoDaGravacao, MENSAGEM_NAO_EXISTE } from "./desfecho";
@@ -19,7 +20,7 @@ import {
 import type {
   CampoProduto,
   ErrosCampos,
-  ImagemFormulario,
+  FotosFormulario,
   ProdutoAdmin,
   ProdutoEntrada,
   ValoresProduto,
@@ -120,15 +121,18 @@ export function FormularioProduto({
     setValores((v) => ({ ...v, [campo]: valor }));
 
   const mudarImagem = useCallback(
-    (atualizar: (anterior: ImagemFormulario) => ImagemFormulario) =>
-      setValores((v) => ({ ...v, imagem: atualizar(v.imagem) })),
+    (atualizar: (anterior: FotosFormulario) => FotosFormulario) => {
+      setValores((v) => ({ ...v, imagem: atualizar(v.imagem) }));
+      // "Aguarde o envio" não pode continuar na tela depois que as fotos mudaram.
+      setErros((e) => (e.imagem ? { ...e, imagem: undefined } : e));
+    },
     [],
   );
 
   function focarPrimeiroErro(encontrados: ErrosCampos) {
     const primeiro = CAMPOS_PRODUTO.find((c) => encontrados[c]);
     if (!primeiro) return;
-    const alvo = primeiro === "imagem" ? (valores.imagem.modo === "url" ? "imagem-url" : "imagem-arquivo") : primeiro;
+    const alvo = primeiro === "imagem" ? (valores.imagem.urlDigitada.trim() ? "imagem-url" : "imagem-arquivo") : primeiro;
     document.getElementById(idCampo(alvo))?.focus();
   }
 
@@ -150,6 +154,7 @@ export function FormularioProduto({
     enviandoAgora.current = true;
     setEnviando(true);
     const corpo = montarCorpo(valores);
+    let recusados: ErrosCampos | null = null;
     try {
       const gravado = await gravar(corpo);
       // RF-COM-04: só depois da confirmação do servidor.
@@ -173,11 +178,13 @@ export function FormularioProduto({
       } else {
         setErros(desfecho.campos);
         setMensagem(desfecho.mensagem ?? null);
-        if (!desfecho.mensagem) focarPrimeiroErro(desfecho.campos);
+        if (!desfecho.mensagem) recusados = desfecho.campos;
       }
     } finally {
       enviandoAgora.current = false;
-      setEnviando(false);
+      // O campo das fotos fica desabilitado durante o envio: o foco só pega depois de liberado.
+      flushSync(() => setEnviando(false));
+      if (recusados) focarPrimeiroErro(recusados);
     }
   }
 
@@ -368,7 +375,7 @@ export function FormularioProduto({
           </fieldset>
         ) : null}
 
-        <CampoImagem
+        <CampoFotos
           idArquivo={idCampo("imagem-arquivo")}
           idUrl={idCampo("imagem-url")}
           valor={valores.imagem}

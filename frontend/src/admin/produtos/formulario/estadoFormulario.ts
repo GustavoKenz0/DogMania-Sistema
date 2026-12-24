@@ -15,15 +15,30 @@ export type ProdutoEntrada = components["schemas"]["ProdutoEntrada"];
 export type Disponibilidade = components["schemas"]["Disponibilidade"];
 export type ImagemEnviada = components["schemas"]["ImagemEnviada"];
 
-/**
- * A imagem do formulário. `enviada` é a imagem por arquivo já confirmada pelo servidor
- * (ou a atual, na edição); `envio` diz se há um arquivo local ainda não confirmado.
- */
-export interface ImagemFormulario {
-  modo: "arquivo" | "url";
+/** RN-14: a principal e até cinco extras (ADR-013). Igual a FOTOS_MAX do servidor. */
+export const FOTOS_MAX = 6;
+
+type ImagemEntrada = ProdutoEntrada["imagem"];
+
+/** Uma foto do formulário. Só a `pronta` tem `imagem`, o valor que vai para o produto. */
+export interface FotoFormulario {
+  id: string;
+  /** Nome do arquivo escolhido; vazio nas fotos que já vieram do produto ou por endereço. */
+  nome: string;
+  situacao: "enviando" | "pronta" | "falhou";
+  imagem: ImagemEntrada | null;
+  /** Endereço para exibir. */
   url: string;
-  enviada: ImagemEnviada | null;
-  envio: "nenhum" | "escolhido" | "enviando";
+  erro?: string;
+}
+
+export interface FotosFormulario {
+  /** Em ordem: a primeira é a principal. */
+  fotos: FotoFormulario[];
+  /** Endereço digitado e ainda não adicionado. */
+  urlDigitada: string;
+  /** Arquivos recém-escolhidos ainda em conferência: ainda não estão em `fotos`. */
+  conferindo?: boolean;
 }
 
 export interface ValoresProduto {
@@ -35,7 +50,7 @@ export interface ValoresProduto {
   subcategoriaId: string;
   selo: string;
   disponibilidade: Disponibilidade;
-  imagem: ImagemFormulario;
+  imagem: FotosFormulario;
 }
 
 /** Nomes dos campos como o servidor os devolve em `Erro.campos` (primeiro trecho). */
@@ -71,20 +86,25 @@ export function valoresIniciais(): ValoresProduto {
     subcategoriaId: "",
     selo: "",
     disponibilidade: "a_venda", // RN-15
-    imagem: { modo: "arquivo", url: "", enviada: null, envio: "nenhum" },
+    imagem: { fotos: [], urlDigitada: "" },
+  };
+}
+
+function fotoDoProduto(imagem: ImagemEntrada, url: string, posicao: number): FotoFormulario {
+  return {
+    id: `atual-${posicao}`,
+    nome: "",
+    situacao: "pronta",
+    imagem,
+    // O servidor esvazia o endereço da foto inválida; o painel mostra o que está guardado.
+    url: imagem.tipo === "url" ? imagem.url : url,
   };
 }
 
 export function valoresDoProduto(produto: ProdutoAdmin): ValoresProduto {
-  const imagem: ImagemFormulario =
-    produto.imagem.tipo === "url"
-      ? { modo: "url", url: produto.imagem.url, enviada: null, envio: "nenhum" }
-      : {
-          modo: "arquivo",
-          url: "",
-          enviada: { chave: produto.imagem.chave, url: produto.imagem_url },
-          envio: "nenhum",
-        };
+  const extras = produto.imagens_extras.map((imagem, i) =>
+    fotoDoProduto(imagem, produto.fotos_extras[i] ?? "", i + 1),
+  );
   return {
     nome: produto.nome,
     descricao: produto.descricao,
@@ -93,15 +113,27 @@ export function valoresDoProduto(produto: ProdutoAdmin): ValoresProduto {
     subcategoriaId: produto.subcategoria?.id ?? "",
     selo: produto.selo ?? "",
     disponibilidade: produto.disponibilidade,
-    imagem,
+    imagem: {
+      fotos: [fotoDoProduto(produto.imagem, produto.imagem_url, 0), ...extras],
+      urlDigitada: "",
+    },
   };
 }
 
-function validarImagem(imagem: ImagemFormulario): string | undefined {
-  if (imagem.modo === "url") return validarUrlImagem(imagem.url);
-  if (imagem.envio === "enviando") return "Aguarde o envio da imagem terminar.";
-  if (imagem.envio === "escolhido") return "Envie a imagem escolhida antes de salvar.";
-  if (!imagem.enviada) return "Escolha um arquivo de imagem ou use um endereço HTTPS.";
+const AGUARDE_FOTOS = "Aguarde o envio das fotos terminar.";
+
+function validarImagem({ fotos, urlDigitada, conferindo }: FotosFormulario): string | undefined {
+  if (conferindo) return AGUARDE_FOTOS;
+  if (urlDigitada.trim()) return "Clique em “Adicionar endereço” ou apague o endereço digitado.";
+  if (fotos.length === 0) return "Escolha pelo menos uma foto do produto.";
+  if (fotos.some((f) => f.situacao === "falhou")) {
+    return "Uma foto não foi enviada. Tente de novo ou exclua essa foto.";
+  }
+  if (fotos.some((f) => !f.imagem)) return AGUARDE_FOTOS;
+  for (const [i, { imagem }] of fotos.entries()) {
+    const problema = imagem?.tipo === "url" ? validarUrlImagem(imagem.url) : undefined;
+    if (problema) return `Foto ${i + 1}: ${problema}`;
+  }
   return undefined;
 }
 
@@ -136,7 +168,8 @@ export function validarFormulario(valores: ValoresProduto, categorias: Categoria
 export function montarCorpo(valores: ValoresProduto): ProdutoEntrada {
   const preco = normalizarPreco(valores.preco);
   if (!preco.ok) throw new Error("montarCorpo chamado com preço inválido");
-  const { imagem } = valores;
+  const [principal, ...extras] = valores.imagem.fotos.flatMap((f) => (f.imagem ? [f.imagem] : []));
+  if (!principal) throw new Error("montarCorpo chamado sem foto");
   const selo = valores.selo.trim();
   return {
     nome: valores.nome.trim(),
@@ -145,10 +178,8 @@ export function montarCorpo(valores: ValoresProduto): ProdutoEntrada {
     categoria_id: valores.categoriaId,
     subcategoria_id: valores.subcategoriaId || null,
     selo: selo || null,
-    imagem:
-      imagem.modo === "url"
-        ? { tipo: "url", url: imagem.url.trim() }
-        : { tipo: "arquivo", chave: imagem.enviada?.chave ?? "" },
+    imagem: principal,
+    imagens_extras: extras,
     disponibilidade: valores.disponibilidade,
   };
 }
@@ -179,7 +210,8 @@ function mesmoPreco(a: string, b: string): boolean {
   return x.ok && y.ok ? x.valor === y.valor : a === b;
 }
 
-function mesmaImagem(a: ProdutoAdmin["imagem"], b: ProdutoEntrada["imagem"]): boolean {
+function mesmaImagem(a: ImagemEntrada, b: ImagemEntrada | undefined): boolean {
+  if (!b) return false;
   if (a.tipo === "url" && b.tipo === "url") return a.url === b.url;
   if (a.tipo === "arquivo" && b.tipo === "arquivo") return a.chave === b.chave;
   return false;
@@ -198,6 +230,8 @@ export function divergeDoEnviado(gravado: ProdutoAdmin, corpo: ProdutoEntrada): 
     (gravado.subcategoria?.id ?? null) === (corpo.subcategoria_id ?? null) &&
     (gravado.selo ?? null) === (corpo.selo ?? null) &&
     mesmaImagem(gravado.imagem, corpo.imagem) &&
+    gravado.imagens_extras.length === (corpo.imagens_extras ?? []).length &&
+    gravado.imagens_extras.every((extra, i) => mesmaImagem(extra, corpo.imagens_extras?.[i])) &&
     gravado.disponibilidade === (corpo.disponibilidade ?? "a_venda")
   );
 }

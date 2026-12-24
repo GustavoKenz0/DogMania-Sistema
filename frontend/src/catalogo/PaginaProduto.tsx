@@ -10,7 +10,7 @@ import type { ProdutoDetalhe, ProdutoResumo } from "./catalogoApi";
 import { ListaProdutos } from "./CartaoProduto";
 import { ContatoLoja } from "./ContatoLoja";
 import { formatarPreco } from "./formatos";
-import { ImagemProduto } from "./ImagemProduto";
+import { GaleriaProduto } from "./GaleriaProduto";
 import { comMensagemDeDisponibilidade } from "./disponibilidade";
 import { useDadosLoja } from "../componentes/layout/ProvedorLoja";
 import { linkConversa, mensagemDoProduto } from "./whatsapp";
@@ -85,10 +85,7 @@ function DetalheDoProduto({ produto, loja }: { produto: ProdutoDetalhe; loja: Da
         <span aria-current="page">{produto.nome}</span>
       </nav>
       <article className="produto" aria-labelledby="titulo-produto">
-        <figure className="produto__foto">
-          <ImagemProduto src={produto.imagem_url} alt={produto.nome} className="produto__imagem" prioridade />
-          {produto.selo ? <span className="selo-produto">{produto.selo}</span> : null}
-        </figure>
+        <GaleriaProduto key={produto.id} produto={produto} />
         <div className="produto__dados">
           <p className="produto__classificacao">
             <Link to={urlCatalogo({ categoria: produto.categoria.id })}>{produto.categoria.nome}</Link>

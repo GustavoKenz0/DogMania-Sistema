@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from dogmania.domain.auditoria import AcaoAuditoria, TipoItemAuditoria
 from dogmania.domain.categoria import LIGACOES_MAX
 from dogmania.domain.conta import Papel
+from dogmania.domain.produto import FOTOS_EXTRAS_MAX
 from dogmania.domain.valores import (
     DESCRICAO_MAX,
     NOME_CATEGORIA_MAX,
@@ -122,6 +123,9 @@ class ProdutoResumo(Dto):
 
 class ProdutoDetalhe(ProdutoResumo):
     descricao: str
+    fotos_extras: list[str] = Field(
+        description="Endereços das fotos além da principal, em ordem (RN-14, ADR-013)."
+    )
 
 
 class PaginaProdutosPublicos(Dto):
@@ -181,12 +185,21 @@ class ProdutoEntrada(Dto):
     selo: str | None = Field(default=None, max_length=SELO_MAX)
     imagem: ImagemEntrada
     disponibilidade: Disponibilidade = Disponibilidade.A_VENDA
+    imagens_extras: list[ImagemEntrada] | None = Field(
+        default=None,
+        max_length=FOTOS_EXTRAS_MAX,
+        description="As fotos além da principal, em ordem: substitui a lista inteira. "
+        "Ausente ou nulo, a edição mantém as atuais (ADR-013).",
+    )
 
 
 class ProdutoAdmin(ProdutoDetalhe):
     disponibilidade: Disponibilidade
     subcategoria_legada: str | None
     imagem: ImagemEntrada
+    imagens_extras: list[ImagemEntrada] = Field(
+        description="Mesma ordem de fotos_extras, que traz vazio na foto inválida (ADR-013)."
+    )
     criado_em: datetime
     atualizado_em: datetime
 

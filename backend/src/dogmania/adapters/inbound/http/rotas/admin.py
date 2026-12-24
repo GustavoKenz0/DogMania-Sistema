@@ -73,8 +73,19 @@ Tamanho = Annotated[int, Query(ge=1, le=TAMANHO_PAGINA_MAXIMO)]
 # ---------- produtos: F08 e F11/F12 (Lote 2A), F09/F10/F13 (Lote 2B) ----------
 
 
+def _entrada_imagem(imagem: ImagemPorUrl | ImagemPorArquivo) -> EntradaImagem:
+    if isinstance(imagem, ImagemPorUrl):
+        return EntradaImagem(url=imagem.url)
+    return EntradaImagem(chave=imagem.chave)
+
+
+def _imagem_dto(imagem: EntradaImagem) -> ImagemPorUrl | ImagemPorArquivo:
+    if imagem.chave is not None:
+        return ImagemPorArquivo(tipo="arquivo", chave=imagem.chave)
+    return ImagemPorUrl(tipo="url", url=imagem.url or "")
+
+
 def _entrada_produto(entrada: ProdutoEntrada) -> EntradaProduto:
-    imagem = entrada.imagem
     return EntradaProduto(
         nome=entrada.nome,
         descricao=entrada.descricao,
@@ -82,12 +93,13 @@ def _entrada_produto(entrada: ProdutoEntrada) -> EntradaProduto:
         categoria_id=entrada.categoria_id,
         subcategoria_id=entrada.subcategoria_id,
         selo=entrada.selo,
-        imagem=(
-            EntradaImagem(url=imagem.url)
-            if isinstance(imagem, ImagemPorUrl)
-            else EntradaImagem(chave=imagem.chave)
-        ),
+        imagem=_entrada_imagem(entrada.imagem),
         disponibilidade=entrada.disponibilidade,
+        imagens_extras=(
+            None
+            if entrada.imagens_extras is None
+            else tuple(_entrada_imagem(i) for i in entrada.imagens_extras)
+        ),
     )
 
 
@@ -102,12 +114,10 @@ def _produto_admin(vista: ProdutoVista) -> ProdutoAdmin:
         subcategoria=CategoriaRef(id=sub.id, nome=sub.nome) if sub else None,
         subcategoria_legada=vista.subcategoria_legada,
         selo=vista.selo,
-        imagem=(
-            ImagemPorArquivo(tipo="arquivo", chave=vista.imagem.chave)
-            if vista.imagem.chave is not None
-            else ImagemPorUrl(tipo="url", url=vista.imagem.url or "")
-        ),
+        imagem=_imagem_dto(vista.imagem),
         imagem_url=vista.imagem_url,
+        imagens_extras=[_imagem_dto(i) for i in vista.imagens_extras],
+        fotos_extras=list(vista.fotos_extras),
         disponibilidade=vista.disponibilidade,
         criado_em=vista.criado_em,
         atualizado_em=vista.atualizado_em,

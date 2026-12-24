@@ -10,6 +10,9 @@
 # RESTIC_REPOSITORY, RESTIC_PASSWORD, BACKUP_S3_CHAVE_ID, BACKUP_S3_CHAVE_SECRETA, URL_FOTOS.
 set -euo pipefail
 
+# Chaves das fotos em uso: a principal e as extras de cada produto (ADR-013). O union tira repetidas.
+CHAVES="select chave from (select imagem_chave as chave from produtos union select e->>'chave' from produtos, jsonb_array_elements(imagens_extras) e) f where chave is not null"
+
 POSTGRES_IMAGEM="postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5"
 PASTA=$(cd "$(dirname "$0")" && pwd)
 T=$(mktemp -d)
@@ -90,15 +93,15 @@ contagem() { # $1 arquivo de ambiente  [opções do docker]
 	local ambiente=$1
 	shift
 	rodar --env-file "$ambiente" "$@" --entrypoint psql dogmania-backup:nuvem -X -qAt -F ' ' \
-		-c "select (select count(*) from produtos), (select count(*) from contas_admin), (select count(distinct imagem_chave) from produtos)"
+		-c "select (select count(*) from produtos), (select count(*) from contas_admin), (select count(*) from ($CHAVES) c)"
 }
 
 log "fotos em uso"
 docker volume create "$ENSAIO-fotos" >/dev/null
 # shellcheck disable=SC2016 # as variáveis são do contêiner
-tentar rodar --env-file "$T/origem.env" -e "URL_FOTOS=${URL_FOTOS%/}" -v "$ENSAIO-fotos:/srv/imagens" \
+tentar rodar --env-file "$T/origem.env" -e "URL_FOTOS=${URL_FOTOS%/}" -e "CHAVES=$CHAVES" -v "$ENSAIO-fotos:/srv/imagens" \
 	--entrypoint sh dogmania-backup:nuvem -euc '
-	psql -X -qAt -v ON_ERROR_STOP=1 -c "select distinct imagem_chave from produtos where imagem_chave is not null" >/tmp/chaves
+	psql -X -qAt -v ON_ERROR_STOP=1 -c "$CHAVES" >/tmp/chaves
 	while read -r chave; do
 		case "$chave" in *..* | /*) echo "chave inválida" >&2; exit 1 ;; esac
 		mkdir -p "/srv/imagens/$(dirname "$chave")"

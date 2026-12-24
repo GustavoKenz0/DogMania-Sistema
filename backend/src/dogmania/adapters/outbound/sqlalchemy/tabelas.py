@@ -109,6 +109,8 @@ produtos = Table(
     Column("selo", String(SELO_MAX), nullable=True),
     Column("imagem_url", String(URL_IMAGEM_MAX), nullable=True),
     Column("imagem_chave", String(255), nullable=True),
+    # ADR-013: as outras fotos, em ordem: [{"url": ...} | {"chave": ...}].
+    Column("imagens_extras", JSONB, nullable=False, server_default="[]"),
     Column("disponibilidade", String(20), nullable=False),
     Column("chave_idempotencia", Uuid, nullable=True, unique=True),
     Column("criado_em", DateTime(timezone=True), nullable=False),
@@ -117,6 +119,10 @@ produtos = Table(
     CheckConstraint(f"char_length(descricao) <= {DESCRICAO_MAX}", name="descricao_tamanho"),
     CheckConstraint("disponibilidade in ('a_venda', 'sem_estoque')", name="disponibilidade_valida"),
     CheckConstraint("(imagem_url is null) <> (imagem_chave is null)", name="uma_imagem"),
+    CheckConstraint(
+        "jsonb_typeof(imagens_extras) = 'array' and jsonb_array_length(imagens_extras) <= 5",
+        name="imagens_extras_limite",
+    ),
     Index("ix_produtos_categoria_id", "categoria_id"),
     Index("ix_produtos_subcategoria_id", "subcategoria_id"),
     Index("ix_produtos_vitrine", "disponibilidade", Column("criado_em").desc()),

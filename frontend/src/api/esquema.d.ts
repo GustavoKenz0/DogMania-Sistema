@@ -658,6 +658,11 @@ export interface components {
             descricao: string;
             disponibilidade: components["schemas"]["Disponibilidade"];
             /**
+             * Fotos Extras
+             * @description Endereços das fotos além da principal, em ordem (RN-14, ADR-013).
+             */
+            fotos_extras: string[];
+            /**
              * Id
              * Format: uuid
              */
@@ -669,6 +674,11 @@ export interface components {
              * @description Vazio quando a imagem guardada é inválida: exibir sem foto (ADR-008).
              */
             imagem_url: string;
+            /**
+             * Imagens Extras
+             * @description Mesma ordem de fotos_extras, que traz vazio na foto inválida (ADR-013).
+             */
+            imagens_extras: (components["schemas"]["ImagemPorUrl"] | components["schemas"]["ImagemPorArquivo"])[];
             /** Nome */
             nome: string;
             /**
@@ -688,6 +698,11 @@ export interface components {
             categoria: components["schemas"]["CategoriaRef"];
             /** Descricao */
             descricao: string;
+            /**
+             * Fotos Extras
+             * @description Endereços das fotos além da principal, em ordem (RN-14, ADR-013).
+             */
+            fotos_extras: string[];
             /**
              * Id
              * Format: uuid
@@ -723,6 +738,11 @@ export interface components {
             disponibilidade: components["schemas"]["Disponibilidade"];
             /** Imagem */
             imagem: components["schemas"]["ImagemPorUrl"] | components["schemas"]["ImagemPorArquivo"];
+            /**
+             * Imagens Extras
+             * @description As fotos além da principal, em ordem: substitui a lista inteira. Ausente ou nulo, a edição mantém as atuais (ADR-013).
+             */
+            imagens_extras?: (components["schemas"]["ImagemPorUrl"] | components["schemas"]["ImagemPorArquivo"])[] | null;
             /** Nome */
             nome: string;
             /**

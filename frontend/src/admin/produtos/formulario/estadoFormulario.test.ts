@@ -9,7 +9,7 @@ import {
   valoresDoProduto,
   valoresIniciais,
 } from "./estadoFormulario";
-import type { ProdutoAdmin, ValoresProduto } from "./estadoFormulario";
+import type { FotoFormulario, ProdutoAdmin, ValoresProduto } from "./estadoFormulario";
 
 /** F09/F10 — preparar, validar e comparar os valores do formulário. */
 const CAES = "c0000000-0000-4000-8000-000000000001";
@@ -47,11 +47,24 @@ function produto(extra: Partial<ProdutoAdmin> = {}): ProdutoAdmin {
     disponibilidade: "sem_estoque",
     subcategoria_legada: null,
     imagem: { tipo: "arquivo", chave: "produtos/racao.webp" },
+    imagens_extras: [],
+    fotos_extras: [],
     criado_em: "2026-12-01T10:00:00Z",
     atualizado_em: "2026-12-01T10:00:00Z",
     ...extra,
   };
 }
+
+const pronta = (id: string, imagem: FotoFormulario["imagem"], url = ""): FotoFormulario => ({
+  id,
+  nome: "",
+  situacao: "pronta",
+  imagem,
+  url,
+});
+const porUrl = (url: string) => pronta(url, { tipo: "url", url }, url);
+const porArquivo = (chave: string) => pronta(chave, { tipo: "arquivo", chave });
+const fotos = (...lista: FotoFormulario[]) => ({ fotos: lista, urlDigitada: "" });
 
 function validos(extra: Partial<ValoresProduto> = {}): ValoresProduto {
   return {
@@ -62,13 +75,13 @@ function validos(extra: Partial<ValoresProduto> = {}): ValoresProduto {
     categoriaId: CAES,
     subcategoriaId: RACAO,
     selo: "  Oferta  ",
-    imagem: { modo: "url", url: " https://cdn.exemplo.com/a.jpg ", enviada: null, envio: "nenhum" },
+    imagem: fotos(porUrl("https://cdn.exemplo.com/a.jpg")),
     ...extra,
   };
 }
 
 describe("valores iniciais do cadastro (RN-15)", () => {
-  it("começa vazio, À venda e com envio de arquivo", () => {
+  it("começa vazio, À venda e sem fotos", () => {
     expect(valoresIniciais()).toEqual({
       nome: "",
       descricao: "",
@@ -77,7 +90,7 @@ describe("valores iniciais do cadastro (RN-15)", () => {
       subcategoriaId: "",
       selo: "",
       disponibilidade: "a_venda",
-      imagem: { modo: "arquivo", url: "", enviada: null, envio: "nenhum" },
+      imagem: { fotos: [], urlDigitada: "" },
     });
   });
 });
@@ -92,12 +105,9 @@ describe("valores do produto para edição (F10)", () => {
       subcategoriaId: RACAO,
       selo: "Oferta",
       disponibilidade: "sem_estoque",
-      imagem: {
-        modo: "arquivo",
-        url: "",
-        enviada: { chave: "produtos/racao.webp", url: "/imagens/produtos/racao.webp" },
-        envio: "nenhum",
-      },
+      imagem: fotos(
+        pronta("atual-0", { tipo: "arquivo", chave: "produtos/racao.webp" }, "/imagens/produtos/racao.webp"),
+      ),
     });
   });
 
@@ -112,12 +122,8 @@ describe("valores do produto para edição (F10)", () => {
     );
     expect(v.selo).toBe("");
     expect(v.subcategoriaId).toBe("");
-    expect(v.imagem).toEqual({
-      modo: "url",
-      url: "https://cdn.exemplo.com/a.jpg",
-      enviada: null,
-      envio: "nenhum",
-    });
+    const { url, imagem } = v.imagem.fotos[0] ?? {};
+    expect([url, imagem?.tipo]).toEqual(["https://cdn.exemplo.com/a.jpg", "url"]);
   });
 });
 
@@ -132,7 +138,7 @@ describe("validarFormulario (RF-ADM-08)", () => {
       descricao: "Informe a descrição do produto.",
       preco: "Informe o preço.",
       categoria_id: "Escolha a categoria.",
-      imagem: "Escolha um arquivo de imagem ou use um endereço HTTPS.",
+      imagem: "Escolha pelo menos uma foto do produto.",
     });
   });
 
@@ -145,30 +151,20 @@ describe("validarFormulario (RF-ADM-08)", () => {
     );
   });
 
-  it("imagem por arquivo: escolhido mas não enviado, enviando, enviado", () => {
-    const base = { modo: "arquivo" as const, url: "", enviada: null };
-    expect(
-      validarFormulario(validos({ imagem: { ...base, envio: "escolhido" } }), CATEGORIAS).imagem,
-    ).toBe("Envie a imagem escolhida antes de salvar.");
-    expect(
-      validarFormulario(validos({ imagem: { ...base, envio: "enviando" } }), CATEGORIAS).imagem,
-    ).toBe("Aguarde o envio da imagem terminar.");
-    expect(
-      validarFormulario(
-        validos({
-          imagem: { ...base, envio: "nenhum", enviada: { chave: "a.webp", url: "/imagens/a.webp" } },
-        }),
-        CATEGORIAS,
-      ).imagem,
-    ).toBeUndefined();
-  });
-
-  it("imagem por endereço inseguro", () => {
-    const v = validos({
-      imagem: { modo: "url", url: "javascript:alert(1)", enviada: null, envio: "nenhum" },
-    });
-    expect(validarFormulario(v, CATEGORIAS).imagem).toBe(
-      "Use um endereço HTTPS completo (começando com https://).",
+  it("fotos: enviando, falhou, endereço esquecido e endereço inseguro", () => {
+    const boa = porArquivo("a.webp");
+    const erro = (imagem: ValoresProduto["imagem"]) =>
+      validarFormulario(validos({ imagem }), CATEGORIAS).imagem;
+    expect(erro(fotos(boa))).toBeUndefined();
+    expect(erro(fotos(boa, { ...boa, id: "b", situacao: "enviando", imagem: null }))).toBe(
+      "Aguarde o envio das fotos terminar.",
+    );
+    expect(erro(fotos(boa, { ...boa, id: "b", situacao: "falhou", imagem: null }))).toBe(
+      "Uma foto não foi enviada. Tente de novo ou exclua essa foto.",
+    );
+    expect(erro({ ...fotos(boa), urlDigitada: "https://a.com/b.png" })).toMatch(/Adicionar endereço/);
+    expect(erro(fotos(boa, porUrl("javascript:alert(1)")))).toBe(
+      "Foto 2: Use um endereço HTTPS completo (começando com https://).",
     );
   });
 });
@@ -183,6 +179,7 @@ describe("montarCorpo (ProdutoEntrada)", () => {
       subcategoria_id: RACAO,
       selo: "Oferta",
       imagem: { tipo: "url", url: "https://cdn.exemplo.com/a.jpg" },
+      imagens_extras: [],
       disponibilidade: "a_venda",
     });
   });
@@ -193,18 +190,15 @@ describe("montarCorpo (ProdutoEntrada)", () => {
     expect(corpo.selo).toBeNull();
   });
 
-  it("imagem enviada vai como arquivo (chave), nunca como as duas formas", () => {
+  it("a primeira foto é a principal e as outras vão em ordem (ADR-013)", () => {
     const corpo = montarCorpo(
-      validos({
-        imagem: {
-          modo: "arquivo",
-          url: "https://ignorado.exemplo.com/a.jpg",
-          enviada: { chave: "produtos/a.webp", url: "/imagens/produtos/a.webp" },
-          envio: "nenhum",
-        },
-      }),
+      validos({ imagem: fotos(porArquivo("b.webp"), porUrl("https://a.com/1.png"), porArquivo("c.webp")) }),
     );
-    expect(corpo.imagem).toEqual({ tipo: "arquivo", chave: "produtos/a.webp" });
+    expect(corpo.imagem).toEqual({ tipo: "arquivo", chave: "b.webp" });
+    expect(corpo.imagens_extras).toEqual([
+      { tipo: "url", url: "https://a.com/1.png" },
+      { tipo: "arquivo", chave: "c.webp" },
+    ]);
   });
 
   it("edição sem mudanças devolve o produto como veio (omissão não apaga)", () => {
@@ -217,6 +211,7 @@ describe("montarCorpo (ProdutoEntrada)", () => {
       subcategoria_id: RACAO,
       selo: "Oferta",
       imagem: { tipo: "arquivo", chave: "produtos/racao.webp" },
+      imagens_extras: [],
       disponibilidade: "sem_estoque",
     });
   });
@@ -232,7 +227,7 @@ describe("houveAlteracao (sair sem salvar)", () => {
     const a = valoresDoProduto(produto());
     expect(houveAlteracao(a, valoresDoProduto(produto()))).toBe(false);
     expect(houveAlteracao(a, { ...a, nome: "Outro" })).toBe(true);
-    expect(houveAlteracao(a, { ...a, imagem: { ...a.imagem, envio: "escolhido" } })).toBe(true);
+    expect(houveAlteracao(a, { ...a, imagem: { ...a.imagem, urlDigitada: "https://" } })).toBe(true);
   });
 });
 
@@ -250,6 +245,7 @@ describe("divergeDoEnviado (B2: a mesma chave devolve o produto antigo)", () => 
     ["subcategoria", { subcategoria: null }],
     ["selo", { selo: null }],
     ["imagem", { imagem: { tipo: "url", url: "https://cdn.exemplo.com/a.jpg" } }],
+    ["fotos extras", { imagens_extras: [{ tipo: "arquivo", chave: "produtos/b.webp" }] }],
     ["disponibilidade", { disponibilidade: "a_venda" }],
   ])("difere em %s", (_campo, extra) => {
     expect(divergeDoEnviado(produto(extra), corpo())).toBe(true);

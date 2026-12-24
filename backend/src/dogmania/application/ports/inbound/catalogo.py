@@ -30,6 +30,8 @@ class ProdutoPublico:
     subcategoria: Referencia | None
     selo: str | None
     imagem_url: str
+    # Endereços das outras fotos, para a página do produto (ADR-013).
+    fotos_extras: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

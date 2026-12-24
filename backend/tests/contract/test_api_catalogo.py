@@ -125,7 +125,7 @@ class TestProduto:
         assert resposta.status_code == 200
         corpo = resposta.json()
         assert corpo["descricao"] == "De sisal." and corpo["nome"] == "Arranhador"
-        assert set(corpo) == CHAVES_RESUMO | {"descricao"}
+        assert set(corpo) == CHAVES_RESUMO | {"descricao", "fotos_extras"}
 
     def test_sem_estoque_e_inexistente_tem_o_mesmo_404_sem_dados(self, ambiente: Ambiente) -> None:
         oculto = _semear(

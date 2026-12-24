@@ -149,7 +149,11 @@ def buscar_produtos(
 )
 def obter_produto(produto_id: UUID, container: ContainerDep) -> ProdutoDetalhe:
     produto = container.obter_produto_publico.executar(produto_id)
-    return ProdutoDetalhe(**_resumo(produto).model_dump(), descricao=produto.descricao)
+    return ProdutoDetalhe(
+        **_resumo(produto).model_dump(),
+        descricao=produto.descricao,
+        fotos_extras=list(produto.fotos_extras),
+    )
 
 
 @rotas.get(

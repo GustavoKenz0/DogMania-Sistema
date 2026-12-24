@@ -49,7 +49,7 @@ function produto(n: number, extra: Record<string, unknown> = {}) {
 
 const json = (rota: Route, corpo: unknown, status = 200) => rota.fulfill({ status, json: corpo });
 
-async function simularApi(page: Page, opcoes: { falharLista?: boolean } = {}) {
+async function simularApi(page: Page, opcoes: { falharLista?: boolean; fotosExtras?: string[] } = {}) {
   const pedidos: URL[] = [];
   await page.route("**/api/loja", (r) => json(r, LOJA));
   await page.route("**/api/categorias", (r) => json(r, CATEGORIAS));
@@ -66,7 +66,7 @@ async function simularApi(page: Page, opcoes: { falharLista?: boolean } = {}) {
   });
   await page.route(/\/api\/produtos\/[^/?]+$/, (r) => {
     const id = r.request().url().split("/").pop();
-    if (id === produto(1).id) return json(r, { ...produto(1), descricao: "Descrição completa." });
+    if (id === produto(1).id) return json(r, { ...produto(1), descricao: "Descrição completa.", fotos_extras: opcoes.fotosExtras ?? [] });
     return json(r, { codigo: "nao_encontrado", mensagem: "Produto não encontrado.", campos: [] }, 404);
   });
   await page.route(/\/api\/produtos\/[^/]+\/relacionados$/, (r) => json(r, [produto(2), produto(3)]));
@@ -120,6 +120,23 @@ test.describe("F04–F06: catálogo, produto e contato", () => {
     expect(texto).toMatch(/formas de pagamento/);
     await expect(whatsapp).toHaveAttribute("rel", "noopener noreferrer");
     await expect(page.getByRole("region", { name: "Produtos relacionados" }).getByRole("article")).toHaveCount(2);
+  });
+
+  test("produto com várias fotos: tocar na miniatura troca a foto grande (ADR-013)", async ({ page }) => {
+    await page.route("**/imagens/teste/**", (r) =>
+      r.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>' }),
+    );
+    await simularApi(page, { fotosExtras: [2, 3, 4, 5, 6].map((n) => `/imagens/teste/extra${n}.webp`) });
+    await page.goto(`/produto/${produto(1).id}`);
+    const miniaturas = page.getByRole("list", { name: "Fotos do produto" });
+    await expect(miniaturas.locator("img")).toHaveCount(6);
+    await miniaturas.getByRole("button", { name: "Ver foto 3 de 6" }).click();
+    await expect(page.getByRole("img", { name: "Produto 1, foto 3" })).toHaveAttribute("src", "/imagens/teste/extra3.webp");
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(violations).toEqual([]);
+    expect(await page.evaluate("document.documentElement.scrollWidth - window.innerWidth")).toBeLessThanOrEqual(0);
   });
 
   test("produto fora do catálogo mostra só 'Produto não encontrado'", async ({ page }) => {

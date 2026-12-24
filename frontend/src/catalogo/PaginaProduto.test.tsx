@@ -12,6 +12,7 @@ const DETALHE = {
   ...produto(1, { nome: "Ração Golden", preco: "1299.90", selo: "Promoção" }),
   subcategoria: { id: "33333333-3333-4333-8333-333333333333", nome: "Ração" },
   descricao: "Ração completa para cães adultos.",
+  fotos_extras: [] as string[],
 };
 const NAO_ENCONTRADO = () =>
   json(404, { codigo: "nao_encontrado", mensagem: "Produto não encontrado.", campos: [] });
@@ -121,6 +122,45 @@ describe("página do produto (RN-28, RN-29, RN-32)", () => {
     expect(texto).toMatch(/formas de pagamento/);
     expect(screen.getByText(/a loja confirma/i)).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Produtos relacionados" })).not.toBeInTheDocument();
+  });
+
+  it("uma foto só: sem miniaturas; várias: miniaturas depois da principal, com troca (ADR-013)", async () => {
+    const extras = ["https://imagens.exemplo.com/b.webp", "https://imagens.exemplo.com/c.webp"];
+    simularApi({
+      [`GET /api/produtos/${ID}`]: [
+        () => json(200, DETALHE),
+        () => json(200, { ...DETALHE, fotos_extras: extras }),
+      ],
+      [`GET /api/produtos/${ID}/relacionados`]: () => json(200, []),
+      "GET /api/loja": () => json(200, LOJA),
+    });
+    const { unmount } = abrir();
+    await screen.findByRole("heading", { level: 1, name: "Ração Golden" });
+    expect(screen.queryByRole("list", { name: "Fotos do produto" })).not.toBeInTheDocument();
+    unmount();
+
+    abrir();
+    const lista = await screen.findByRole("list", { name: "Fotos do produto" });
+    expect(lista.querySelectorAll("img")).toHaveLength(0); // a principal ainda não chegou
+    fireEvent.load(screen.getByRole("img", { name: "Ração Golden" }));
+    expect(lista.querySelectorAll("img")).toHaveLength(3);
+    const segunda = within(lista).getByRole("button", { name: "Ver foto 2 de 3" });
+    await userEvent.setup().click(segunda);
+    expect(segunda).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("img", { name: "Ração Golden, foto 2" })).toHaveAttribute("src", extras[0]);
+  });
+
+  it("principal que falha não prende as miniaturas (ADR-013)", async () => {
+    simularApi({
+      [`GET /api/produtos/${ID}`]: () =>
+        json(200, { ...DETALHE, fotos_extras: ["https://imagens.exemplo.com/b.webp"] }),
+      [`GET /api/produtos/${ID}/relacionados`]: () => json(200, []),
+      "GET /api/loja": () => json(200, LOJA),
+    });
+    abrir();
+    const lista = await screen.findByRole("list", { name: "Fotos do produto" });
+    fireEvent.error(screen.getByRole("img", { name: "Ração Golden" }));
+    expect(lista.querySelectorAll("img")).toHaveLength(2);
   });
 
   it("mostra até os relacionados recebidos, sem o próprio produto", async () => {

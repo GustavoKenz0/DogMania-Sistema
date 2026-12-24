@@ -139,10 +139,3 @@ export async function reduzirParaEnvio(arquivo: File): Promise<File> {
     return arquivo;
   }
 }
-
-export function formatarTamanho(bytes: number): string {
-  if (bytes < 1024) return `${bytes} bytes`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  const mb = Math.round((bytes / (1024 * 1024)) * 10) / 10;
-  return `${mb.toLocaleString("pt-BR")} MB`;
-}

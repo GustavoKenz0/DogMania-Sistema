@@ -8,6 +8,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from dogmania.domain.categoria import Categoria
+from dogmania.domain.erros import ValorInvalido
 from dogmania.domain.valores import (
     Descricao,
     Disponibilidade,
@@ -16,6 +17,17 @@ from dogmania.domain.valores import (
     Preco,
     Selo,
 )
+
+FOTOS_MAX = 6  # RN-14: a principal e mais cinco (ADR-013)
+FOTOS_EXTRAS_MAX = FOTOS_MAX - 1
+
+
+def validar_fotos(principal: ImagemProduto, extras: tuple[ImagemProduto, ...]) -> None:
+    """RN-14: até 6 fotos, sem repetir."""
+    if len(extras) > FOTOS_EXTRAS_MAX:
+        raise ValorInvalido("imagens_extras", f"o produto pode ter no máximo {FOTOS_MAX} fotos.")
+    if len({principal, *extras}) != len(extras) + 1:
+        raise ValorInvalido("imagens_extras", "a mesma foto aparece mais de uma vez.")
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,6 +41,10 @@ class DadosProduto:
     subcategoria_id: UUID | None
     selo: Selo | None
     imagem: ImagemProduto
+    imagens_extras: tuple[ImagemProduto, ...] = ()
+
+    def __post_init__(self) -> None:
+        validar_fotos(self.imagem, self.imagens_extras)
 
     def validar_classificacao(self) -> None:
         """RN-11: subcategoria nova precisa ser uma opção da categoria escolhida."""
@@ -50,6 +66,8 @@ class Produto:
     atualizado_em: datetime
     # RN-11: subcategoria histórica (importada) que não existe mais nas opções atuais.
     subcategoria_legada: str | None = None
+    # RN-14: as fotos além da principal, na ordem de exibição (ADR-013).
+    imagens_extras: tuple[ImagemProduto, ...] = ()
 
     @classmethod
     def novo(
@@ -72,6 +90,7 @@ class Produto:
             disponibilidade=disponibilidade,
             criado_em=agora,
             atualizado_em=agora,
+            imagens_extras=dados.imagens_extras,
         )
 
     @property
@@ -93,6 +112,7 @@ class Produto:
         self.subcategoria_id = dados.subcategoria_id
         self.selo = dados.selo
         self.imagem = dados.imagem
+        self.imagens_extras = dados.imagens_extras
         self.disponibilidade = disponibilidade
         self.atualizado_em = agora
 
@@ -113,5 +133,6 @@ class Produto:
             "selo": self.selo.valor if self.selo else None,
             "imagem_url": self.imagem.url,
             "imagem_chave": self.imagem.chave,
+            "fotos_extras": [i.url or i.chave for i in self.imagens_extras],
             "disponibilidade": self.disponibilidade.value,
         }

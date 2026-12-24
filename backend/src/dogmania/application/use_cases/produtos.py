@@ -8,7 +8,7 @@ gravação), RNF-14 (limite de envios) e RNF-21 (envio repetido não duplica).
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from datetime import timedelta
 from typing import Any
 from uuid import UUID
@@ -52,7 +52,13 @@ from dogmania.domain.auditoria import AcaoAuditoria, RegistroAuditoria, TipoItem
 from dogmania.domain.categoria import Categoria
 from dogmania.domain.conta import AdminAutenticado
 from dogmania.domain.erros import DadosInvalidos, ItemNaoEncontrado, ValorInvalido
-from dogmania.domain.produto import DadosProduto, Produto
+from dogmania.domain.produto import (
+    FOTOS_EXTRAS_MAX,
+    FOTOS_MAX,
+    DadosProduto,
+    Produto,
+    validar_fotos,
+)
 from dogmania.domain.valores import (
     Descricao,
     Disponibilidade,
@@ -100,6 +106,10 @@ def _montar_vista(produto: Produto, categoria: Categoria, url_imagem: UrlImagem)
         disponibilidade=produto.disponibilidade,
         criado_em=produto.criado_em,
         atualizado_em=produto.atualizado_em,
+        imagens_extras=tuple(
+            EntradaImagem(url=i.url, chave=i.chave) for i in produto.imagens_extras
+        ),
+        fotos_extras=tuple(endereco_da_imagem(i, url_imagem) for i in produto.imagens_extras),
     )
 
 
@@ -160,15 +170,30 @@ class GerirProdutos(GerirProdutosPort):
 
     # ---------- apoio ----------
 
-    def _imagem(self, entrada: EntradaImagem, atual: ImagemProduto | None) -> ImagemProduto:
+    def _imagem(self, entrada: EntradaImagem, atuais: Collection[ImagemProduto]) -> ImagemProduto:
         if entrada.chave is None:
             return ImagemProduto.por_url(entrada.url or "")
         imagem = ImagemProduto.armazenada(entrada.chave)
         # A foto que o produto já tem não é conferida de novo: com o volume fora do ar, as outras
         # edições continuam possíveis (ADR-008 2.8).
-        if imagem != atual and not self._imagens.existe(entrada.chave):
+        if imagem not in atuais and not self._imagens.existe(entrada.chave):
             raise ValorInvalido("imagem", "o arquivo enviado não existe mais. Envie de novo.")
         return imagem
+
+    def _extras(
+        self, entradas: tuple[EntradaImagem, ...], atuais: Collection[ImagemProduto]
+    ) -> tuple[ImagemProduto, ...]:
+        if len(entradas) > FOTOS_EXTRAS_MAX:  # antes de conferir arquivo por arquivo
+            raise ValorInvalido(
+                "imagens_extras", f"o produto pode ter no máximo {FOTOS_MAX} fotos."
+            )
+        extras = []
+        for posicao, entrada in enumerate(entradas, start=2):
+            try:
+                extras.append(self._imagem(entrada, atuais))
+            except ValorInvalido as erro:
+                raise ValorInvalido("imagens_extras", f"foto {posicao}: {erro.mensagem}") from erro
+        return tuple(extras)
 
     @staticmethod
     def _categoria(uow: UnitOfWorkPort, categoria_id: UUID) -> Categoria:
@@ -181,14 +206,24 @@ class GerirProdutos(GerirProdutosPort):
         self,
         uow: UnitOfWorkPort,
         entrada: EntradaProduto,
-        imagem_atual: ImagemProduto | None = None,
+        atual: Produto | None = None,
     ) -> DadosProduto:
+        extras_atuais = atual.imagens_extras if atual else ()
+        fotos_atuais = (atual.imagem, *extras_atuais) if atual else ()
         coletor = _Coletor()
         nome = coletor.tentar(lambda: NomeProduto(entrada.nome))
         descricao = coletor.tentar(lambda: Descricao(entrada.descricao))
         preco = coletor.tentar(lambda: Preco(entrada.preco))
         selo = coletor.tentar(lambda: Selo.opcional(entrada.selo))
-        imagem = coletor.tentar(lambda: self._imagem(entrada.imagem, imagem_atual))
+        imagem = coletor.tentar(lambda: self._imagem(entrada.imagem, fotos_atuais))
+        novas = entrada.imagens_extras
+        extras = (
+            extras_atuais
+            if novas is None
+            else coletor.tentar(lambda: self._extras(novas, fotos_atuais))
+        )
+        if imagem is not None and extras is not None:
+            coletor.tentar(lambda: validar_fotos(imagem, extras))
         categoria = coletor.tentar(lambda: self._categoria(uow, entrada.categoria_id))
         if categoria is not None:
             coletor.tentar(lambda: categoria.exigir_opcao(entrada.subcategoria_id))
@@ -198,6 +233,7 @@ class GerirProdutos(GerirProdutosPort):
             or descricao is None
             or preco is None
             or imagem is None
+            or extras is None
             or categoria is None
         ):
             raise DadosInvalidos(coletor.erros)
@@ -209,6 +245,7 @@ class GerirProdutos(GerirProdutosPort):
             subcategoria_id=entrada.subcategoria_id,
             selo=selo,
             imagem=imagem,
+            imagens_extras=extras,
         )
 
     def _vista(self, uow: UnitOfWorkPort, produto: Produto) -> ProdutoVista:
@@ -277,7 +314,7 @@ class GerirProdutos(GerirProdutosPort):
             if produto is None:
                 raise ItemNaoEncontrado("produto")
             antes = produto.instantaneo()
-            dados = self._dados(uow, entrada, imagem_atual=produto.imagem)
+            dados = self._dados(uow, entrada, atual=produto)
             produto.editar(dados, entrada.disponibilidade, self._relogio.agora())
             uow.produtos.salvar(produto)
             self._auditar(uow, admin, AcaoAuditoria.EDICAO, produto, antes)
