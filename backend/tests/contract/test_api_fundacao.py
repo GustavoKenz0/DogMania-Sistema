@@ -47,7 +47,7 @@ def test_dados_da_loja(ambiente: Ambiente) -> None:
     assert corpo["telefones"] == ["(44) 3225-0871", "(44) 3031-7871"]
     assert corpo["horarios"] == [
         {"dia": "Segunda a sexta", "abre": "08:30", "fecha": "19:00"},
-        {"dia": "Sábado", "abre": "08:30", "fecha": "13:00"},
+        {"dia": "Sábado", "abre": "08:30", "fecha": "12:30"},
     ]
     assert corpo["observacao_horarios"] == "Domingo: fechado."
 

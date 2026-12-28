@@ -19,7 +19,7 @@ const LOJA_OFICIAL = {
   link_instagram: "https://www.instagram.com/dogmaniamaringa/",
   horarios: [
     { dia: "Segunda a sexta", abre: "08:30", fecha: "19:00" },
-    { dia: "Sábado", abre: "08:30", fecha: "13:00" },
+    { dia: "Sábado", abre: "08:30", fecha: "12:30" },
   ],
   observacao_horarios: "Domingo: fechado.",
 };
@@ -44,7 +44,7 @@ describe("rodapé com os dados oficiais (F06, RN-35)", () => {
     expect(screen.getByText(/87014-200/)).toBeInTheDocument();
     // Horários em lista de definição (dia | abertura–fechamento), como no rodapé do site anterior.
     expect(screen.getByText("Segunda a sexta").nextElementSibling).toHaveTextContent("08:30–19:00");
-    expect(screen.getByText("Sábado").nextElementSibling).toHaveTextContent("08:30–13:00");
+    expect(screen.getByText("Sábado").nextElementSibling).toHaveTextContent("08:30–12:30");
     expect(screen.getByText("Domingo: fechado.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "(44) 3225-0871" })).toHaveAttribute("href", "tel:+554432250871");
     expect(screen.getByRole("link", { name: "(44) 3031-7871" })).toHaveAttribute("href", "tel:+554430317871");

@@ -44,11 +44,11 @@ DADOS_LOJA = DadosLoja(
     telefones=("(44) 3225-0871", "(44) 3031-7871"),
     whatsapp="554499865542",
     instagram="dogmaniamaringa",
-    # RN-35 (regras v2.1, 15/12/2026). Domingo fechado vai na observação: o esquema
+    # RN-35 (regras v2.5, 28/12/2026). Domingo fechado vai na observação: o esquema
     # Horario só tem abertura e fechamento (contrato v0).
     horarios=(
         HorarioFuncionamento(dia="Segunda a sexta", abre="08:30", fecha="19:00"),
-        HorarioFuncionamento(dia="Sábado", abre="08:30", fecha="13:00"),
+        HorarioFuncionamento(dia="Sábado", abre="08:30", fecha="12:30"),
     ),
     observacao_horarios="Domingo: fechado.",
 )

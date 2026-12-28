@@ -1,7 +1,7 @@
 # Regras de negócio — Dogmania
 
-**Versão:** 2.4  
-**Data:** 24/12/2026  
+**Versão:** 2.5  
+**Data:** 28/12/2026  
 **Finalidade:** reunir em um só lugar as regras que orientam a loja digital, o catálogo e o trabalho administrativo.
 
 Esta versão incorpora as decisões tomadas pela loja em 14/12/2026 e as respostas de 15/12/2026 (horários, identidade visual, carrossel, produto fora do catálogo, subcategorias, sessão e edição simultânea). As decisões estão resumidas na seção 9. A Sala dos Agentes saiu do escopo do sistema.
@@ -176,7 +176,7 @@ Os dados públicos oficiais, confirmados pela loja, são:
 | WhatsApp | +55 44 9986-5542 (link: `554499865542`) |
 | Instagram | @dogmaniamaringa |
 | Horário de segunda a sexta | 08:30 às 19:00 |
-| Horário de sábado | 08:30 às 13:00 |
+| Horário de sábado | 08:30 às 12:30 |
 | Domingo | Fechado |
 
 Qualquer mudança nesses dados deve ser feita em um único lugar e refletida em todo o site.
@@ -271,11 +271,11 @@ Lista pré-definida com que o sistema começa. Pode ser alterada pelos administr
 | 5 | Relacionados e destaques | Relacionados só da mesma categoria; destaques automáticos, os mais recentes | RN-29, RN-30 |
 | 6 | Papéis | ADMIN e SUPER_ADMIN com as mesmas permissões, contas diferentes | RN-03 |
 | 7 | Auditoria | Só admins veem; retenção de 2 semanas; com tela de consulta | RN-38 |
-| 8 | Dados da loja | Sábado 08:30–13:00; endereço, CEP, telefones, WhatsApp e Instagram confirmados | RN-35 |
+| 8 | Dados da loja | Sábado 08:30–12:30 (alterado em 28/12); endereço, CEP, telefones, WhatsApp e Instagram confirmados | RN-35 |
 | 9 | Alertas | No painel e por e-mail ao responsável | RN-40 |
 | 10 | Sala dos Agentes | Removida do escopo | — |
 | 11 | Metas e compatibilidade | Metas atuais aceitas; prioridade Chrome, Brave, Edge, celular e tablet | RN-41, RN-42 |
-| 12 | Horários (15/12) | Segunda a sexta 08:30–19:00; sábado 08:30–13:00; domingo fechado | RN-35 |
+| 12 | Horários (15/12, sábado revisto 28/12) | Segunda a sexta 08:30–19:00; sábado 08:30–12:30; domingo fechado | RN-35 |
 | 13 | Identidade visual (15/12, revista 16/12) | Logo oficial no repositório; banners com as fotos do site anterior (Unsplash) | RN-46 |
 | 14 | Carrossel (15/12) | Pausa na interação e retoma depois | RN-47 |
 | 15 | Produto fora do catálogo (15/12) | Sem estoque ou excluído nunca aparece no site público; endereço direto mostra "não encontrado" | RN-19, RN-28 |

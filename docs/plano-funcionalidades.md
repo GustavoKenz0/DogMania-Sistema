@@ -101,7 +101,7 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 
 **Na referência:** Implementada; dados confirmados em 14/12/2026. **Nova construção:** implementada no Lote 1B ([US-F06](backlog/user-stories/US-F06.md)); horários atualizados para a RN-35 v2.1; E2E `catalogo.spec.ts` (rodapé e WhatsApp) verde em 15/12/2026; falta só o CI do commit.
 
-**Prompt:** Contato geral, cartão e detalhe abrem conversa com a loja. Cartão preenche nome, preço e pergunta disponibilidade; detalhe também categoria, entrega/retirada e formas de pagamento. Isso inicia consulta, não pedido, reserva ou venda. Rodapé exibe endereço, CEP, horários, telefones, WhatsApp e Instagram aprovados, com mapa/telefone/conversa. Dados oficiais (RN-35): Av. Humaitá, 299, CEP 87014-200; telefones (44) 3225-0871 e (44) 3031-7871; WhatsApp 554499865542; Instagram dogmaniamaringa; sábado 08:30–13:00. Manter esses dados em um único lugar.
+**Prompt:** Contato geral, cartão e detalhe abrem conversa com a loja. Cartão preenche nome, preço e pergunta disponibilidade; detalhe também categoria, entrega/retirada e formas de pagamento. Isso inicia consulta, não pedido, reserva ou venda. Rodapé exibe endereço, CEP, horários, telefones, WhatsApp e Instagram aprovados, com mapa/telefone/conversa. Dados oficiais (RN-35): Av. Humaitá, 299, CEP 87014-200; telefones (44) 3225-0871 e (44) 3031-7871; WhatsApp 554499865542; Instagram dogmaniamaringa; sábado 08:30–12:30. Manter esses dados em um único lugar.
 
 **Testes exigidos:** Unitário: mensagem, preço e destinos. Caixa preta: atalhos de contato e links do rodapé. Caixa branca: acentos, dados ausentes e item inativo. Integração: não afirmar venda ou recebimento. Regressão: repetir fluxos já aprovados do catálogo, da administração e dos recursos associados a esta função e confirmar ausência de conflitos.
 
@@ -299,7 +299,7 @@ O estado da referência local e o progresso da reconstrução são diferentes. A
 5. Relacionados só da mesma categoria; destaques automáticos, os mais recentes.
 6. ADMIN e SUPER_ADMIN com as mesmas permissões.
 7. Auditoria só para admins, retenção de 2 semanas, com tela de consulta.
-8. Sábado 08:30–13:00; dados públicos confirmados.
+8. Sábado 08:30–12:30; dados públicos confirmados.
 9. Alertas no painel e por e-mail ao responsável.
 10. Sala dos Agentes removida do escopo (F16 excluída).
 11. Metas atuais aceitas; prioridade Chrome, Brave e Edge, celulares e tablets.

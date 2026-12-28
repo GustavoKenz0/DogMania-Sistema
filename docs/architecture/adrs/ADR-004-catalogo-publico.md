@@ -60,7 +60,7 @@ Consequência: o adaptador SQL **não lê a tabela de ligações** e não é afe
 
 ### 2.5 Dados da loja (RN-35 v2.1)
 
-`config/loja.py` estava com os horários da versão 2.0 (só sábado). Agora: "Segunda a sexta" 08:30–19:00 e "Sábado" 08:30–13:00. "Domingo: fechado." vai em `observacao_horarios`, porque o esquema `Horario` só tem abertura e fechamento.
+`config/loja.py` estava com os horários da versão 2.0 (só sábado). Agora: "Segunda a sexta" 08:30–19:00 e "Sábado" 08:30–13:00 (12:30 desde 28/12/2026, RN-35). "Domingo: fechado." vai em `observacao_horarios`, porque o esquema `Horario` só tem abertura e fechamento.
 
 ### 2.6 Segurança (STRIDE, `appsec-security`)
 

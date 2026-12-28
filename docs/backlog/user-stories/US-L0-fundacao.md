@@ -32,7 +32,7 @@ Cenário: Pilha local sobe com um comando
 
 Cenário: Dados da loja vêm de um único lugar (RN-35)
   Quando chamo GET /api/loja
-  Então recebo endereço, CEP, telefones, WhatsApp 554499865542, Instagram e o horário de sábado 08:30–13:00
+  Então recebo endereço, CEP, telefones, WhatsApp 554499865542, Instagram e o horário de sábado 08:30–12:30
 
 Cenário: Regras de cadastro valem no domínio e no banco
   Dado um preço de "500000.00", uma descrição de 5.000 caracteres e um selo de 30

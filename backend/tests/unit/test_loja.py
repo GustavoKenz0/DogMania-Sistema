@@ -14,7 +14,7 @@ def test_dados_oficiais_da_loja() -> None:
 def test_horario_de_sabado() -> None:
     sabado = [h for h in DADOS_LOJA.horarios if h.dia == "Sábado"]
     assert len(sabado) == 1
-    assert (sabado[0].abre, sabado[0].fecha) == ("08:30", "13:00")
+    assert (sabado[0].abre, sabado[0].fecha) == ("08:30", "12:30")
 
 
 def test_dados_sao_imutaveis() -> None:
@@ -27,9 +27,9 @@ def test_dados_sao_imutaveis() -> None:
 
 
 def test_horarios_oficiais_da_versao_2_1() -> None:
-    """RN-35 (15/12/2026): segunda a sexta 08:30–19:00, sábado 08:30–13:00, domingo fechado."""
+    """RN-35 (28/12/2026): segunda a sexta 08:30–19:00, sábado 08:30–12:30, domingo fechado."""
     assert [(h.dia, h.abre, h.fecha) for h in DADOS_LOJA.horarios] == [
         ("Segunda a sexta", "08:30", "19:00"),
-        ("Sábado", "08:30", "13:00"),
+        ("Sábado", "08:30", "12:30"),
     ]
     assert DADOS_LOJA.observacao_horarios == "Domingo: fechado."

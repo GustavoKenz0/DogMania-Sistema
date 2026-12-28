@@ -36,7 +36,7 @@ Cenário: Contato a partir da página do produto (RN-32)
 
 Cenário: Rodapé com dados oficiais (RN-35, RF-CLI-08)
   Quando abro qualquer página
-  Então o rodapé mostra endereço, CEP, horários (segunda a sexta 08:30–19:00, sábado 08:30–13:00, domingo fechado), os dois telefones, WhatsApp e Instagram
+  Então o rodapé mostra endereço, CEP, horários (segunda a sexta 08:30–19:00, sábado 08:30–12:30, domingo fechado), os dois telefones, WhatsApp e Instagram
   E os dados vêm de GET /api/loja (um único lugar, nada fixo na tela)
 
 Cenário: Atalhos do rodapé
