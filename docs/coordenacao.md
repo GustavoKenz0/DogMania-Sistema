@@ -1,6 +1,6 @@
 # Quadro de coordenação — Kenzo, ChatGPT e Claude
 
-Atualizado em 22/12/2026 pelo Claude. Papéis e regras da parceria: [AGENTS.md](../AGENTS.md).
+Atualizado em 28/12/2026 pelo Claude. Papéis e regras da parceria: [AGENTS.md](../AGENTS.md).
 
 Este quadro mostra só o trabalho atual. O detalhe fica nos documentos ligados: regras em [regras-de-negocio.md](regras-de-negocio.md), arquitetura nos [ADRs](architecture/adrs/), planejamento e débitos no [backlog](backlog/backlog.md).
 
@@ -29,6 +29,8 @@ Só decisões de trabalho. Decisão de regra ou de arquitetura vai para o docume
 
 | Data | Decisão | Quem |
 |---|---|---|
+| 28/12/2026 | Sábado: 08:30 às 12:30 (RN-35) | Kenzo |
+| 28/12/2026 | Botão de pausa do carrossel fora da vista com mouse e toque; continua no foco do teclado (RNF-30) | Kenzo |
 | 22/12/2026 | Hospedar na Vercel, no plano grátis e sem VPS por enquanto, com custo zero de hospedagem. Domínio comprado: `dogmaniamaringa.com.br`. Avisado de que os termos do plano não permitem uso comercial | Kenzo |
 | 22/12/2026 | [ADR-012](architecture/adrs/ADR-012-hospedagem-vercel.md) aprovado, com aviso de falha do banco e da cópia em até 1 hora e metas de 3 s e 99,5% sem garantia | Kenzo |
 | 19/12/2026 | Imagem antiga inválida: o produto continua à venda, sem foto ([ADR-008](architecture/adrs/ADR-008-cadastro-e-imagens.md)) | Kenzo |
@@ -62,8 +64,8 @@ Só o Kenzo pode contratar ou criar; nada foi contratado. Detalhe no [roteiro](o
 
 | Data | Tarefa | Commit |
 |---|---|---|
+| 28/12/2026 | T-13: ajustes visuais pedidos pelo Kenzo no menu, nos filtros do catálogo e no carrossel (F01, F02, F04) | `b3cfd60` |
 | 22/12/2026 | T-10: lista admin de categorias de 84 para 4 consultas ([ADR-011](architecture/adrs/ADR-011-contagem-agrupada-de-produtos.md)) | `35fe361` |
 | 22/12/2026 | T-09: CI da `main` verde de novo (Trivy, E2E em 320 px, pip-audit) | `fff0ed1` |
 | 22/12/2026 | T-08: alertas, monitor, backup, ensaio de restauração e roteiros (nada publicado) | `cfb1d9d` |
 | 21/12/2026 | T-07: backend do histórico e expurgo de 14 dias (worker) | `3ae1717` |
-| 20/12/2026 | T-06: backend da lista, da disponibilidade e da exclusão de produto | `9ea18c9` |
