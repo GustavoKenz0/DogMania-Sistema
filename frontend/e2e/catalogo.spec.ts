@@ -23,7 +23,7 @@ const LOJA = {
   link_instagram: "https://www.instagram.com/dogmaniamaringa/",
   horarios: [
     { dia: "Segunda a sexta", abre: "08:30", fecha: "19:00" },
-    { dia: "Sábado", abre: "08:30", fecha: "13:00" },
+    { dia: "Sábado", abre: "08:30", fecha: "12:30" },
   ],
   observacao_horarios: "Domingo: fechado.",
 };
@@ -91,6 +91,75 @@ test.describe("F04–F06: catálogo, produto e contato", () => {
     await page.getByRole("combobox", { name: "Ordenar por" }).selectOption("menor_preco");
     await expect(page).toHaveURL(`/catalogo?busca=racao&categoria=${GATOS}&ordem=menor_preco`);
     await expect.poll(() => pedidos.at(-1)?.searchParams.get("ordem")).toBe("menor_preco");
+  });
+
+  test("filtros ficam na mesma linha e o filtro escolhido pode ser removido", async ({ page, isMobile }) => {
+    await simularApi(page);
+    await page.goto(`/catalogo?busca=racao&categoria=${CAES}&subcategoria=${RACAO}`);
+    await expect(page.getByRole("combobox", { name: "Subcategoria" })).toHaveValue(RACAO);
+    if (!isMobile) {
+      const campos = [
+        page.getByRole("searchbox", { name: "Buscar no catálogo" }),
+        ...["Categoria", "Subcategoria", "Ordenar por"].map((name) => page.getByRole("combobox", { name, exact: true })),
+      ];
+      const caixas = await Promise.all(campos.map((campo) => campo.boundingBox()));
+      const centros = caixas.map((c) => (c ? c.y + c.height / 2 : Number.NaN));
+      for (const centro of centros) expect(Math.abs(centro - (centros[0] ?? 0))).toBeLessThanOrEqual(1);
+    }
+    await page.getByRole("button", { name: "Remover filtro: Ração" }).click();
+    await expect(page).toHaveURL(`/catalogo?busca=racao&categoria=${CAES}`);
+    await page.getByRole("switch", { name: "Só promoções" }).click();
+    await expect(page).toHaveURL(`/catalogo?busca=racao&categoria=${CAES}&promocao=1`);
+    await page.getByRole("button", { name: "Limpar filtros" }).click();
+    await expect(page).toHaveURL("/catalogo");
+    await expect(page.getByRole("heading", { level: 1, name: "Catálogo" })).toBeFocused();
+  });
+
+  test("nome comprido no seletor termina antes da seta", async ({ page }) => {
+    const LONGA = "44444444-4444-4444-8444-444444444444";
+    await simularApi(page);
+    await page.route("**/api/categorias", (r) =>
+      json(r, [
+        {
+          id: CAES,
+          nome: "Cães",
+          subcategorias: [
+            { id: RACAO, nome: "Ração", ligadas_ids: [] },
+            { id: LONGA, nome: "Brinquedos e Poleiros para pássaros de todos os tamanhos", ligadas_ids: [] },
+          ],
+        },
+      ]),
+    );
+    // A faixa da seta precisa ser igual com nome curto e comprido: nenhuma letra por baixo dela.
+    const faixaDaSeta = async (subcategoria: string) => {
+      await page.goto(`/catalogo?categoria=${CAES}&subcategoria=${subcategoria}`);
+      const campo = page.getByRole("combobox", { name: "Subcategoria" });
+      await expect(campo).toHaveValue(subcategoria);
+      await campo.scrollIntoViewIfNeeded();
+      await page.evaluate("document.fonts.ready");
+      const caixa = await campo.boundingBox();
+      if (!caixa) throw new Error("seletor fora da tela");
+      return page.screenshot({
+        clip: { x: caixa.x + caixa.width - 31, y: caixa.y + 14, width: 31, height: caixa.height - 28 },
+        animations: "disabled",
+      });
+    };
+    const curta = await faixaDaSeta(RACAO);
+    expect((await faixaDaSeta(LONGA)).equals(curta)).toBe(true);
+  });
+
+  test("busca em foco destaca a caixa inteira, sem quadrado por dentro", async ({ page }) => {
+    await simularApi(page);
+    await page.goto("/catalogo");
+    for (const [nome, caixa] of [
+      ["Buscar produtos", ".busca"],
+      ["Buscar no catálogo", ".catalogo__linha"],
+    ] as const) {
+      const campo = page.getByRole("searchbox", { name: nome });
+      await campo.focus();
+      await expect(campo).toHaveCSS("outline-style", "none");
+      await expect(page.locator(caixa)).toHaveCSS("border-top-color", "rgb(9, 50, 143)");
+    }
   });
 
   test("endereço inválido volta ao padrão sem erro", async ({ page }) => {

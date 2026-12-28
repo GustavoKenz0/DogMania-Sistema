@@ -170,3 +170,10 @@ Riscos aceitos e pendências: ADR-004, seção 4. Situação em 16/12/2026: E2E 
 | Contrato | `ordem` em `GET /api/produtos` (ADR-004 §3, aprovado) e `ligadas_ids` (ADR-005, aprovado) presentes no `openapi-v0.json`; nenhum `associada_a_id` restante. O 503 das rotas públicas não é declarado no contrato, por decisão do ADR-004 §2.1 |
 | Pendente | CI verde em 16/12/2026 com PostgreSQL (run 49742870221) (`tests/integration/test_catalogo_sql.py`, inclusive o `EXPLAIN` do índice trigram) |
 | Correção de rastreabilidade | Frontmatter citava `parametros.test.ts`, que não existe; trocado por `contato.test.ts` (onde estão os testes de `parametros.ts`) e `test_catalogo_sql_compilado.py` |
+
+## Barra de filtros (28/12/2026, pedido do Kenzo)
+
+- Busca, categoria, subcategoria e ordenação na mesma linha no computador, com ícones e estado de filtro escolhido. "Só promoções" virou chave (`role="switch"`).
+- Etiquetas dos filtros em uso, com remoção uma a uma e "Limpar filtros"; remover a categoria remove também a subcategoria (RN-26), e o foco vai para o título da lista.
+- Os seletores continuam nativos. A lista aberta usa o visual da loja só onde o navegador permite (`appearance: base-select`) e há mouse.
+- Testes em `catalogo.spec.ts`: filtros na mesma linha e removíveis, nome comprido antes da seta e foco da busca.

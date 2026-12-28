@@ -103,8 +103,20 @@
   background: var(--cor-superficie);
 }
 
+/* Os três cartões têm a mesma altura: a do texto mais comprido. */
 .carrossel__cartao {
+  min-height: 270px;
   padding: 20px;
+}
+
+@media (max-width: 359px) {
+  .carrossel__cartao {
+    min-height: 302px;
+  }
+}
+
+.carrossel__foto--continuacao {
+  display: none;
 }
 
 .carrossel__cartao p {
@@ -177,12 +189,18 @@
   filter: brightness(1.05);
 }
 
-/* Pausar no canto do banner (APG, S1). */
+/* Pausar (WCAG 2.2.2, RNF-30): fora da vista com mouse e toque (decisão do Kenzo, 28/12/2026);
+   aparece no canto do banner só quando recebe o foco do teclado. */
 .carrossel__pausa {
   position: absolute;
   top: 12px;
   right: 12px;
   z-index: 2;
+}
+
+.carrossel__pausa:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .carrossel__botao {
@@ -271,14 +289,27 @@
 
   .carrossel__banner {
     display: block;
-    aspect-ratio: 16 / 8;
+    aspect-ratio: 16 / 9;
+  }
+
+  /* A foto anda para a esquerda, para o animal aparecer inteiro ao lado do cartão. */
+  .carrossel__fotos {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    transform: translateX(var(--desvio, 0%));
   }
 
   .carrossel__foto {
-    position: absolute;
-    inset: 0;
+    display: block;
+    flex: none;
     height: 100%;
     aspect-ratio: auto;
+  }
+
+  .carrossel__foto--continuacao {
+    margin-left: -1px; /* sem fresta na emenda */
+    transform: scaleX(-1);
   }
 
   /* Leve sombra à esquerda, como no site anterior. */
@@ -298,10 +329,15 @@
   .carrossel__cartao {
     position: absolute;
     top: 50%;
-    right: 20px;
-    width: 47%;
+    right: 80px; /* faixa livre para a seta, que não encosta no cartão */
+    width: 44%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
     max-width: 36rem;
-    padding: 28px;
+    min-height: 300px;
+    padding: 20px;
     border-radius: 1rem;
     background: rgb(253 252 248 / 90%);
     box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
@@ -310,21 +346,22 @@
   }
 
   .carrossel .carrossel__titulo {
-    margin-top: var(--espaco-3);
-    font-size: 2.25rem;
+    margin-top: var(--espaco-2);
+    font-size: 1.5rem;
   }
 
   .carrossel .carrossel__destaque {
-    margin-top: var(--espaco-2);
-    font-size: 1.25rem;
+    margin-top: 6px;
+    font-size: 1.0625rem;
   }
 
   .carrossel .carrossel__descricao {
-    margin-top: var(--espaco-3);
+    margin-top: var(--espaco-2);
+    line-height: 1.45;
   }
 
   .carrossel .carrossel__acao {
-    margin-top: 20px;
+    margin-top: 14px;
     background: var(--cor-primaria);
     color: var(--cor-texto-invertido);
   }
@@ -363,7 +400,7 @@
     position: absolute;
     bottom: 12px;
     left: 0;
-    right: 0;
+    right: calc(44% + 80px); /* centralizados na parte livre da foto, fora do cartão */
     z-index: 2;
     margin: 0;
     pointer-events: none;
@@ -395,16 +432,21 @@
   }
 
   .carrossel__cartao {
-    width: 44%;
-    padding: 32px;
+    width: 42%;
+    min-height: 312px;
+    padding: 24px;
+  }
+
+  .carrossel__indicadores {
+    right: calc(42% + 80px);
+  }
+
+  .carrossel .carrossel__titulo {
+    font-size: 1.875rem;
   }
 
   .carrossel .carrossel__destaque {
-    font-size: 1.5rem;
-  }
-
-  .carrossel .carrossel__descricao {
-    font-size: var(--tamanho-base);
+    font-size: 1.25rem;
   }
 }
 
@@ -413,12 +455,38 @@
     aspect-ratio: 16 / 6;
   }
 
+  .carrossel .carrossel__titulo {
+    font-size: 2.125rem;
+  }
+
+  .carrossel .carrossel__descricao {
+    font-size: var(--tamanho-base);
+  }
+}
+
+@media (min-width: 1280px) {
   .carrossel__cartao {
-    right: 28px;
+    min-height: 320px;
+    padding: 28px;
   }
 
   .carrossel .carrossel__titulo {
+    margin-top: var(--espaco-3);
     font-size: 3rem;
+  }
+
+  .carrossel .carrossel__destaque {
+    margin-top: var(--espaco-2);
+    font-size: 1.5rem;
+  }
+
+  .carrossel .carrossel__descricao {
+    margin-top: var(--espaco-3);
+    line-height: 1.6;
+  }
+
+  .carrossel .carrossel__acao {
+    margin-top: 20px;
   }
 }
 

@@ -56,6 +56,13 @@ Cenário: Controles por teclado e indicadores
 Cenário: Pausar de vez (RNF-30, WCAG 2.2.2)
   Quando aciono "Pausar banners"
   Então o carrossel não avança mais até eu acionar "Retomar banners"
+  E o botão só aparece na tela quando recebe o foco do teclado (decisão do Kenzo, 28/12/2026)
+
+Cenário: Cartão, setas e animais sem sobreposição (28/12/2026)
+  Quando vejo cada um dos 3 banners, no celular, no tablet e no computador
+  Então as setas e os indicadores não encostam no cartão de informações
+  E os 3 cartões têm o mesmo tamanho
+  E, em tela larga, o animal da foto aparece ao lado do cartão
 
 Cenário: Menos movimento (RNF-30)
   Dado o sistema com "reduzir movimento"
@@ -128,3 +135,10 @@ Ver a seção "Laudo parcial" em [US-F17](US-F17.md), que cobre o Lote 1D inteir
 | Revisão independente | Reprovado por 1 bloqueante (B1, perda de foco no carrossel), corrigido com teste antes |
 | ADR-006 | Ainda com `status: proposto`. Não muda contrato nem porta; o `tech-lead` deve marcá-lo aprovado antes do commit (não bloqueia o DoD) |
 | Pendente | CI verde em 16/12/2026 com PostgreSQL (run 49742870221) para o critério de integração (item Sem estoque fora dos destaques no banco) |
+
+## Ajuste visual do carrossel (28/12/2026, pedido do Kenzo)
+
+- Setas numa faixa própria ao lado do cartão; indicadores centralizados na parte livre da foto; cartões com a mesma altura em cada faixa de largura.
+- A partir de 640 px a foto anda para a esquerda (`desvio` em `banners.tsx`) e o próprio arquivo, espelhado, completa o fundo à direita.
+- "Pausar banners" sai da vista com mouse e toque e aparece no foco do teclado. O RNF-30 e o WCAG 2.2.2 continuam atendidos por esse botão; quem usa só toque não tem um botão visível para parar o avanço.
+- Teste: "setas do carrossel não encostam no cartão de informações", em `home-navegacao.spec.ts` (8 larguras).

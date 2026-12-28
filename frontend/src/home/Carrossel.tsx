@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { flushSync } from "react-dom";
-import type { FocusEvent, KeyboardEvent, PointerEvent } from "react";
+import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent } from "react";
 import { Link } from "react-router-dom";
 import { Icone } from "../componentes/icones/Icone";
 import { useMenosMovimento } from "../hooks/useMenosMovimento";
@@ -129,19 +129,33 @@ export function Carrossel({ banners }: Props) {
             hidden={i !== c.indice}
             tabIndex={-1}
           >
-            <img
-              className="carrossel__foto"
-              src={urlBanner(banner.foto, LARGURA_MAXIMA_BANNER)}
-              srcSet={srcsetBanner(banner.foto)}
-              sizes={TAMANHOS_BANNER}
-              alt={banner.descricao}
-              width={2000}
-              height={1000}
-              loading={i === 0 ? "eager" : "lazy"}
-              // Só a primeira foto é o maior conteúdo da home ao abrir (LCP); as outras ficam para depois.
-              fetchPriority={i === 0 ? "high" : undefined}
-              decoding="async"
-            />
+            <div className="carrossel__fotos" style={{ "--desvio": `-${banner.desvio}%` } as CSSProperties}>
+              <img
+                className="carrossel__foto"
+                src={urlBanner(banner.foto, LARGURA_MAXIMA_BANNER)}
+                srcSet={srcsetBanner(banner.foto)}
+                sizes={TAMANHOS_BANNER}
+                alt={banner.descricao}
+                width={2000}
+                height={1000}
+                loading={i === 0 ? "eager" : "lazy"}
+                // Só a primeira foto é o maior conteúdo da home ao abrir (LCP); as outras ficam para depois.
+                fetchPriority={i === 0 ? "high" : undefined}
+                decoding="async"
+              />
+              {/* Mesmo arquivo, espelhado: continua o fundo no espaço que a foto deixa à direita. */}
+              <img
+                className="carrossel__foto carrossel__foto--continuacao"
+                src={urlBanner(banner.foto, LARGURA_MAXIMA_BANNER)}
+                srcSet={srcsetBanner(banner.foto)}
+                sizes={TAMANHOS_BANNER}
+                alt=""
+                width={2000}
+                height={1000}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
             <div className="carrossel__cartao">
               <p className="carrossel__selo">{banner.sobretitulo}</p>
               <p className="carrossel__titulo">{banner.titulo}</p>

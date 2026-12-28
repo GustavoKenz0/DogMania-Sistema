@@ -124,3 +124,8 @@ Ver a seção "Laudo parcial" em [US-F17](US-F17.md).
 | Testes locais e E2E | Vitest 268/268, lint, typecheck e build limpos; E2E verde em 15/12/2026, com regressão `fundacao.spec.ts` e `acesso-admin.spec.ts` |
 | ADR-006 | `status: proposto`; aprovar antes do commit (sem mudança de contrato) |
 | Pendente | Nenhum teste SQL próprio; só a confirmação do CI do commit |
+
+## Correções visuais (28/12/2026, pedido do Kenzo)
+
+- A seta das subcategorias cobria o fim do nome da categoria durante a animação do bichinho. Agora ela abre espaço próprio à direita do nome. Teste: "mouse: a animação do bichinho deixa o nome da categoria inteiro", em `home-navegacao.spec.ts`; ele falha com o CSS anterior.
+- A busca em foco destaca a caixa inteira, sem quadrado por dentro. O teste de foco visível (WCAG 2.4.7) aceita o destaque na caixa em volta só quando ela muda de aparência com o foco.

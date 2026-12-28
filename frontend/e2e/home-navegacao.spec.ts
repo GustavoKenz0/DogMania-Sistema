@@ -111,12 +111,17 @@ test.describe("F01: página inicial", () => {
     await page.clock.runFor(6000);
     await expect(carrossel.getByRole("group", { name: "2 de 3" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Pausar banners" }).click();
+    // Só aparece no foco do teclado (WCAG 2.2.2): com mouse e toque, fica fora da vista.
+    await expect(page.getByRole("button", { name: "Pausar banners" })).toHaveCSS("opacity", "0");
+    await page.getByRole("button", { name: "Pausar banners" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: "Retomar banners" })).toHaveCSS("opacity", "1");
     await page.mouse.move(0, 0); // tira o ponteiro de cima: só o botão segura a pausa
     await page.clock.runFor(20000);
     await expect(carrossel.getByRole("group", { name: "2 de 3" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Retomar banners" }).click();
+    await page.getByRole("button", { name: "Retomar banners" }).focus();
+    await page.keyboard.press("Enter");
     await page.getByRole("button", { name: "Mostrar banner 1 de 3" }).click();
     await expect(carrossel.getByRole("group", { name: "1 de 3" })).toBeVisible();
   });
@@ -225,6 +230,82 @@ test.describe("F02: cabeçalho e menu de categorias", () => {
     // Sair do item: o fundo escurecido cobre a página, então o ponteiro vai a um ponto livre dela.
     await page.mouse.move(5, (page.viewportSize()?.height ?? 600) - 5);
     await expect(opcao).toBeHidden();
+  });
+
+  test("setas do carrossel não encostam no cartão de informações", async ({ page }) => {
+    await simularApi(page);
+    for (const largura of [320, 390, 640, 768, 820, 1024, 1366, 1600]) {
+      const alturas: number[] = [];
+      await page.setViewportSize({ width: largura, height: 800 });
+      await page.goto("/");
+      for (let i = 0; i < 3; i += 1) {
+        const cartao = await page.locator(".carrossel__banner:not([hidden]) .carrossel__cartao").boundingBox();
+        if (!cartao) throw new Error("cartão fora da tela");
+        for (const nome of ["Banner anterior", "Próximo banner"]) {
+          const seta = await page.getByRole("button", { name: nome }).boundingBox();
+          if (!seta) throw new Error("seta fora da tela");
+          const separados =
+            seta.x + seta.width <= cartao.x ||
+            seta.x >= cartao.x + cartao.width ||
+            seta.y + seta.height <= cartao.y ||
+            seta.y >= cartao.y + cartao.height;
+          expect(separados, `${nome}, banner ${i + 1}, ${largura}px`).toBe(true);
+        }
+        alturas.push(Math.round(cartao.height));
+        // O cartão cabe inteiro no banner e não cobre os indicadores.
+        const banner = await page.getByTestId("trilho-carrossel").boundingBox();
+        const pontos = await page.getByRole("button", { name: "Mostrar banner 3 de 3" }).boundingBox();
+        if (!banner || !pontos) throw new Error("carrossel fora da tela");
+        expect(cartao.y, `topo do cartão, ${largura}px`).toBeGreaterThanOrEqual(banner.y);
+        expect(cartao.y + cartao.height, `base do cartão, ${largura}px`).toBeLessThanOrEqual(banner.y + banner.height + 1);
+        expect(pontos.x + pontos.width <= cartao.x || pontos.y >= cartao.y + cartao.height, `pontos, ${largura}px`).toBe(true);
+        await page.getByRole("button", { name: "Próximo banner" }).click();
+      }
+      expect(new Set(alturas).size, `cartões do mesmo tamanho, ${largura}px: ${alturas}`).toBe(1);
+    }
+  });
+
+  test("mouse: a animação do bichinho deixa o nome da categoria inteiro", async ({ page, isMobile }) => {
+    test.skip(isMobile, "passagem do ponteiro não existe em toque");
+    const nomes = ["Cães", "Gatos", "Pássaros", "Peixes", "Outros Pets", "Rações", "Higiene", "Brinquedos"];
+    await simularApi(page, {
+      categorias: () => ({
+        status: 200,
+        json: nomes.map((nome, i) => ({
+          id: `0000000${i}-0000-4000-8000-000000000000`,
+          nome,
+          subcategorias: [{ id: `0000000${i}-1111-4111-8111-000000000000`, nome: "Ração", ligadas_ids: [] }],
+        })),
+      }),
+    });
+    for (const largura of [1024, 1366]) {
+      await page.setViewportSize({ width: largura, height: 700 });
+      await page.goto("/");
+      for (const nome of nomes) {
+        const link = menu(page).getByRole("link", { name: nome, exact: true });
+        await link.hover();
+        await expect(link.locator(".navegacao__pet")).toHaveCSS("opacity", "1");
+        // Nada pode ficar por cima do nome, em nenhum ponto dele, com o bichinho já aberto.
+        await expect
+          .poll(() =>
+            page.evaluate(`(() => {
+              const elemento = document.querySelector(".navegacao__link:hover");
+              if (!elemento) return "sem ponteiro";
+              // Largura final do bichinho: é quando o nome está mais para a direita.
+              const pet = elemento.querySelector(".navegacao__pet").getBoundingClientRect().width;
+              if (pet < parseFloat(getComputedStyle(elemento).getPropertyValue("--tamanho-pet")) - 0.5) return "abrindo";
+              const { left, right, top, height } = elemento.querySelector(".navegacao__rotulo").getBoundingClientRect();
+              const cobertos = [0.02, 0.25, 0.5, 0.75, 0.98].filter(
+                (parte) => !elemento.contains(document.elementFromPoint(left + (right - left) * parte, top + height / 2)),
+              );
+              const seta = elemento.parentElement.querySelector(".navegacao__abrir").getBoundingClientRect();
+              if (seta.left < right || seta.right > window.innerWidth) return "seta fora do lugar";
+              return cobertos.length === 0 ? "inteiro" : "coberto em " + cobertos;
+            })()`),
+          )
+          .toBe("inteiro");
+      }
+    }
   });
 
   test("clique fora fecha o menu", async ({ page }) => {

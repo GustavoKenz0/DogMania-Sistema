@@ -15,6 +15,8 @@ export interface Banner {
   texto: string;
   /** Cor do selo (classes em home.css). */
   tema: "azul" | "amarelo" | "claro";
+  /** Quanto a foto anda para a esquerda em tela larga, em % da largura: o animal sai de trás do cartão. */
+  desvio: number;
   /** Nome da foto em public/banners, sem largura nem extensão (ver srcsetBanner). */
   foto: string;
   /** Texto alternativo da foto. */
@@ -49,6 +51,7 @@ export const BANNERS: readonly Banner[] = [
     destaque: "Bolas, cordas e mais",
     texto: "Diversão para o seu pet gastar energia e brincar junto com você.",
     tema: "amarelo",
+    desvio: 24,
     foto: "banner-1",
     descricao: "Cachorro dentro da piscina, com as patas na borda, indo pegar uma bolinha de tênis.",
     destino: { rotulo: "Ver brinquedos", para: urlCatalogo({ busca: "brinquedo" }) },
@@ -60,6 +63,7 @@ export const BANNERS: readonly Banner[] = [
     destaque: "Atendimento em Maringá",
     texto: "Rações para cães e gatos, com atendimento próximo de você.",
     tema: "azul",
+    desvio: 19,
     foto: "banner-2",
     descricao: "Cachorro marrom e branco comendo ração de um pote.",
     destino: { rotulo: "Ver rações", para: urlCatalogo({ busca: "ração" }) },
@@ -71,6 +75,7 @@ export const BANNERS: readonly Banner[] = [
     destaque: "Cães, gatos e muito mais",
     texto: "Produtos para cães, gatos, pássaros, peixes e outros pets. Escolha no site e combine pelo WhatsApp.",
     tema: "claro",
+    desvio: 19,
     foto: "banner-3",
     descricao: "Gato curioso espiando por um buraco numa caixa de papelão.",
     destino: { rotulo: "Ver o catálogo", para: urlCatalogo({}) },

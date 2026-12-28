@@ -151,7 +151,8 @@ for (const pagina of PAGINAS) {
       `);
       expect(animando, "animações rodando com prefers-reduced-motion").toEqual([]);
 
-      // SC 2.4.7: cada parada do Tab tem indicador visível (outline ou sombra).
+      // SC 2.4.7: cada parada do Tab tem indicador visível (outline ou sombra), nela ou na caixa em volta
+      // (busca, chave de promoções). A caixa só vale se mudar de aparência quando o campo perde o foco.
       const semIndicador: string[] = [];
       const visitados = new Set<string>();
       for (let i = 0; i < 40; i += 1) {
@@ -162,8 +163,21 @@ for (const pagina of PAGINAS) {
           const estilo = getComputedStyle(el);
           const contorno = estilo.outlineStyle !== "none" && parseFloat(estilo.outlineWidth) > 0;
           const sombra = estilo.boxShadow !== "none";
+          const caixaMuda = () => {
+            const caixas = [el.parentElement, el.parentElement && el.parentElement.parentElement].filter(Boolean);
+            const aparencia = () => caixas.map((caixa) => {
+              const c = getComputedStyle(caixa);
+              const contornoVisivel = c.outlineStyle !== "none" && c.outlineColor !== "rgba(0, 0, 0, 0)";
+              return [c.boxShadow, contornoVisivel ? c.outlineColor : "sem contorno"].join();
+            }).join(" / ");
+            const comFoco = aparencia();
+            el.blur();
+            const semFoco = aparencia();
+            el.focus();
+            return comFoco !== semFoco;
+          };
           const rotulo = (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 40);
-          return { id: el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + "[" + rotulo + "]", visivel: contorno || sombra };
+          return { id: el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + "[" + rotulo + "]", visivel: contorno || sombra || caixaMuda() };
         })()`);
         if (!foco || visitados.has(foco.id)) break;
         visitados.add(foco.id);
