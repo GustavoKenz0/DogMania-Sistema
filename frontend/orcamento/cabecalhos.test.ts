@@ -36,7 +36,7 @@ describe("cabeçalhos da Vercel iguais aos do Caddy", () => {
 
   it("o painel pede aos buscadores para não aparecer; a loja continua listada", () => {
     const regras = vercel.services.site.headers.filter((h) => h.headers.some((c) => c.key === "X-Robots-Tag"));
-    expect(regras.map((r) => r.source).sort()).toEqual(["/admin/:resto*", "/dogmania-painel/:resto*"]);
+    expect(regras.map((r) => r.source).sort()).toEqual(["/admin(.*)", "/dogmania-painel(.*)"]);
     for (const { headers } of regras) expect(headers).toEqual([{ key: "X-Robots-Tag", value: "noindex, nofollow" }]);
     expect(caddy).toContain("@painel path /dogmania-painel /dogmania-painel/* /admin /admin/*");
     expect(caddy).toContain('header @painel X-Robots-Tag "noindex, nofollow"');

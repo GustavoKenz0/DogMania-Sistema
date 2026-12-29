@@ -25,11 +25,11 @@
           ]
         },
         {
-          "source": "/dogmania-painel/:resto*",
+          "source": "/dogmania-painel(.*)",
           "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
         },
         {
-          "source": "/admin/:resto*",
+          "source": "/admin(.*)",
           "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
         }
       ]
