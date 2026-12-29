@@ -141,4 +141,5 @@ Ver a seção "Laudo parcial" em [US-F17](US-F17.md), que cobre o Lote 1D inteir
 - Setas numa faixa própria ao lado do cartão; indicadores centralizados na parte livre da foto; cartões com a mesma altura em cada faixa de largura.
 - A partir de 640 px a foto anda para a esquerda (`desvio` em `banners.tsx`) e o próprio arquivo, espelhado, completa o fundo à direita.
 - "Pausar banners" sai da vista com mouse e toque e aparece no foco do teclado. O RNF-30 e o WCAG 2.2.2 continuam atendidos por esse botão; quem usa só toque não tem um botão visível para parar o avanço.
-- Teste: "setas do carrossel não encostam no cartão de informações", em `home-navegacao.spec.ts` (8 larguras).
+- Os cartões dividem a mesma linha da grade e têm a altura do maior. A altura fixa da primeira versão falhava onde a fonte ocupa mais espaço (visto no CI, em Linux, 29/12/2026).
+- Teste: "setas do carrossel não encostam no cartão de informações", em `home-navegacao.spec.ts` (8 larguras, com letras normais e largas).

@@ -75,8 +75,16 @@
   margin-top: var(--espaco-4);
 }
 
+/*
+ * Os três banners ocupam as mesmas linhas da grade (foto e cartão): cada linha tem a altura do maior,
+ * então os cartões são iguais com qualquer fonte ou tamanho de letra, e a página não pula na troca.
+ */
 .carrossel__trilho {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
   overflow: hidden;
+  overflow: clip; /* com "hidden", a proporção da foto impediria o banner de crescer com o texto */
   border-radius: 1.5rem;
   box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
   outline: 1px solid var(--cor-borda);
@@ -85,12 +93,20 @@
 
 .carrossel__banner {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-area: 1 / 1 / -1 / -1;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
   background: var(--cor-fundo);
 }
 
+/* Fora da vista, do teclado e do leitor de tela, mas ainda contando na altura do cartão. */
 .carrossel__banner[hidden] {
+  visibility: hidden;
+}
+
+/* A foto do banner escondido só é baixada quando ele aparece. */
+.carrossel__banner[hidden] .carrossel__fotos {
   display: none;
 }
 
@@ -103,16 +119,9 @@
   background: var(--cor-superficie);
 }
 
-/* Os três cartões têm a mesma altura: a do texto mais comprido. */
 .carrossel__cartao {
-  min-height: 270px;
+  grid-row: 2;
   padding: 20px;
-}
-
-@media (max-width: 359px) {
-  .carrossel__cartao {
-    min-height: 302px;
-  }
 }
 
 .carrossel__foto--continuacao {
@@ -283,13 +292,11 @@
     margin-top: var(--espaco-6);
   }
 
+  /* Cartão na linha do meio, centralizado; se o texto crescer, o banner cresce junto. */
   .carrossel__trilho {
-    border-radius: 2rem;
-  }
-
-  .carrossel__banner {
-    display: block;
+    grid-template-rows: minmax(10px, 1fr) auto minmax(10px, 1fr);
     aspect-ratio: 16 / 9;
+    border-radius: 2rem;
   }
 
   /* A foto anda para a esquerda, para o animal aparecer inteiro ao lado do cartão. */
@@ -327,22 +334,20 @@
   }
 
   .carrossel__cartao {
-    position: absolute;
-    top: 50%;
-    right: 80px; /* faixa livre para a seta, que não encosta no cartão */
+    position: relative;
+    justify-self: end;
+    margin-right: 80px; /* faixa livre para a seta, que não encosta no cartão */
     width: 44%;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
     max-width: 36rem;
-    min-height: 300px;
     padding: 20px;
     border-radius: 1rem;
     background: rgb(253 252 248 / 90%);
     box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
     backdrop-filter: blur(12px);
-    transform: translateY(-50%);
   }
 
   .carrossel .carrossel__titulo {
@@ -427,13 +432,12 @@
 }
 
 @media (min-width: 768px) {
-  .carrossel__banner {
+  .carrossel__trilho {
     aspect-ratio: 16 / 7;
   }
 
   .carrossel__cartao {
     width: 42%;
-    min-height: 312px;
     padding: 24px;
   }
 
@@ -451,7 +455,7 @@
 }
 
 @media (min-width: 1024px) {
-  .carrossel__banner {
+  .carrossel__trilho {
     aspect-ratio: 16 / 6;
   }
 
@@ -466,7 +470,6 @@
 
 @media (min-width: 1280px) {
   .carrossel__cartao {
-    min-height: 320px;
     padding: 28px;
   }
 

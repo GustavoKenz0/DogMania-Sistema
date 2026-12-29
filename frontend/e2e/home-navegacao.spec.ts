@@ -232,12 +232,18 @@ test.describe("F02: cabeçalho e menu de categorias", () => {
     await expect(opcao).toBeHidden();
   });
 
-  test("setas do carrossel não encostam no cartão de informações", async ({ page }) => {
+  // "letras largas" imita aparelhos em que a fonte ocupa mais espaço e o texto ganha linhas (Linux, Android).
+  for (const [letras, estilo] of [
+    ["letras normais", ""],
+    ["letras largas", ".carrossel__cartao * { letter-spacing: 0.06em !important; }"],
+  ] as const)
+  test(`setas do carrossel não encostam no cartão de informações (${letras})`, async ({ page }) => {
     await simularApi(page);
     for (const largura of [320, 390, 640, 768, 820, 1024, 1366, 1600]) {
       const alturas: number[] = [];
       await page.setViewportSize({ width: largura, height: 800 });
       await page.goto("/");
+      if (estilo) await page.addStyleTag({ content: estilo });
       for (let i = 0; i < 3; i += 1) {
         const cartao = await page.locator(".carrossel__banner:not([hidden]) .carrossel__cartao").boundingBox();
         if (!cartao) throw new Error("cartão fora da tela");
