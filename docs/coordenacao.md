@@ -1,6 +1,6 @@
 # Quadro de coordenação — Kenzo, ChatGPT e Claude
 
-Atualizado em 28/12/2026 pelo Claude. Papéis e regras da parceria: [AGENTS.md](../AGENTS.md).
+Atualizado em 29/12/2026 pelo Claude. Papéis e regras da parceria: [AGENTS.md](../AGENTS.md).
 
 Este quadro mostra só o trabalho atual. O detalhe fica nos documentos ligados: regras em [regras-de-negocio.md](regras-de-negocio.md), arquitetura nos [ADRs](architecture/adrs/), planejamento e débitos no [backlog](backlog/backlog.md).
 
@@ -16,7 +16,7 @@ Este quadro mostra só o trabalho atual. O detalhe fica nos documentos ligados: 
 | ID | Tarefa | Responsável | Estado | Referência |
 |---|---|---|---|---|
 | T-11 | Teste de carga antes do lançamento (RNF-05 a RNF-08, RN-42) | Claude | em andamento | [backlog, Lote 4](backlog/backlog.md) |
-| T-12 | Hospedar na Vercel, sem VPS: protótipo e adaptações | Claude | em andamento: site no endereço da Vercel; limite de login no banco; backup diário com restauração conferida (22/12/2026). envio de foto testado e incluído no backup (23/12/2026). Até 6 fotos por produto, com envio automático ([ADR-013](architecture/adrs/ADR-013-varias-fotos-por-produto.md), 23/12/2026). Teto de 1.800 fotos em 31 dias publicado (24/12/2026). Falta: cadastrar produtos e ligar o domínio (ok do Kenzo) | [ADR-012](architecture/adrs/ADR-012-hospedagem-vercel.md) |
+| T-12 | Hospedar na Vercel, sem VPS: protótipo e adaptações | Claude | em andamento: site no endereço da Vercel; limite de login no banco; backup diário com restauração conferida (22/12/2026). envio de foto testado e incluído no backup (23/12/2026). Até 6 fotos por produto, com envio automático ([ADR-013](architecture/adrs/ADR-013-varias-fotos-por-produto.md), 23/12/2026). Teto de 1.800 fotos em 31 dias publicado (24/12/2026). Domínio `dogmaniamaringa.com.br` ligado (29/12/2026). Falta: cadastrar os produtos, e-mail e SPF | [ADR-012](architecture/adrs/ADR-012-hospedagem-vercel.md) |
 | T-02 | Repetir as varreduras ZAP pública e do painel na versão corrigida | Claude | a fazer: o Docker voltou em 19/12/2026 | [varredura ZAP](backlog/varredura-zap-2026-12-18.md) |
 | T-03 | Corrigir as 11 pendências médias de acessibilidade | — | a fazer | [auditoria](backlog/auditoria-acessibilidade-2026-12-18.md) |
 | T-04 | Reduzir o salto de layout (CLS) no catálogo e no produto | — | a fazer | [desempenho](backlog/desempenho-2026-12-18.md) |
@@ -29,6 +29,7 @@ Só decisões de trabalho. Decisão de regra ou de arquitetura vai para o docume
 
 | Data | Decisão | Quem |
 |---|---|---|
+| 29/12/2026 | Ligar `dogmaniamaringa.com.br` ao site na Vercel | Kenzo |
 | 28/12/2026 | Sábado: 08:30 às 12:30 (RN-35) | Kenzo |
 | 28/12/2026 | Botão de pausa do carrossel fora da vista com mouse e toque; continua no foco do teclado (RNF-30) | Kenzo |
 | 22/12/2026 | Hospedar na Vercel, no plano grátis e sem VPS por enquanto, com custo zero de hospedagem. Domínio comprado: `dogmaniamaringa.com.br`. Avisado de que os termos do plano não permitem uso comercial | Kenzo |
@@ -53,7 +54,7 @@ Só o Kenzo pode contratar ou criar; nada foi contratado. Detalhe no [roteiro](o
 
 | Item | Estado |
 |---|---|
-| Domínio `dogmaniamaringa.com.br` | comprado em 22/12/2026; DNS não configurado |
+| Domínio `dogmaniamaringa.com.br` | ligado à Vercel em 29/12/2026, com HTTPS |
 | Contas na Vercel, no Neon e na Backblaze (se o ADR-012 for aprovado) | não configurado |
 | Conta no Resend com SPF e DKIM no domínio, e o destino dos alertas | não configurado |
 | Bucket do backup, chave e senha do restic guardada fora do servidor | não configurado |

@@ -95,4 +95,15 @@ A volta para um servidor próprio usa a mesma cópia: [restauracao.md](restaurac
 
 ## 5. Domínio
 
-`dogmaniamaringa.com.br` só é ligado na publicação de verdade, depois das etapas 2 a 5 do ADR-012. Até lá, não mude o DNS no Registro.br.
+Ligado em 29/12/2026, com o ok do Kenzo. `https://dogmaniamaringa.com.br` é o endereço oficial; o `www` leva a ele (308) e `dogmania-ebon.vercel.app` continua funcionando.
+
+No Registro.br, a zona está no modo avançado, com os servidores de lá (não trocar). Entradas:
+
+| Tipo | Nome | Valor |
+|---|---|---|
+| `A` | (vazio) | `216.198.79.1` |
+| `CNAME` | `www` | `cc66423ab757c9bb.vercel-dns-017.com` |
+
+`DOGMANIA_URL_SITE` aponta para o domínio. A Vercel renova o certificado sozinha.
+
+Pendente: o modo básico publicava `MX 0 .` e `v=spf1 -all`, que recusavam e-mail falso em nome do domínio; o modo avançado começou sem eles. Repor o SPF (ou o do Resend, quando o e-mail for configurado).
