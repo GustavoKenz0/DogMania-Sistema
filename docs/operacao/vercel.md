@@ -103,7 +103,8 @@ No Registro.br, a zona está no modo avançado, com os servidores de lá (não t
 |---|---|---|
 | `A` | (vazio) | `216.198.79.1` |
 | `CNAME` | `www` | `cc66423ab757c9bb.vercel-dns-017.com` |
+| `TXT` | (vazio) | `v=spf1 -all` |
 
 `DOGMANIA_URL_SITE` aponta para o domínio. A Vercel renova o certificado sozinha.
 
-Pendente: o modo básico publicava `MX 0 .` e `v=spf1 -all`, que recusavam e-mail falso em nome do domínio; o modo avançado começou sem eles. Repor o SPF (ou o do Resend, quando o e-mail for configurado).
+O `TXT` declara que nenhum servidor envia e-mail pelo domínio (contra e-mail falso). Quando o e-mail pelo Resend for configurado, troque o valor pelo SPF que ele indicar; não crie um segundo SPF.
