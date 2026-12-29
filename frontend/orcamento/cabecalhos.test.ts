@@ -34,6 +34,14 @@ describe("cabeçalhos da Vercel iguais aos do Caddy", () => {
     for (const { key, value } of daApi) expect(doSite.find((h) => h.key === key)?.value).toBe(value);
   });
 
+  it("o painel pede aos buscadores para não aparecer; a loja continua listada", () => {
+    const regras = vercel.services.site.headers.filter((h) => h.headers.some((c) => c.key === "X-Robots-Tag"));
+    expect(regras.map((r) => r.source).sort()).toEqual(["/admin/:resto*", "/dogmania-painel/:resto*"]);
+    for (const { headers } of regras) expect(headers).toEqual([{ key: "X-Robots-Tag", value: "noindex, nofollow" }]);
+    expect(caddy).toContain("@painel path /dogmania-painel /dogmania-painel/* /admin /admin/*");
+    expect(caddy).toContain('header @painel X-Robots-Tag "noindex, nofollow"');
+  });
+
   it("push não publica sozinho: publicação só com o ok do Kenzo", () => {
     expect(vercel.git.deploymentEnabled).toBe(false);
   });

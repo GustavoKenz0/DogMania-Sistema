@@ -160,3 +160,8 @@ Cenário: Dois pedidos de recuperação seguidos
 | E2E (Chrome local) | 25 passaram em celular, tablet e computador, com axe WCAG A/AA sem violações; regressão do Lote 0 incluída |
 | CI do commit `8a5d5f5` | Verde: backend com Postgres (integração), frontend, E2E, Gitleaks e Trivy |
 | Fora deste lote | Envio de e-mail real depende do provedor (Lote 3); limpeza de sessões vencidas no `worker` |
+
+## Painel fora dos buscadores (29/12/2026, pedido do Kenzo)
+
+- `/dogmania-painel` e `/admin` respondem com `X-Robots-Tag: noindex, nofollow`, na Vercel (`vercel.json`) e no Caddy. Não usa `robots.txt`: ele impediria a leitura do aviso e exporia o endereço.
+- Isso só evita a listagem; o acesso continua protegido pelo login. Teste: `frontend/orcamento/cabecalhos.test.ts`; em execução: `scripts/verificar-cabecalhos.sh`.

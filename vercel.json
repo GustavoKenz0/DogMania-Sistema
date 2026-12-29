@@ -23,6 +23,14 @@
               "value": "default-src 'self'; img-src 'self' https: data:; script-src 'self'; style-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
             }
           ]
+        },
+        {
+          "source": "/dogmania-painel/:resto*",
+          "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+        },
+        {
+          "source": "/admin/:resto*",
+          "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
         }
       ]
     },

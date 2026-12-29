@@ -23,6 +23,10 @@
 	encode zstd gzip
 	import cabecalhos
 
+	# Buscadores não listam o painel. No robots.txt, eles nem leriam este aviso e o endereço ficaria exposto.
+	@painel path /dogmania-painel /dogmania-painel/* /admin /admin/*
+	header @painel X-Robots-Tag "noindex, nofollow"
+
 	request_body {
 		max_size 6MB
 	}

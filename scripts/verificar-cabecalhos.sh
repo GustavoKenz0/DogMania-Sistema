@@ -22,6 +22,9 @@ basicos() {
 for pagina in / /catalogo /dogmania-painel; do
   pedir "$pagina"; espera_status 200; basicos; igual Content-Security-Policy "$CSP_SITE"
 done
+# O painel não aparece nos buscadores; a loja, sim.
+pedir /; igual X-Robots-Tag ""
+pedir /dogmania-painel; igual X-Robots-Tag "noindex, nofollow"
 # Arquivo que não existe mais (versão antiga após publicação): 404, sem cache e nunca o index.html.
 pedir /assets/nao-existe.js; espera_status 404; basicos; igual Cache-Control no-store
 pedir /imagens/nao-existe.webp; espera_status 404; basicos; igual Cache-Control no-store
